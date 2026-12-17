@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 
 const TABS = [
@@ -12,10 +12,94 @@ const TABS = [
   { href: "/profile", label: "प्रोफ़ाइल", ico: "👤" },
 ];
 
+/**
+ * Hide-on-scroll bottom navigation (Blinkit/Twitter jaisa vyavhaar):
+ * neeche scroll → bar chhup jata hai, upar scroll ya scroll rukne par
+ * wapas aa jata hai. Sirf transform badalta hai, layout nahi hilta.
+ * Mini-player CSS mein html[data-tabbar] dekh kar apni jagah badalta hai.
+ */
 export function TabBar() {
   const path = usePathname();
+  const [hidden, setHidden] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const focusedRef = useRef(false);
+  const [focused, setFocused] = useState(false);
+  // Sheet khula ho (player/booking/city) toh nav chhupa rahe, takraav na ho
+  const sheetOpen = useStore((s) => s.playerOpen || !!s.bookingPuja || s.cityPickerOpen);
+  const sheetOpenRef = useRef(sheetOpen);
+  sheetOpenRef.current = sheetOpen;
+
+  // Route badle toh nav hamesha dikhe
+  useEffect(() => { setHidden(false); }, [path]);
+
+  // Mini-player coordination ke liye html par state
+  useEffect(() => {
+    document.documentElement.dataset.tabbar = (hidden || sheetOpen) && !focused ? "hidden" : "visible";
+  }, [hidden, sheetOpen, focused]);
+
+  // Chhupa nav keyboard/screen-reader ke liye inert — focus trap nahi hoga
+  useEffect(() => {
+    const nav = navRef.current as (HTMLElement & { inert?: boolean }) | null;
+    if (nav) nav.inert = (hidden || sheetOpen) && !focused;
+  }, [hidden, sheetOpen, focused]);
+
+  useEffect(() => {
+    // Reduced-motion walon ke liye nav hamesha dikhe
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq.matches) { setHidden(false); return; }
+
+    let lastY = window.scrollY;
+    let accum = 0; // ek disha mein jama scroll — jitter rokne ke liye hysteresis
+    let ticking = false;
+    let raf = 0;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const show = () => setHidden(false);
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      raf = requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        const maxY = document.documentElement.scrollHeight - window.innerHeight;
+        const delta = y - lastY;
+        lastY = y;
+
+        // Scroll rukne par (200ms) nav wapas — sheet khula ho toh nahi
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => { if (!sheetOpenRef.current) show(); }, 200);
+
+        if (sheetOpenRef.current) { setHidden(true); accum = 0; return; }
+        if (focusedRef.current) { show(); accum = 0; return; }
+        // Sabse upar ya sabse neeche — hamesha dikhe
+        if (y <= 80 || y >= maxY - 24) { show(); accum = 0; return; }
+
+        accum = Math.sign(delta) === Math.sign(accum) ? accum + delta : delta;
+        if (accum > 16) setHidden(true);       // neeche scroll
+        else if (accum < -12) show();          // upar scroll
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+      clearTimeout(idleTimer);
+    };
+  }, []);
+
+  const effectiveHidden = (hidden || sheetOpen) && !focused;
+
   return (
-    <nav className="tabbar" aria-label="मुख्य नेविगेशन">
+    <nav
+      ref={navRef}
+      className={`tabbar${effectiveHidden ? " tabbar-hidden" : ""}`}
+      aria-label="मुख्य नेविगेशन"
+      aria-hidden={effectiveHidden || undefined}
+      onFocus={() => { focusedRef.current = true; setFocused(true); setHidden(false); }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { focusedRef.current = false; setFocused(false); } }}
+    >
       {TABS.map((t) => {
         const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (
