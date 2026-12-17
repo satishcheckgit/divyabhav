@@ -1,39 +1,36 @@
 import Link from "next/link";
-import { activeEvent, HOME_EVENTS, type HomeEvent } from "@/lib/home-events";
+import type { HomeEventTheme } from "@/lib/home-events";
 
 /**
- * Tyohar/event banner slot — header mein greeting ke neeche, category
- * row ke upar. Config (lib/home-events.ts) mein aaj koi event na ho
- * toh kuch render nahi hota, layout mein gap bhi nahi banta.
+ * Tyohar banner — sirf active/preview theme par greeting ke neeche
+ * dikhta hai. Aam din kuch render nahi hota, gap bhi nahi banta.
+ * Config mein tasveer ho toh woh, warna saaf text banner.
  */
-export default function EventBanner({
-  todayIso,
-  events = HOME_EVENTS,
-}: {
-  todayIso: string;
-  events?: HomeEvent[];
-}) {
-  const event = activeEvent(events, todayIso);
+export default function EventBanner({ event }: { event: HomeEventTheme | null }) {
   if (!event) return null;
 
-  const inner = (
+  const inner = event.image ? (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- config-driven public image */}
-      <img src={event.image} alt={event.imageAlt} className="event-banner-img" loading="lazy" />
+      <img src={event.image} alt={event.imageAlt ?? event.title} className="event-banner-img" loading="lazy" />
       <span className="event-banner-text">
         <b>{event.title}</b>
-        {event.subtitle && <span>{event.subtitle}</span>}
+        <span>{event.greetingLine}</span>
       </span>
     </>
+  ) : (
+    <span className="event-banner-plain">
+      <b>{event.title}</b>
+      <span>{event.greetingLine}</span>
+    </span>
   );
 
+  const className = `event-banner${event.image ? "" : " event-banner--plain"}`;
   return event.href ? (
-    <Link href={event.href} className="event-banner" aria-label={event.title}>
+    <Link href={event.href} className={className} aria-label={`${event.title} — पंचांग देखें`}>
       {inner}
     </Link>
   ) : (
-    <div className="event-banner" role="img" aria-label={event.title}>
-      {inner}
-    </div>
+    <div className={className}>{inner}</div>
   );
 }

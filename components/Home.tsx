@@ -6,6 +6,8 @@ import { getGreeting, greetingTitle, istParts, type Greeting } from "@/lib/greet
 import { HOME_CATEGORIES, homeCategoryById, type HomeSectionId } from "@/lib/home-categories";
 import { useStore } from "@/lib/store";
 import EventBanner from "./EventBanner";
+import HeaderMotif from "./HeaderMotif";
+import { resolveEventTheme, type HomeEventTheme } from "@/lib/home-events";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
 import { KundliForm, PanchangDetails } from "./TabSections";
@@ -15,28 +17,40 @@ export default function Home({
   rashis = RASHIS,
   greeting: serverGreeting,
   todayIso: serverTodayIso,
+  eventTheme: serverEventTheme,
+  themePreview,
 }: {
   panchang?: PanchangData;
   rashis?: Rashi[];
   /** Server par IST se ginna abhivadan — hydration mismatch na ho isliye prop */
   greeting?: Greeting;
   todayIso?: string;
+  /** Server par IST tareekh se chuna tyohar theme; null = aam peela header */
+  eventTheme?: HomeEventTheme | null;
+  /** /?theme=navratri preview id (Satya ke test ke liye) */
+  themePreview?: string;
 }) {
   const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, city, setCityPickerOpen, userName } = useStore();
   // Greeting: server wala pehle, phir client har minute taaza karta hai
   // (subah→dopahar badle toh bina reload sahi abhivadan dikhe).
   const [greeting, setGreeting] = useState<Greeting>(() => serverGreeting ?? getGreeting());
   const [todayIso, setTodayIso] = useState(() => serverTodayIso ?? istParts(new Date()).dateIso);
+  const [eventTheme, setEventTheme] = useState<HomeEventTheme | null>(
+    () => serverEventTheme ?? resolveEventTheme(serverTodayIso ?? istParts(new Date()).dateIso, themePreview),
+  );
   useEffect(() => {
     const tick = () => {
       const now = new Date();
       setGreeting(getGreeting(now));
-      setTodayIso(istParts(now).dateIso);
+      const iso = istParts(now).dateIso;
+      setTodayIso(iso);
+      setEventTheme(resolveEventTheme(iso, themePreview));
     };
     tick();
     const t = setInterval(tick, 60_000);
     return () => clearInterval(t);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [themePreview]);
   // Category tab — in-place state, page reload/navigation bilkul nahi.
   const [catId, setCatId] = useState("sabhi");
   const cat = homeCategoryById(catId);
@@ -67,7 +81,20 @@ export default function Home({
 
   return (
     <>
-      <header className="header">
+      <header
+        className="header"
+        data-event-theme={eventTheme?.id}
+        style={eventTheme ? ({
+          "--header-from": eventTheme.theme.gradientFrom,
+          "--header-to": eventTheme.theme.gradientTo,
+          "--header-text": eventTheme.theme.text,
+          "--header-muted": eventTheme.theme.muted,
+          "--header-accent": eventTheme.theme.accent,
+          "--header-icon-bg": eventTheme.theme.iconBg,
+          "--header-underline": eventTheme.theme.underline,
+        } as React.CSSProperties) : undefined}
+      >
+        {eventTheme && <HeaderMotif motif={eventTheme.motif} accent={eventTheme.theme.accent} />}
         <div className="header-top">
           <div>
             <h1>{greetingTitle(greeting, userName)}</h1>
@@ -82,7 +109,7 @@ export default function Home({
           </div>
         </div>
         {/* Tyohar/event banner slot — config mein active event ho tabhi dikhta hai */}
-        <EventBanner todayIso={todayIso} />
+        <EventBanner event={eventTheme} />
         <nav className="cat-row" role="tablist" aria-label="श्रेणियाँ"
           onKeyDown={(e) => {
             if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;

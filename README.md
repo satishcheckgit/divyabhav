@@ -159,6 +159,25 @@ default hai. Sheher khoj AstroServ ke `/v1/geo/cities` se aati hai (key server
 par hi rehti hai); backend band ho toh built-in bade shehron ki list se picker
 chal jata hai.
 
+## Dynamic tyohar theme (header background)
+
+Blinkit ki tarah header ka background tyohar ke hisaab se apne aap badalta
+hai — Navratri par gehra laal-sunehra, Diwali par gehri neeli raat aur diye
+ki chamak, Shivratri par neela-bhasm, Janmashtami par morpankh teal, Holi
+par pastel rang. Aam din header bilkul waisa hi peela rehta hai. Greeting,
+city, category tabs apni jagah rehte hain; sirf peeche ka rang, halki SVG
+sajawat aur tyohar banner badalta hai.
+
+- **Config:** `lib/home-events.ts` — 14 tyohar (Makar Sankranti se Dev
+  Deepawali tak), 2026–2027 ki tareekh windows (Delhi panchang; sthan se
+  ek din idhar-udhar ho sakta hai). Naya tyohar = ek entry (id, Hindi
+  title, greeting line, tareekh ranges, theme rang, motif). Tasveer
+  chaaho toh `public/events/` mein rakh ke entry mein `image` path de do.
+- **Preview:** bina tareekh ka intezaar kiye har theme dekho —
+  `http://localhost:3000/?theme=navratri`, `/?theme=diwali`,
+  `/?theme=mahashivratri`, `/?theme=holi` aadi (id config mein hai).
+  Galat id par aam peela header hi aayega.
+
 ## Sample hai vs asli hai — imaandari se
 
 - **Sample (sirf fallback):** panchang/rashifal ka data (`lib/data.ts` mein fixed) tabhi dikhta hai jab AstroServ band ho ya key na ho; kundli chart (seed-based demo),
