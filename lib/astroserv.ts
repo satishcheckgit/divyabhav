@@ -6,6 +6,7 @@
 // app kabhi tootta nahi.
 // ─────────────────────────────────────────────────────────────
 import { cache } from "react";
+import { weekStrip } from "./astro-map";
 import { DEFAULT_CITY, toCity, type City } from "./city";
 import { PANCHANG, RASHIS, type PanchangData, type Rashi } from "./data";
 import {
@@ -69,28 +70,56 @@ async function astroGet<T>(path: string, params: Record<string, string>, revalid
 }
 
 /**
- * Aaj ka asli panchang user ke default city ke liye, ya sample fallback.
+ * Chuni hui tareekh ka asli panchang user ke default city ke liye, ya sample fallback.
  * city preset ki jagah lat/lon bhejte hain: AstroServ /v1/panchang unknown
  * city id par 400 deta hai, par lat/lon har geo-search city ke liye chalta hai.
  */
-// cache() — ek hi request mein metadata + page dono maangein toh ek hi call/credit lage
-export const getTodayPanchang = cache(async (city: City = DEFAULT_CITY): Promise<PanchangData> => {
+/**
+ * Sample fallback chuni hui tareekh ke saath imaandaar rakho:
+ * date label/week strip chune din ke, par tithi aadi namuna hi hai
+ * (sample note UI mein dikhta hai) aur vrat dusre din ka daava nahi karta.
+ */
+function samplePanchang(city: City, dateIso: string, todayIso: string): PanchangData {
+  if (dateIso === todayIso) return PANCHANG;
+  const dateLabel = new Intl.DateTimeFormat("hi-IN", {
+    timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric",
+  }).format(new Date(`${dateIso}T12:00:00Z`));
+  return {
+    ...PANCHANG,
+    dateIso,
+    isToday: false,
+    dateLabel,
+    place: city.nameHi,
+    vrat: "",
+    week: weekStrip(dateIso, todayIso),
+  };
+}
+
+// cache() — ek hi request mein metadata + page dono maangein toh ek hi call/credit lage.
+// Fetch cache URL (date+lat/lon) ke hisaab se alag hai, isliye har tareekh
+// ka panchang 30 min ISR cache mein apni jagah rakhta hai.
+export const getPanchang = cache(async (city: City, dateIso: string): Promise<PanchangData> => {
+  const todayIso = todayIn(city.timezone);
   const data = await astroGet<AstroPanchangResponse>("/v1/panchang", {
-    date: todayIn(city.timezone),
+    date: dateIso,
     lat: String(city.lat),
     lon: String(city.lon),
     locale: "hi",
     timezone: city.timezone,
   });
-  if (!data?.tithi || !data?.muhurat) return PANCHANG;
+  if (!data?.tithi || !data?.muhurat) return samplePanchang(city, dateIso, todayIso);
   try {
     // lat/lon wale response mein jagah ka naam generic ho sakta hai —
     // user ke chune city ka Hindi naam hi dikhao.
-    return { ...mapPanchang(data), place: city.nameHi };
+    return { ...mapPanchang(data, todayIso), place: city.nameHi };
   } catch {
-    return PANCHANG;
+    return samplePanchang(city, dateIso, todayIso);
   }
 });
+
+export const getTodayPanchang = cache(async (city: City = DEFAULT_CITY): Promise<PanchangData> =>
+  getPanchang(city, todayIn(city.timezone))
+);
 
 /**
  * City search — AstroServ GET /v1/geo/cities?q=&country=IN&limit=

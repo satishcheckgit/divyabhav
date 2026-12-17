@@ -203,6 +203,8 @@ export const RASHIS: Rashi[] = [
 
 export type PanchangData = {
   source: "astroserv" | "sample";
+  dateIso?: string; // chuni hui tareekh YYYY-MM-DD
+  isToday?: boolean; // chuni tareekh aaj hai ya nahi (label ke liye)
   dateLabel: string;
   place: string;
   tithi: string;
@@ -225,13 +227,15 @@ export type PanchangData = {
   vrat: string; // khaali ho sakta hai jab AstroServ se asli data aaye
   strip: { label: string; value: string; danger?: boolean }[];
   choghadiya: { name: string; time: string; good: boolean }[];
-  week: { day: string; date: number; today?: boolean }[];
+  week: { day: string; date: number; iso?: string; today?: boolean; selected?: boolean }[];
 };
 
 // SAMPLE panchang — fallback jab AstroServ band ho ya API key na ho.
 // Asli daily data lib/astroserv.ts se aata hai (README dekho).
 export const PANCHANG: PanchangData = {
   source: "sample",
+  dateIso: "2026-12-17",
+  isToday: true,
   dateLabel: "गुरुवार, 17 दिसंबर 2026",
   place: "दिल्ली, भारत",
   tithi: "मार्गशीर्ष शुक्ल अष्टमी",
@@ -263,9 +267,11 @@ export const PANCHANG: PanchangData = {
     { name: "अमृत", time: "3:17 – 4:55 PM", good: true },
   ],
   week: [
-    { day: "सोम", date: 14 }, { day: "मंगल", date: 15 }, { day: "बुध", date: 16 },
-    { day: "गुरु", date: 17, today: true }, { day: "शुक्र", date: 18 },
-    { day: "शनि", date: 19 }, { day: "रवि", date: 20 },
+    { day: "सोम", date: 14, iso: "2026-12-14" }, { day: "मंगल", date: 15, iso: "2026-12-15" },
+    { day: "बुध", date: 16, iso: "2026-12-16" },
+    { day: "गुरु", date: 17, iso: "2026-12-17", today: true, selected: true },
+    { day: "शुक्र", date: 18, iso: "2026-12-18" },
+    { day: "शनि", date: 19, iso: "2026-12-19" }, { day: "रवि", date: 20, iso: "2026-12-20" },
   ],
 };
 

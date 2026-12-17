@@ -82,23 +82,30 @@ export const compactRange = (t: string) => {
 
 const WEEKDAY_SHORT_HI = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
 
-/** dateIso (YYYY-MM-DD) wale hafte ka Somvaar–Ravivaar strip */
-export function weekStrip(dateIso: string): PanchangData["week"] {
-  const base = new Date(`${dateIso}T12:00:00Z`);
+/**
+ * selectedIso wale hafte ka Somvaar–Ravivaar strip.
+ * Har din apni ISO tareekh rakhta hai (click → /panchang?date=...);
+ * `selected` chuna hua din hai, `today` asal aaj — dono alag ho sakte hain.
+ */
+export function weekStrip(selectedIso: string, todayIso: string = selectedIso): PanchangData["week"] {
+  const base = new Date(`${selectedIso}T12:00:00Z`);
   const dow = base.getUTCDay(); // 0=Ravivaar
   const mondayOffset = dow === 0 ? -6 : 1 - dow;
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(base);
     d.setUTCDate(base.getUTCDate() + mondayOffset + i);
+    const iso = d.toISOString().slice(0, 10);
     return {
       day: WEEKDAY_SHORT_HI[d.getUTCDay()],
       date: d.getUTCDate(),
-      ...(d.toISOString().slice(0, 10) === dateIso ? { today: true } : {}),
+      iso,
+      ...(iso === todayIso ? { today: true } : {}),
+      ...(iso === selectedIso ? { selected: true } : {}),
     };
   });
 }
 
-export function mapPanchang(r: AstroPanchangResponse): PanchangData {
+export function mapPanchang(r: AstroPanchangResponse, todayIso: string = r.date): PanchangData {
   const dateLabel = `${r.weekday.name}, ${new Intl.DateTimeFormat("hi-IN", {
     timeZone: "Asia/Kolkata",
     day: "numeric",
@@ -107,6 +114,8 @@ export function mapPanchang(r: AstroPanchangResponse): PanchangData {
   }).format(new Date(`${r.date}T12:00:00Z`))}`;
   return {
     source: "astroserv",
+    dateIso: r.date,
+    isToday: r.date === todayIso,
     dateLabel,
     place: r.location.nameHi,
     tithi: r.tithi.fullName,
@@ -138,7 +147,7 @@ export function mapPanchang(r: AstroPanchangResponse): PanchangData {
       time: range(c.timeRange),
       good: c.quality !== "ashubh",
     })),
-    week: weekStrip(r.date),
+    week: weekStrip(r.date, todayIso),
   };
 }
 

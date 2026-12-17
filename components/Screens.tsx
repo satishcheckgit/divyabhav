@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { PANCHANG, PUJAS, PUJA_CATEGORIES, RASHIS, TEMPLES, inr, type PanchangData, type Rashi } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import Install from "./Install";
@@ -8,22 +9,38 @@ import PujaCard from "./PujaCard";
 
 /* ── Panchang tab ── */
 export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangData }) {
-  const [sel, setSel] = useState(() => Math.max(0, panchang.week.findIndex((d) => d.today)));
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const isToday = panchang.isToday !== false;
+  // Hafte ke din pehle se prefetch — click par data turant aaye.
+  useEffect(() => {
+    panchang.week.forEach((d) => { if (d.iso && !d.selected) router.prefetch(`/panchang?date=${d.iso}`); });
+  }, [panchang.week, router]);
+  const goDay = (iso?: string) => {
+    if (!iso || pending) return;
+    startTransition(() => router.push(`/panchang?date=${iso}`));
+  };
   return (
-    <>
+    <div aria-busy={pending} style={pending ? { opacity: 0.55, pointerEvents: "none" } : undefined}>
       <div className="page-head">
         <h1>पंचांग</h1>
         <p>{panchang.dateLabel} · {panchang.place}</p>
       </div>
       <div className="week-strip" role="tablist" aria-label="सप्ताह">
-        {panchang.week.map((d, i) => (
-          <button key={d.date} className={`week-day${i === sel ? " today" : ""}`} onClick={() => setSel(i)} aria-pressed={i === sel}>
-            {d.day}<b>{d.date}</b>
-          </button>
-        ))}
+        {panchang.week.map((d) => {
+          const selected = d.selected ?? d.today ?? false;
+          return (
+            <button key={d.iso ?? `${d.day}-${d.date}`}
+              className={`week-day${selected ? " today" : ""}${d.today && !selected ? " is-today" : ""}`}
+              onClick={() => goDay(d.iso)} aria-pressed={selected}
+              aria-label={`${d.day} ${d.date}${d.today ? " (आज)" : ""}`}>
+              {d.day}<b>{d.date}</b>
+            </button>
+          );
+        })}
       </div>
       <div className="offer" style={{ background: "#fff8e1", border: "1px solid #ffe082" }}>
-        <div><b style={{ color: "#b45309" }}>🪔 {panchang.vrat ? `आज का व्रत: ${panchang.vrat}` : `आज: ${panchang.tithi}`}</b>
+        <div><b style={{ color: "#b45309" }}>🪔 {panchang.vrat && isToday ? `आज का व्रत: ${panchang.vrat}` : isToday ? `आज: ${panchang.tithi}` : panchang.tithi}</b>
           <p className="small muted">{panchang.vrat ? "माँ दुर्गा की पूजा का शुभ दिन" : `${panchang.nakshatra} नक्षत्र · अभिजित ${panchang.abhijit}`}</p></div>
         <Link href={panchang.vrat ? "/puja/durga-saptashati-path" : "/panchang/aaj"} className="coupon" style={{ borderColor: "#b45309", color: "#b45309" }}>{panchang.vrat ? "पूजा बुक करें" : "पूरा पंचांग"}</Link>
       </div>
@@ -38,10 +55,10 @@ export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangDat
         <div className="info-cell"><div className="k">गुलिक काल</div><div className="v">{panchang.gulikaKaal}</div><div className="s">सामान्य</div></div>
       </div>
       <section aria-label="चौघड़िया">
-        <div className="section"><div className="section-head"><h2>आज की चौघड़िया</h2><Link href="/panchang/aaj">पूरा पंचांग</Link></div></div>
+        <div className="section"><div className="section-head"><h2>{isToday ? "आज की चौघड़िया" : "चौघड़िया"}</h2><Link href="/panchang/aaj">पूरा पंचांग</Link></div></div>
         <div className="card list-card">
-          {panchang.choghadiya.map((c) => (
-            <div key={c.name} className="list-row">
+          {panchang.choghadiya.map((c, i) => (
+            <div key={`${c.name}-${c.time}-${i}`} className="list-row">
               <span className={c.good ? "good" : "bad"}>{c.good ? "●" : "●"}</span>
               <b>{c.name}</b>
               <span className="end">{c.time} · {c.good ? "शुभ" : "अशुभ"}</span>
@@ -50,7 +67,7 @@ export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangDat
         </div>
       </section>
       {panchang.source === "sample" && <p className="sample-note" style={{ padding: "0 16px" }}>नमूना पंचांग डेटा — AstroServ जुड़ते ही असली दैनिक डेटा आएगा।</p>}
-    </>
+    </div>
   );
 }
 
