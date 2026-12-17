@@ -46,7 +46,19 @@ async function astroGet<T>(path: string, params: Record<string, string>, revalid
       next: { revalidate, tags: ["astroserv"] },
     });
     if (!res.ok) {
-      console.warn(`[astroserv] ${path} → HTTP ${res.status}, sample data fallback`);
+      // Error body se wajah batao (scope_forbidden / insufficient_credits /
+      // invalid_api_key) taaki fallback ki asal wajah terminal mein dikhe.
+      let code = "";
+      try {
+        const body = (await res.json()) as { error?: { code?: string }; code?: string };
+        code = body?.error?.code || body?.code || "";
+      } catch { /* body JSON nahi hai */ }
+      console.warn(
+        `[astroserv] ${path} → HTTP ${res.status}${code ? ` (${code})` : ""}, sample data fallback` +
+          (code === "scope_forbidden"
+            ? " — API key mein is endpoint ka scope nahi hai; AstroServ mein nayi seed key banao (saare scopes milte hain) aur .env.local update karke PWA restart karo"
+            : "")
+      );
       return null;
     }
     return (await res.json()) as T;

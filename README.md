@@ -65,6 +65,21 @@ Home par panchang strip aur `/panchang/aaj` par aaj ki asli tithi/nakshatra dikh
 terminal mein `[astroserv]` wali warning dekho — key galat, credits khatm, ya backend band
 hone par wahi wajah likhi aati hai.
 
+**City search mein sirf bade sheher aayein toh (geo scope ilaaj):**
+Seed key ko saare scopes milte hain (`panchang, vrat, kundali, numerology, geo`) —
+phir bhi city search fallback list par chale toh pehle seedha backend parakh lo:
+
+```bash
+curl -H "x-api-key: <tumhari-key>" "http://127.0.0.1:4010/v1/geo/cities?q=luck&country=IN&limit=5"
+```
+
+- Sheher aa gaye → key theek hai; PWA ka `npm run dev` band karke dobara chalao
+  (`.env.local` badalne ke baad restart zaroori hai, Next env sirf shuru mein padhta hai).
+- `scope_forbidden` aaya → purani key kisi aur tareeke se bani thi. AstroServ
+  folder mein nayi seed key banao (`npm run cli:seed -- "Divya Bhakti Internal"
+  tumhara@email.com 100000`), nayi key `.env.local` mein daalo, PWA restart karo.
+- `invalid_api_key` / connection fail → key galat copy hui hai ya backend band hai.
+
 > Vercel deploy par `ASTROSERV_API_URL` mein hosted backend ka HTTPS URL aur
 > `ASTROSERV_API_KEY` Vercel ke Environment Variables mein daalna hoga
 > (`NEXT_PUBLIC_` bilkul mat lagana, warna key browser mein chali jayegi).
