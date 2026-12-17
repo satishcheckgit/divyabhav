@@ -9,7 +9,7 @@ import PujaCard from "./PujaCard";
 
 export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchang?: PanchangData; rashis?: Rashi[] }) {
   const router = useRouter();
-  const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, showToast } = useStore();
+  const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, showToast, city, setCityPickerOpen } = useStore();
   const [query, setQuery] = useState("");
   const [pill, setPill] = useState("भक्ति");
   const live = TRACKS[0];
@@ -35,8 +35,8 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
         <div className="header-top">
           <div>
             <h1>⚡ 10 मिनट में पंडित जी</h1>
-            <button className="loc" onClick={() => showToast("📍 वाराणसी, उत्तर प्रदेश — स्थान बदला जल्द आएगा")} aria-label="स्थान बदलें">
-              घर — वाराणसी, उत्तर प्रदेश <span aria-hidden>⌄</span>
+            <button className="loc" onClick={() => setCityPickerOpen(true)} aria-label="शहर बदलें">
+              घर — {city.nameHi}{city.state ? `, ${city.state}` : ""} <span aria-hidden>⌄</span>
             </button>
           </div>
           <div style={{ display: "flex", gap: 10 }}>

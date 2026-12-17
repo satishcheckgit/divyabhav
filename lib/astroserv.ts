@@ -6,6 +6,7 @@
 // app kabhi tootta nahi.
 // ─────────────────────────────────────────────────────────────
 import { cache } from "react";
+import { DEFAULT_CITY, toCity, type City } from "./city";
 import { PANCHANG, RASHIS, type PanchangData, type Rashi } from "./data";
 import {
   mapPanchang,
@@ -25,24 +26,24 @@ const TIMEOUT_MS = 4000;
 // AstroServ credits bhi bachte hain (har call 1 credit).
 const REVALIDATE_SEC = 1800;
 
-/** Aaj ki tareekh IST mein, YYYY-MM-DD */
-export function todayIst(): string {
+/** Aaj ki tareekh diye gaye timezone mein, YYYY-MM-DD */
+export function todayIn(timeZone = "Asia/Kolkata"): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
 }
 
-async function astroGet<T>(path: string, params: Record<string, string>): Promise<T | null> {
+async function astroGet<T>(path: string, params: Record<string, string>, revalidate = REVALIDATE_SEC): Promise<T | null> {
   if (!API_KEY) return null; // key nahi → seedha fallback, bekaar call nahi
   const url = `${BASE_URL}${path}?${new URLSearchParams(params).toString()}`;
   try {
     const res = await fetch(url, {
       headers: { "x-api-key": API_KEY, accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      next: { revalidate: REVALIDATE_SEC, tags: ["astroserv"] },
+      next: { revalidate, tags: ["astroserv"] },
     });
     if (!res.ok) {
       console.warn(`[astroserv] ${path} → HTTP ${res.status}, sample data fallback`);
@@ -55,27 +56,50 @@ async function astroGet<T>(path: string, params: Record<string, string>): Promis
   }
 }
 
-/** Aaj ka asli panchang (Delhi, Hindi) ya sample fallback */
+/**
+ * Aaj ka asli panchang user ke default city ke liye, ya sample fallback.
+ * city preset ki jagah lat/lon bhejte hain: AstroServ /v1/panchang unknown
+ * city id par 400 deta hai, par lat/lon har geo-search city ke liye chalta hai.
+ */
 // cache() — ek hi request mein metadata + page dono maangein toh ek hi call/credit lage
-export const getTodayPanchang = cache(async (): Promise<PanchangData> => {
+export const getTodayPanchang = cache(async (city: City = DEFAULT_CITY): Promise<PanchangData> => {
   const data = await astroGet<AstroPanchangResponse>("/v1/panchang", {
-    date: todayIst(),
-    city: "delhi",
+    date: todayIn(city.timezone),
+    lat: String(city.lat),
+    lon: String(city.lon),
     locale: "hi",
-    timezone: "Asia/Kolkata",
+    timezone: city.timezone,
   });
   if (!data?.tithi || !data?.muhurat) return PANCHANG;
   try {
-    return mapPanchang(data);
+    // lat/lon wale response mein jagah ka naam generic ho sakta hai —
+    // user ke chune city ka Hindi naam hi dikhao.
+    return { ...mapPanchang(data), place: city.nameHi };
   } catch {
     return PANCHANG;
   }
 });
 
+/**
+ * City search — AstroServ GET /v1/geo/cities?q=&country=IN&limit=
+ * (scope: geo). Backend/key na ho toh null, caller fallback list use kare.
+ * Geo data lagbhag kabhi nahi badalta, isliye 1 din cache (credits bhi bache).
+ */
+export async function searchCities(query: string): Promise<City[] | null> {
+  const data = await astroGet<{ cities?: unknown[] }>(
+    "/v1/geo/cities",
+    { ...(query.trim() ? { q: query.trim() } : {}), country: "IN", limit: "20" },
+    86400
+  );
+  if (!data?.cities) return null;
+  const cities = data.cities.map(toCity).filter((c): c is City => c !== null);
+  return cities.length ? cities : null;
+}
+
 /** Aaj ka asli rashifal (12 rashi, Hindi) ya sample fallback */
 export const getTodayRashifal = cache(async (): Promise<Rashi[]> => {
   const data = await astroGet<AstroRashifalResponse>("/v1/rashifal", {
-    date: todayIst(),
+    date: todayIn(),
     period: "daily",
     locale: "hi",
   });

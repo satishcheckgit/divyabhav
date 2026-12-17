@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import Link from "next/link";
 import Booking from "@/components/Booking";
+import CityPicker from "@/components/CityPicker";
 import { ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
 import Player from "@/components/Player";
 import { SITE } from "@/lib/data";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <TabBar />
         <Player />
         <Booking />
+        <CityPicker />
         <Toast />
         <ThemeSync />
         <ServiceWorkerRegister />

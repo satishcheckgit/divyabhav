@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { TRACKS, type Puja } from "./data";
+import { CITY_COOKIE, DEFAULT_CITY, serializeCityCookie, type City } from "./city";
 
 export type Booking = {
   id: string;
@@ -44,6 +45,11 @@ type State = {
   toggleReminder: () => void;
   bellCount: number;
   ringBell: () => void;
+  // city (persisted + cookie, taaki server panchang usi city ka laaye)
+  city: City;
+  setCity: (c: City) => void;
+  cityPickerOpen: boolean;
+  setCityPickerOpen: (o: boolean) => void;
   // toast
   toast: string | null;
   showToast: (msg: string) => void;
@@ -99,6 +105,16 @@ export const useStore = create<State>()(
         get().showToast("🔔 घंटी बजी — ॐ नमः शिवाय");
       },
 
+      city: DEFAULT_CITY,
+      setCity: (city) => {
+        set({ city, cityPickerOpen: false });
+        // 1 saal ki cookie — server-rendered panchang isi se city padhta hai
+        document.cookie = `${CITY_COOKIE}=${serializeCityCookie(city)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+        get().showToast(`📍 ${city.nameHi} आपका डिफ़ॉल्ट शहर बन गया`);
+      },
+      cityPickerOpen: false,
+      setCityPickerOpen: (cityPickerOpen) => set({ cityPickerOpen }),
+
       toast: null,
       showToast: (msg) => {
         set({ toast: msg });
@@ -115,6 +131,7 @@ export const useStore = create<State>()(
         dark: s.dark,
         reminder: s.reminder,
         bellCount: s.bellCount,
+        city: s.city,
       }) as State,
     }
   )

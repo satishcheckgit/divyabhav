@@ -2,8 +2,7 @@ import Home from "@/components/Home";
 import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import { getTodayPanchang, getTodayRashifal } from "@/lib/astroserv";
-
-export const revalidate = 1800;
+import { getDefaultCity } from "@/lib/city-server";
 
 export const metadata = pageMeta({
   title: "दिव्य भक्ति — पूजा बुक करें, पंचांग, राशिफल व लाइव आरती",
@@ -14,7 +13,7 @@ export const metadata = pageMeta({
 });
 
 export default async function Page() {
-  const [panchang, rashis] = await Promise.all([getTodayPanchang(), getTodayRashifal()]);
+  const [panchang, rashis] = await Promise.all([getTodayPanchang(await getDefaultCity()), getTodayRashifal()]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({

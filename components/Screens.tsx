@@ -185,7 +185,7 @@ export function PujaScreen() {
 
 /* ── Profile tab ── */
 export function ProfileScreen() {
-  const { bookings, dark, toggleDark, jaapRounds, bellCount, showToast } = useStore();
+  const { bookings, dark, toggleDark, jaapRounds, bellCount, showToast, city, setCityPickerOpen } = useStore();
   return (
     <>
       <div className="page-head"><h1>प्रोफ़ाइल</h1><p>नमस्ते, सत्य 🙏</p></div>
@@ -231,6 +231,7 @@ export function ProfileScreen() {
               <button className={`switch${dark ? " on" : ""}`} onClick={toggleDark} role="switch" aria-checked={dark} aria-label="डार्क थीम" />
             </span>
           </div>
+          <button className="list-row" onClick={() => setCityPickerOpen(true)}>📍 मेरा शहर<span className="end">{city.nameHi} ›</span></button>
           <button className="list-row" onClick={() => showToast("भाषा: हिंदी (English जल्द आएगी)")}>🌐 भाषा<span className="end">हिंदी ›</span></button>
           <button className="list-row" onClick={() => showToast("🔔 आरती रिमाइंडर सेटिंग जल्द आएगी")}>🔔 सूचनाएँ<span className="end">›</span></button>
           <Link href="/panchang/aaj" className="list-row">📅 आज का पंचांग<span className="end">›</span></Link>

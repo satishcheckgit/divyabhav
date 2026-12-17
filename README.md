@@ -124,12 +124,25 @@ components/     Home, Screens (Panchang/Kundli/Puja/Profile), Player, Booking, I
 lib/data.ts     saara content + sample fallback (tracks, pujas, rashis, panchang)
 lib/astroserv.ts AstroServ client (server-only, BFF) — asli panchang/rashifal
 lib/astro-map.ts AstroServ response → UI shape mapping (tests/ mein test hai)
-lib/store.ts    Zustand store (persisted: bookings, jaap, dark, reminder)
+lib/store.ts    Zustand store (persisted: bookings, jaap, dark, reminder, city)
+lib/city.ts     default city + cookie + fallback city list (picker ke liye)
+components/CityPicker.tsx  city chunne wali bottom sheet (header/Profile se khulti hai)
+app/api/cities/ city search proxy — AstroServ geo, key server par hi rehti hai
 lib/seo.ts      metadata + JSON-LD helpers
 public/audio/   5 generated Hindi vocal samples (19–25s, halka tanpura mixed)
 public/icons/   PWA icons (diya motif, peele par)
 public/sw.js    service worker
 ```
+
+## Apna sheher (default city) set karo
+
+Header mein sheher ke naam par tap karo (ya Profile → **मेरा शहर**) — bottom sheet
+khulegi, wahan Hindi ya English mein sheher khojo (jaise `लखनऊ` ya `luck`) aur
+chun lo. Wo tumhara **default city** ban jayega: phone mein save rahega, aur
+panchang/suryoday/muhurat usi sheher ke hisaab se aayenge. Pehli baar Delhi
+default hai. Sheher khoj AstroServ ke `/v1/geo/cities` se aati hai (key server
+par hi rehti hai); backend band ho toh built-in bade shehron ki list se picker
+chal jata hai.
 
 ## Sample hai vs asli hai — imaandari se
 

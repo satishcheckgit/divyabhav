@@ -2,11 +2,10 @@ import Link from "next/link";
 import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import { getTodayPanchang } from "@/lib/astroserv";
-
-export const revalidate = 1800;
+import { getDefaultCity } from "@/lib/city-server";
 
 export async function generateMetadata() {
-  const p = await getTodayPanchang();
+  const p = await getTodayPanchang(await getDefaultCity());
   return pageMeta({
     title: `आज का पंचांग — ${p.dateLabel}, तिथि व शुभ मुहूर्त`,
     description: `आज का पंचांग: ${p.tithi}, ${p.nakshatra} नक्षत्र, ${p.yoga}, सूर्योदय ${p.sunrise}, अभिजित मुहूर्त ${p.abhijit}, राहु काल ${p.rahuKaal}।${p.vrat ? ` आज ${p.vrat} है।` : ""}`,
@@ -16,7 +15,7 @@ export async function generateMetadata() {
 }
 
 export default async function Page() {
-  const p = await getTodayPanchang();
+  const p = await getTodayPanchang(await getDefaultCity());
   const rows: [string, string][] = [
     ["तिथि", `${p.tithi} (${p.tithiEnd})`],
     ["नक्षत्र", `${p.nakshatra} (${p.nakshatraEnd})`],
