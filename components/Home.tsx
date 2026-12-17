@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { CATEGORIES, PANCHANG, PUJAS, RASHIS, TRACKS, type PanchangData, type Rashi } from "@/lib/data";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PANCHANG, PUJAS, RASHIS, TRACKS, type PanchangData, type Rashi } from "@/lib/data";
+import { HOME_CATEGORIES, homeCategoryById, type HomeSectionId } from "@/lib/home-categories";
 import { useStore } from "@/lib/store";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
@@ -12,6 +13,29 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
   const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, showToast, city, setCityPickerOpen } = useStore();
   const [query, setQuery] = useState("");
   const [pill, setPill] = useState("भक्ति");
+  // Category tab — in-place state, page reload/navigation bilkul nahi.
+  const [catId, setCatId] = useState("sabhi");
+  const cat = homeCategoryById(catId);
+  const show = (id: HomeSectionId) => cat.sections.includes(id);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // Deep-link: /?cat=puja se seedha wahi tab khule; back/forward bhi sane rahe.
+  useEffect(() => {
+    const fromUrl = () => setCatId(homeCategoryById(new URLSearchParams(window.location.search).get("cat")).id);
+    fromUrl();
+    window.addEventListener("popstate", fromUrl);
+    return () => window.removeEventListener("popstate", fromUrl);
+  }, []);
+
+  const selectCat = useCallback((id: string) => {
+    setCatId(id);
+    // Shallow URL sync — history.replaceState, reload/scroll-jump nahi.
+    const url = new URL(window.location.href);
+    if (id === "sabhi") url.searchParams.delete("cat"); else url.searchParams.set("cat", id);
+    window.history.replaceState(null, "", url);
+    // Blinkit jaisa: content ke upar le jao, header wahi rahe.
+    contentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
   const live = TRACKS[0];
   const bhajans = TRACKS.slice(1);
 
@@ -57,11 +81,21 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="पूजा खोजें…" aria-label="पूजा, आरती या भजन खोजें" />
           <button type="button" aria-label="आवाज़ से खोजें" onClick={() => showToast("🎙️ आवाज़ खोज जल्द आ रही है")} style={{ width: 44, height: 44, fontSize: 19 }}>🎙️</button>
         </form>
-        <nav className="cat-row" aria-label="श्रेणियाँ">
-          {CATEGORIES.map((c, i) => (
-            <Link key={c.label} href={c.tab} className={`cat-item${i === 0 ? " active" : ""}`}>
+        <nav className="cat-row" role="tablist" aria-label="श्रेणियाँ"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            const i = HOME_CATEGORIES.findIndex((c) => c.id === catId);
+            const next = HOME_CATEGORIES[(i + (e.key === "ArrowRight" ? 1 : HOME_CATEGORIES.length - 1)) % HOME_CATEGORIES.length];
+            selectCat(next.id);
+            document.getElementById(`cat-tab-${next.id}`)?.focus();
+          }}>
+          {HOME_CATEGORIES.map((c) => (
+            <button key={c.id} id={`cat-tab-${c.id}`} type="button" role="tab"
+              aria-selected={catId === c.id} aria-controls="home-cat-panel"
+              className={`cat-item${catId === c.id ? " active" : ""}`}
+              onClick={() => selectCat(c.id)}>
               <span className="cat-ico" aria-hidden>{c.emoji}</span>{c.label}
-            </Link>
+            </button>
           ))}
         </nav>
       </header>
@@ -84,7 +118,8 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
 
       <Install />
 
-      <section className="banner" aria-label="लाइव दर्शन">
+      <div ref={contentRef} id="home-cat-panel" role="tabpanel" aria-label={cat.label} key={catId} className="home-cat-panel">
+      {show("banner") && (<section className="banner" aria-label="लाइव दर्शन">
         <span className="live-badge">लाइव दर्शन</span>
         <h2>प्रातः आरती · आज का संकल्प</h2>
         <p className="mantra">ॐ नमः शिवाय</p>
@@ -92,18 +127,18 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
           <button className="btn btn-white" onClick={ringBell}>घंटी बजाएँ</button>
           <Link href="/puja" className="btn btn-ghost">पूजा बुक करें</Link>
         </div>
-      </section>
+      </section>)}
 
-      <Link href="/panchang/aaj" className="panchang-strip" aria-label="आज का पंचांग देखें" style={{ display: "grid" }}>
+      {show("panchang") && (<Link href="/panchang/aaj" className="panchang-strip" aria-label="आज का पंचांग देखें" style={{ display: "grid" }}>
         {panchang.strip.map((s) => (
           <div key={s.label}>
             <div className="k">{s.label}</div>
             <div className={`v${s.danger ? " danger" : ""}`}>{s.value}</div>
           </div>
         ))}
-      </Link>
+      </Link>)}
 
-      <section id="live-aarti" aria-label="लाइव आरती और भजन">
+      {show("aarti") && (<section id="live-aarti" aria-label="लाइव आरती और भजन">
         <div className="section">
           <div className="section-head">
             <h2>लाइव आरती और भजन</h2>
@@ -136,9 +171,9 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
             </button>
           ))}
         </div>
-      </section>
+      </section>)}
 
-      <section aria-label="आज का राशिफल">
+      {show("rashifal") && (<section aria-label="आज का राशिफल">
         <div className="section">
           <div className="section-head"><h2>आज का राशिफल</h2><Link href="/rashifal">सभी राशियाँ</Link></div>
         </div>
@@ -149,9 +184,9 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
             </Link>
           ))}
         </div>
-      </section>
+      </section>)}
 
-      <section id="jaap" aria-label="मंत्र जाप">
+      {show("jaap") && (<section id="jaap" aria-label="मंत्र जाप">
         <div className="section"><div className="section-head"><h2>मंत्र जाप · ॐ नमः शिवाय</h2>
           <button className="link-btn" onClick={resetJaap}>फिर से शुरू</button></div></div>
         <div className="card jaap-card">
@@ -160,16 +195,17 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
           </div>
           <button className="jaap-btn" onClick={incJaap}>📿 जाप करें</button>
         </div>
-      </section>
+      </section>)}
 
-      <section aria-label="लोकप्रिय पूजा">
+      {show("puja") && (<section aria-label="लोकप्रिय पूजा">
         <div className="section">
           <div className="section-head"><h2>लोकप्रिय पूजा</h2><Link href="/puja">सभी देखें</Link></div>
         </div>
         <div className="puja-grid">
           {PUJAS.slice(0, 4).map((p) => <PujaCard key={p.slug} puja={p} />)}
         </div>
-      </section>
+      </section>)}
+      </div>
     </>
   );
 }
