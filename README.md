@@ -21,6 +21,54 @@ npm run start
 > PWA (install + offline) sirf production build aur HTTPS par kaam karega — `npm run dev` mein
 > service worker band rehta hai, ye jaan-boojh kar hai.
 
+## AstroServ se asli panchang/rashifal jodo
+
+PWA ab tumhare **AstroServ** backend se asli daily panchang aur rashifal laata hai
+(Home strip, Panchang tab, `/panchang/aaj`, `/rashifal`, `/rashifal/[rashi]`, Kundli tab).
+API key sirf Next.js server par rehti hai, browser mein kabhi nahi jaati.
+Backend band ho ya key na ho toh app sample data par chalti rehti hai — tootta kuch nahi.
+
+**Step 1 — AstroServ mein internal API key banao** (astroserv folder mein):
+
+```bash
+npm run cli:seed -- "Divya Bhakti Internal" tumhara@email.com 100000
+```
+
+Ye ek account (enterprise plan, 1,00,000 credits) bana kar API key **ek baar** print karega —
+use copy kar lo, dobara nahi dikhegi (hashed store hoti hai). Dhyaan do: har panchang/rashifal
+call par 1 credit kat-ta hai, lekin PWA 30 minute cache karta hai, isliye credits bahut
+dheere khatm honge. Phir bhi internal account mein credits bharpoor rakho.
+
+**Step 2 — Backend chalao** (astroserv folder mein, port 4010):
+
+```bash
+npm run dev
+# check: http://127.0.0.1:4010/docs khulna chahiye
+```
+
+**Step 3 — PWA mein key daalo:** is project ke root mein `.env.local` file banao
+(`.env.example` dekho):
+
+```bash
+ASTROSERV_API_URL=http://127.0.0.1:4010
+ASTROSERV_API_KEY=<seed se mili key yahan>
+```
+
+**Step 4 — PWA chalao aur verify karo:**
+
+```bash
+npm run dev        # http://localhost:3000
+```
+
+Home par panchang strip aur `/panchang/aaj` par aaj ki asli tithi/nakshatra dikhna chahiye
+(neeche "AstroServ jyotish गणना से अद्यतन" likha aayega). Agar sample data dikhe toh
+terminal mein `[astroserv]` wali warning dekho — key galat, credits khatm, ya backend band
+hone par wahi wajah likhi aati hai.
+
+> Vercel deploy par `ASTROSERV_API_URL` mein hosted backend ka HTTPS URL aur
+> `ASTROSERV_API_KEY` Vercel ke Environment Variables mein daalna hoga
+> (`NEXT_PUBLIC_` bilkul mat lagana, warna key browser mein chali jayegi).
+
 ## Vercel par deploy (step-by-step)
 
 1. [vercel.com](https://vercel.com) par account banao (GitHub se login sabse aasan).
@@ -73,7 +121,9 @@ navigation network-first + offline fallback (`/offline`), audio/icons cache-firs
 ```
 app/            routes — tabs, SEO pages, manifest.ts, sitemap.ts, robots.ts, layout, globals.css
 components/     Home, Screens (Panchang/Kundli/Puja/Profile), Player, Booking, Install, Chrome
-lib/data.ts     saara content (tracks, pujas, rashis, panchang) — asli data yahin se badlega
+lib/data.ts     saara content + sample fallback (tracks, pujas, rashis, panchang)
+lib/astroserv.ts AstroServ client (server-only, BFF) — asli panchang/rashifal
+lib/astro-map.ts AstroServ response → UI shape mapping (tests/ mein test hai)
 lib/store.ts    Zustand store (persisted: bookings, jaap, dark, reminder)
 lib/seo.ts      metadata + JSON-LD helpers
 public/audio/   5 generated Hindi vocal samples (19–25s, halka tanpura mixed)
@@ -83,7 +133,7 @@ public/sw.js    service worker
 
 ## Sample hai vs asli hai — imaandari se
 
-- **Sample:** panchang aur rashifal ka data (`lib/data.ts` mein fixed), kundli chart (seed-based demo),
+- **Sample (sirf fallback):** panchang/rashifal ka data (`lib/data.ts` mein fixed) tabhi dikhta hai jab AstroServ band ho ya key na ho; kundli chart (seed-based demo),
   puja booking (koi payment nahi, booking sirf phone mein save hoti hai), live viewer count.
 - **Audio:** 5 tracks generated Hindi awaaz mein gaye gaye sample hain (19–25 second), asli gaayak
   ki recording nahi. Asli bhajan ke liye licensed recording lagegi — file badal kar `lib/data.ts`
@@ -92,8 +142,7 @@ public/sw.js    service worker
 
 ## Aage ke kadam
 
-1. **Asli panchang/rashifal data** — kisi panchang API se roz ka data laakar `lib/data.ts` ki jagah
-   server par fetch karo; pages pehle se SEO-ready hain, bas data badlega.
+1. **AstroServ ko host karo** — panchang/rashifal jud gaya hai; ab backend ko kahin live (VPS/Railway/Render) karke Vercel par env set karo, phir vrat-calendar, kundli aur muhurat bhi jodo.
 2. **Licensed audio** — asli aarti/bhajan recordings (poori lambai) + sahi lyric timings.
 3. **Backend + payment** — login, asli pandit booking, Razorpay payment (Supabase + Razorpay sujhaya tha).
 4. **React Native (Expo)** — design tokens, `lib/data.ts`, Zustand store aur component structure

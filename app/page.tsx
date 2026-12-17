@@ -1,6 +1,9 @@
 import Home from "@/components/Home";
 import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
+import { getTodayPanchang, getTodayRashifal } from "@/lib/astroserv";
+
+export const revalidate = 1800;
 
 export const metadata = pageMeta({
   title: "दिव्य भक्ति — पूजा बुक करें, पंचांग, राशिफल व लाइव आरती",
@@ -10,7 +13,8 @@ export const metadata = pageMeta({
   keywords: ["भक्ति ऐप", "ऑनलाइन पूजा बुकिंग", "आज का पंचांग", "आज का राशिफल", "लाइव आरती", "हनुमान चालीसा", "कुंडली"],
 });
 
-export default function Page() {
+export default async function Page() {
+  const [panchang, rashis] = await Promise.all([getTodayPanchang(), getTodayRashifal()]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
@@ -19,7 +23,7 @@ export default function Page() {
         applicationCategory: "LifestyleApplication", operatingSystem: "Any",
         inLanguage: "hi-IN", offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
       })} />
-      <Home />
+      <Home panchang={panchang} rashis={rashis} />
     </>
   );
 }

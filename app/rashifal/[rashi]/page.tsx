@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RASHIS, SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
+import { getTodayRashifal } from "@/lib/astroserv";
+
+export const revalidate = 1800;
 
 export function generateStaticParams() {
   return RASHIS.map((r) => ({ rashi: r.slug }));
@@ -9,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ rashi: string }> }) {
   const { rashi } = await params;
-  const r = RASHIS.find((x) => x.slug === rashi);
+  const r = (await getTodayRashifal()).find((x) => x.slug === rashi);
   if (!r) return {};
   return pageMeta({
     title: `${r.name} राशिफल आज — करियर, प्रेम, सेहत व उपाय`,
@@ -21,9 +24,10 @@ export async function generateMetadata({ params }: { params: Promise<{ rashi: st
 
 export default async function Page({ params }: { params: Promise<{ rashi: string }> }) {
   const { rashi } = await params;
-  const r = RASHIS.find((x) => x.slug === rashi);
+  const rashis = await getTodayRashifal();
+  const r = rashis.find((x) => x.slug === rashi);
   if (!r) notFound();
-  const others = RASHIS.filter((x) => x.slug !== r.slug);
+  const others = rashis.filter((x) => x.slug !== r.slug);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
@@ -35,12 +39,24 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
         <h1>{r.emoji} {r.name} राशिफल — आज का दिन</h1>
         <p className="muted">{r.dates} · शुभ अंक <b>{r.luckyNumber}</b> · शुभ रंग <b>{r.luckyColor}</b></p>
         <p>{r.prediction}</p>
-        {([["करियर", r.career], ["प्रेम", r.prem], ["सेहत", r.sehat]] as const).map(([k, v]) => (
-          <div key={k} style={{ marginTop: 16 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}><span>{k}</span><span>{v}%</span></div>
-            <div className="meter"><i style={{ width: `${v}%` }} /></div>
-          </div>
-        ))}
+        {r.overallScore !== undefined ? (
+          <>
+            <div style={{ marginTop: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}><span>आज का शुभ स्कोर{r.verdictLabel ? ` · ${r.verdictLabel}` : ""}</span><span>{r.overallScore}%</span></div>
+              <div className="meter"><i style={{ width: `${r.overallScore}%` }} /></div>
+            </div>
+            {r.careerText && <><h2>करियर</h2><p>{r.careerText}</p></>}
+            {r.financeText && <><h2>धन</h2><p>{r.financeText}</p></>}
+            {r.healthText && <><h2>सेहत</h2><p>{r.healthText}</p></>}
+          </>
+        ) : (
+          ([["करियर", r.career], ["प्रेम", r.prem], ["सेहत", r.sehat]] as const).map(([k, v]) => (
+            <div key={k} style={{ marginTop: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 600 }}><span>{k}</span><span>{v}%</span></div>
+              <div className="meter"><i style={{ width: `${v}%` }} /></div>
+            </div>
+          ))
+        )}
         <h2>आज का उपाय</h2>
         <p>{r.upaay} साथ ही <Link href="/panchang/aaj" style={{ color: "var(--purple)", fontWeight: 600 }}>आज का पंचांग</Link> देखकर शुभ मुहूर्त में कार्य शुरू करें।</p>
         <h2>अन्य राशियाँ</h2>

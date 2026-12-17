@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { CATEGORIES, PANCHANG, PUJAS, RASHIS, TRACKS } from "@/lib/data";
+import { CATEGORIES, PANCHANG, PUJAS, RASHIS, TRACKS, type PanchangData, type Rashi } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
 
-export default function Home() {
+export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchang?: PanchangData; rashis?: Rashi[] }) {
   const router = useRouter();
   const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, showToast } = useStore();
   const [query, setQuery] = useState("");
@@ -95,7 +95,7 @@ export default function Home() {
       </section>
 
       <Link href="/panchang/aaj" className="panchang-strip" aria-label="आज का पंचांग देखें" style={{ display: "grid" }}>
-        {PANCHANG.strip.map((s) => (
+        {panchang.strip.map((s) => (
           <div key={s.label}>
             <div className="k">{s.label}</div>
             <div className={`v${s.danger ? " danger" : ""}`}>{s.value}</div>
@@ -143,7 +143,7 @@ export default function Home() {
           <div className="section-head"><h2>आज का राशिफल</h2><Link href="/rashifal">सभी राशियाँ</Link></div>
         </div>
         <div className="rashi-scroll">
-          {RASHIS.map((r) => (
+          {rashis.map((r) => (
             <Link key={r.slug} href={`/rashifal/${r.slug}`} className="rashi-chip">
               <span className="e" aria-hidden>{r.emoji}</span>{r.name}
             </Link>

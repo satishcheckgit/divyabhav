@@ -177,6 +177,13 @@ export type Rashi = {
   slug: string; name: string; emoji: string; dates: string;
   prediction: string; career: number; prem: number; sehat: number;
   luckyNumber: number; luckyColor: string; upaay: string;
+  // AstroServ se aane par ye extra fields bharte hain (lib/astro-map.ts)
+  source?: "astroserv" | "sample";
+  overallScore?: number;
+  verdictLabel?: string;
+  careerText?: string;
+  financeText?: string;
+  healthText?: string;
 };
 
 export const RASHIS: Rashi[] = [
@@ -194,8 +201,37 @@ export const RASHIS: Rashi[] = [
   { slug: "meena", name: "मीन", emoji: "♓", dates: "19 फरवरी – 20 मार्च", prediction: "आध्यात्मिक झुकाव बढ़ेगा। कला और रचनात्मक कार्य में सफलता। धन उधार देने से बचें।", career: 75, prem: 88, sehat: 82, luckyNumber: 3, luckyColor: "केसरिया", upaay: "भगवान विष्णु का ध्यान करें।" },
 ];
 
-// SAMPLE panchang — asli daily data API se aayega (README dekho).
-export const PANCHANG = {
+export type PanchangData = {
+  source: "astroserv" | "sample";
+  dateLabel: string;
+  place: string;
+  tithi: string;
+  tithiEnd: string;
+  nakshatra: string;
+  nakshatraEnd: string;
+  yoga: string;
+  karana: string;
+  sunrise: string;
+  sunset: string;
+  moonrise: string;
+  abhijit: string;
+  rahuKaal: string;
+  gulikaKaal: string;
+  pakshaName: string;
+  moonSign?: string;
+  sunSign?: string;
+  maasName?: string;
+  samvatLabel?: string;
+  vrat: string; // khaali ho sakta hai jab AstroServ se asli data aaye
+  strip: { label: string; value: string; danger?: boolean }[];
+  choghadiya: { name: string; time: string; good: boolean }[];
+  week: { day: string; date: number; today?: boolean }[];
+};
+
+// SAMPLE panchang — fallback jab AstroServ band ho ya API key na ho.
+// Asli daily data lib/astroserv.ts se aata hai (README dekho).
+export const PANCHANG: PanchangData = {
+  source: "sample",
   dateLabel: "गुरुवार, 17 दिसंबर 2026",
   place: "दिल्ली, भारत",
   tithi: "मार्गशीर्ष शुक्ल अष्टमी",
@@ -209,6 +245,8 @@ export const PANCHANG = {
   moonrise: "11:42 AM",
   abhijit: "11:56 AM – 12:38 PM",
   rahuKaal: "1:34 – 2:52 PM",
+  gulikaKaal: "9:36 – 10:54 AM",
+  pakshaName: "शुक्ल पक्ष",
   vrat: "मासिक दुर्गाष्टमी",
   strip: [
     { label: "तिथि", value: "शुक्ल अष्टमी" },
@@ -223,6 +261,11 @@ export const PANCHANG = {
     { name: "चर", time: "12:01 – 1:39 PM", good: true },
     { name: "लाभ", time: "1:39 – 3:17 PM", good: true },
     { name: "अमृत", time: "3:17 – 4:55 PM", good: true },
+  ],
+  week: [
+    { day: "सोम", date: 14 }, { day: "मंगल", date: 15 }, { day: "बुध", date: 16 },
+    { day: "गुरु", date: 17, today: true }, { day: "शुक्र", date: 18 },
+    { day: "शनि", date: 19 }, { day: "रवि", date: 20 },
   ],
 };
 

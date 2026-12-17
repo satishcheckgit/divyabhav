@@ -1,5 +1,8 @@
 import { KundliScreen } from "@/components/Screens";
 import { pageMeta } from "@/lib/seo";
+import { getTodayRashifal } from "@/lib/astroserv";
+
+export const revalidate = 1800;
 
 export const metadata = pageMeta({
   title: "जन्म कुंडली व राशिफल — मुफ़्त कुंडली बनाएँ",
@@ -7,4 +10,4 @@ export const metadata = pageMeta({
   path: "/kundli",
   keywords: ["कुंडली", "जन्म कुंडली", "राशिफल", "ज्योतिष", "ग्रह"],
 });
-export default function Page() { return <KundliScreen />; }
+export default async function Page() { return <KundliScreen rashis={await getTodayRashifal()} />; }

@@ -1,46 +1,46 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { PANCHANG, PUJAS, PUJA_CATEGORIES, RASHIS, TEMPLES, WEEK, inr } from "@/lib/data";
+import { PANCHANG, PUJAS, PUJA_CATEGORIES, RASHIS, TEMPLES, inr, type PanchangData, type Rashi } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
 
 /* ── Panchang tab ── */
-export function PanchangScreen() {
-  const [sel, setSel] = useState(3);
+export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangData }) {
+  const [sel, setSel] = useState(() => Math.max(0, panchang.week.findIndex((d) => d.today)));
   return (
     <>
       <div className="page-head">
         <h1>पंचांग</h1>
-        <p>{PANCHANG.dateLabel} · {PANCHANG.place}</p>
+        <p>{panchang.dateLabel} · {panchang.place}</p>
       </div>
       <div className="week-strip" role="tablist" aria-label="सप्ताह">
-        {WEEK.map((d, i) => (
+        {panchang.week.map((d, i) => (
           <button key={d.date} className={`week-day${i === sel ? " today" : ""}`} onClick={() => setSel(i)} aria-pressed={i === sel}>
             {d.day}<b>{d.date}</b>
           </button>
         ))}
       </div>
       <div className="offer" style={{ background: "#fff8e1", border: "1px solid #ffe082" }}>
-        <div><b style={{ color: "#b45309" }}>🪔 आज का व्रत: {PANCHANG.vrat}</b>
-          <p className="small muted">माँ दुर्गा की पूजा का शुभ दिन</p></div>
-        <Link href="/puja/durga-saptashati-path" className="coupon" style={{ borderColor: "#b45309", color: "#b45309" }}>पूजा बुक करें</Link>
+        <div><b style={{ color: "#b45309" }}>🪔 {panchang.vrat ? `आज का व्रत: ${panchang.vrat}` : `आज: ${panchang.tithi}`}</b>
+          <p className="small muted">{panchang.vrat ? "माँ दुर्गा की पूजा का शुभ दिन" : `${panchang.nakshatra} नक्षत्र · अभिजित ${panchang.abhijit}`}</p></div>
+        <Link href={panchang.vrat ? "/puja/durga-saptashati-path" : "/panchang/aaj"} className="coupon" style={{ borderColor: "#b45309", color: "#b45309" }}>{panchang.vrat ? "पूजा बुक करें" : "पूरा पंचांग"}</Link>
       </div>
       <div className="info-grid">
-        <div className="info-cell"><div className="k">तिथि</div><div className="v">{PANCHANG.tithi}</div><div className="s">{PANCHANG.tithiEnd}</div></div>
-        <div className="info-cell"><div className="k">नक्षत्र</div><div className="v">{PANCHANG.nakshatra}</div><div className="s">{PANCHANG.nakshatraEnd}</div></div>
-        <div className="info-cell"><div className="k">योग</div><div className="v">{PANCHANG.yoga}</div><div className="s">{PANCHANG.karana}</div></div>
-        <div className="info-cell"><div className="k">चंद्रोदय</div><div className="v">{PANCHANG.moonrise}</div><div className="s">शुक्ल पक्ष</div></div>
-        <div className="info-cell"><div className="k">🌅 सूर्योदय</div><div className="v">{PANCHANG.sunrise}</div><div className="s">सूर्यास्त {PANCHANG.sunset}</div></div>
-        <div className="info-cell"><div className="k">शुभ मुहूर्त (अभिजित)</div><div className="v" style={{ color: "var(--green)" }}>{PANCHANG.abhijit}</div><div className="s">सभी कार्यों के लिए शुभ</div></div>
-        <div className="info-cell"><div className="k">⚠️ राहु काल</div><div className="v danger">{PANCHANG.rahuKaal}</div><div className="s">इस समय शुभ कार्य टालें</div></div>
-        <div className="info-cell"><div className="k">गुलिक काल</div><div className="v">9:36 – 10:54 AM</div><div className="s">सामान्य</div></div>
+        <div className="info-cell"><div className="k">तिथि</div><div className="v">{panchang.tithi}</div><div className="s">{panchang.tithiEnd}</div></div>
+        <div className="info-cell"><div className="k">नक्षत्र</div><div className="v">{panchang.nakshatra}</div><div className="s">{panchang.nakshatraEnd}</div></div>
+        <div className="info-cell"><div className="k">योग</div><div className="v">{panchang.yoga}</div><div className="s">{panchang.karana}</div></div>
+        <div className="info-cell"><div className="k">चंद्रोदय</div><div className="v">{panchang.moonrise}</div><div className="s">{panchang.pakshaName}</div></div>
+        <div className="info-cell"><div className="k">🌅 सूर्योदय</div><div className="v">{panchang.sunrise}</div><div className="s">सूर्यास्त {panchang.sunset}</div></div>
+        <div className="info-cell"><div className="k">शुभ मुहूर्त (अभिजित)</div><div className="v" style={{ color: "var(--green)" }}>{panchang.abhijit}</div><div className="s">सभी कार्यों के लिए शुभ</div></div>
+        <div className="info-cell"><div className="k">⚠️ राहु काल</div><div className="v danger">{panchang.rahuKaal}</div><div className="s">इस समय शुभ कार्य टालें</div></div>
+        <div className="info-cell"><div className="k">गुलिक काल</div><div className="v">{panchang.gulikaKaal}</div><div className="s">सामान्य</div></div>
       </div>
       <section aria-label="चौघड़िया">
         <div className="section"><div className="section-head"><h2>आज की चौघड़िया</h2><Link href="/panchang/aaj">पूरा पंचांग</Link></div></div>
         <div className="card list-card">
-          {PANCHANG.choghadiya.map((c) => (
+          {panchang.choghadiya.map((c) => (
             <div key={c.name} className="list-row">
               <span className={c.good ? "good" : "bad"}>{c.good ? "●" : "●"}</span>
               <b>{c.name}</b>
@@ -49,14 +49,14 @@ export function PanchangScreen() {
           ))}
         </div>
       </section>
-      <p className="sample-note" style={{ padding: "0 16px" }}>नमूना पंचांग डेटा — असली दैनिक डेटा जल्द जुड़ेगा।</p>
+      {panchang.source === "sample" && <p className="sample-note" style={{ padding: "0 16px" }}>नमूना पंचांग डेटा — AstroServ जुड़ते ही असली दैनिक डेटा आएगा।</p>}
     </>
   );
 }
 
 /* ── Kundli tab ── */
-export function KundliScreen() {
-  const [rashi, setRashi] = useState(RASHIS[0]);
+export function KundliScreen({ rashis = RASHIS }: { rashis?: Rashi[] }) {
+  const [rashi, setRashi] = useState(rashis[0]);
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
   const [tob, setTob] = useState("");
@@ -77,7 +77,7 @@ export function KundliScreen() {
     <>
       <div className="page-head"><h1>कुंडली व राशिफल</h1><p>आज का राशिफल और अपनी जन्म कुंडली बनाएँ</p></div>
       <div className="rashi-scroll" style={{ paddingTop: 12 }}>
-        {RASHIS.map((r) => (
+        {rashis.map((r) => (
           <button key={r.slug} className="rashi-chip" onClick={() => setRashi(r)} aria-pressed={rashi.slug === r.slug}
             style={rashi.slug === r.slug ? { background: "var(--purple-soft)", borderColor: "var(--purple-bright)", color: "var(--purple)" } : undefined}>
             <span className="e" aria-hidden>{r.emoji}</span>{r.name}
@@ -88,12 +88,24 @@ export function KundliScreen() {
         <h2 style={{ fontSize: 19 }}>{rashi.emoji} {rashi.name} राशि · आज</h2>
         <p className="muted small">{rashi.dates} · शुभ अंक {rashi.luckyNumber} · शुभ रंग {rashi.luckyColor}</p>
         <p style={{ marginTop: 10, lineHeight: 1.65 }}>{rashi.prediction}</p>
-        {([["करियर", rashi.career], ["प्रेम", rashi.prem], ["सेहत", rashi.sehat]] as const).map(([k, v]) => (
-          <div key={k} style={{ marginTop: 14 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 600 }}><span>{k}</span><span>{v}%</span></div>
-            <div className="meter"><i style={{ width: `${v}%` }} /></div>
-          </div>
-        ))}
+        {rashi.overallScore !== undefined ? (
+          <>
+            <div style={{ marginTop: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 600 }}><span>आज का शुभ स्कोर{rashi.verdictLabel ? ` · ${rashi.verdictLabel}` : ""}</span><span>{rashi.overallScore}%</span></div>
+              <div className="meter"><i style={{ width: `${rashi.overallScore}%` }} /></div>
+            </div>
+            {rashi.careerText && <p style={{ marginTop: 12, lineHeight: 1.6 }}><b>करियर:</b> {rashi.careerText}</p>}
+            {rashi.financeText && <p style={{ marginTop: 8, lineHeight: 1.6 }}><b>धन:</b> {rashi.financeText}</p>}
+            {rashi.healthText && <p style={{ marginTop: 8, lineHeight: 1.6 }}><b>सेहत:</b> {rashi.healthText}</p>}
+          </>
+        ) : (
+          ([["करियर", rashi.career], ["प्रेम", rashi.prem], ["सेहत", rashi.sehat]] as const).map(([k, v]) => (
+            <div key={k} style={{ marginTop: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 600 }}><span>{k}</span><span>{v}%</span></div>
+              <div className="meter"><i style={{ width: `${v}%` }} /></div>
+            </div>
+          ))
+        )}
         <p style={{ marginTop: 14 }}><b>आज का उपाय:</b> {rashi.upaay}</p>
         <Link href={`/rashifal/${rashi.slug}`} className="link-btn">पूरा {rashi.name} राशिफल पढ़ें →</Link>
       </article>

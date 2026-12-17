@@ -1,5 +1,8 @@
 import { PanchangScreen } from "@/components/Screens";
 import { pageMeta } from "@/lib/seo";
+import { getTodayPanchang } from "@/lib/astroserv";
+
+export const revalidate = 1800;
 
 export const metadata = pageMeta({
   title: "पंचांग — तिथि, नक्षत्र, शुभ मुहूर्त व राहु काल",
@@ -7,4 +10,4 @@ export const metadata = pageMeta({
   path: "/panchang",
   keywords: ["पंचांग", "आज का पंचांग", "शुभ मुहूर्त", "राहु काल", "चौघड़िया", "तिथि"],
 });
-export default function Page() { return <PanchangScreen />; }
+export default async function Page() { return <PanchangScreen panchang={await getTodayPanchang()} />; }
