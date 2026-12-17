@@ -1,19 +1,42 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PANCHANG, PUJAS, RASHIS, TRACKS, type PanchangData, type Rashi } from "@/lib/data";
+import { getGreeting, greetingTitle, istParts, type Greeting } from "@/lib/greeting";
 import { HOME_CATEGORIES, homeCategoryById, type HomeSectionId } from "@/lib/home-categories";
 import { useStore } from "@/lib/store";
+import EventBanner from "./EventBanner";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
 import { KundliForm, PanchangDetails } from "./TabSections";
 
-export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchang?: PanchangData; rashis?: Rashi[] }) {
-  const router = useRouter();
-  const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, showToast, city, setCityPickerOpen } = useStore();
-  const [query, setQuery] = useState("");
-  const [pill, setPill] = useState("भक्ति");
+export default function Home({
+  panchang = PANCHANG,
+  rashis = RASHIS,
+  greeting: serverGreeting,
+  todayIso: serverTodayIso,
+}: {
+  panchang?: PanchangData;
+  rashis?: Rashi[];
+  /** Server par IST se ginna abhivadan — hydration mismatch na ho isliye prop */
+  greeting?: Greeting;
+  todayIso?: string;
+}) {
+  const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, city, setCityPickerOpen, userName } = useStore();
+  // Greeting: server wala pehle, phir client har minute taaza karta hai
+  // (subah→dopahar badle toh bina reload sahi abhivadan dikhe).
+  const [greeting, setGreeting] = useState<Greeting>(() => serverGreeting ?? getGreeting());
+  const [todayIso, setTodayIso] = useState(() => serverTodayIso ?? istParts(new Date()).dateIso);
+  useEffect(() => {
+    const tick = () => {
+      const now = new Date();
+      setGreeting(getGreeting(now));
+      setTodayIso(istParts(now).dateIso);
+    };
+    tick();
+    const t = setInterval(tick, 60_000);
+    return () => clearInterval(t);
+  }, []);
   // Category tab — in-place state, page reload/navigation bilkul nahi.
   const [catId, setCatId] = useState("sabhi");
   const cat = homeCategoryById(catId);
@@ -40,48 +63,26 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
   const live = TRACKS[0];
   const bhajans = TRACKS.slice(1);
 
-  const results = useMemo(() => {
-    const q = query.trim();
-    if (q.length < 2) return [];
-    const pujaHits = PUJAS.filter((p) => p.name.includes(q) || p.category.includes(q)).map((p) => ({ label: `${p.emoji} ${p.name}`, sub: "पूजा", href: `/puja/${p.slug}` }));
-    const trackHits = TRACKS.filter((t) => t.title.includes(q) || (q.includes("आरती") && t.kind === "aarti") || (q.includes("भजन") && t.kind === "bhajan"))
-      .map((t) => ({ label: `${t.emoji} ${t.title}`, sub: t.kind === "aarti" ? "आरती" : "भजन", slug: t.slug }));
-    return [...trackHits, ...pujaHits].slice(0, 6);
-  }, [query]);
 
-  const pills = [
-    { label: "भक्ति", href: "/" }, { label: "पूजा", href: "/puja" },
-    { label: "कुंडली", href: "/kundli" }, { label: "पंचांग", href: "/panchang" },
-  ];
 
   return (
     <>
       <header className="header">
         <div className="header-top">
           <div>
-            <h1>⚡ 10 मिनट में पंडित जी</h1>
+            <h1>{greetingTitle(greeting, userName)}</h1>
+            <p className="greeting-sub">{greeting.abhivadan}</p>
             <button className="loc" onClick={() => setCityPickerOpen(true)} aria-label="शहर बदलें">
               घर — {city.nameHi}{city.state ? `, ${city.state}` : ""} <span aria-hidden>⌄</span>
             </button>
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             <button className="icon-btn" onClick={ringBell} aria-label="सूचनाएँ">🔔<span className="dot" /></button>
-            <Link href="/profile" className="icon-btn avatar" aria-label="प्रोफ़ाइल">स</Link>
+            <Link href="/profile" className="icon-btn avatar" aria-label="प्रोफ़ाइल">{[...(userName.trim() || "भ")][0]}</Link>
           </div>
         </div>
-        <nav className="pill-tabs" aria-label="श्रेणी">
-          {pills.map((p) => (
-            <button key={p.label} className={`pill-tab${pill === p.label ? " active" : ""}`}
-              onClick={() => { setPill(p.label); if (p.href !== "/") router.push(p.href); }}>
-              {p.label}
-            </button>
-          ))}
-        </nav>
-        <form className="searchbar" role="search" onSubmit={(e) => e.preventDefault()}>
-          <span aria-hidden>🔍</span>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="पूजा खोजें…" aria-label="पूजा, आरती या भजन खोजें" />
-          <button type="button" aria-label="आवाज़ से खोजें" onClick={() => showToast("🎙️ आवाज़ खोज जल्द आ रही है")} style={{ width: 44, height: 44, fontSize: 19 }}>🎙️</button>
-        </form>
+        {/* Tyohar/event banner slot — config mein active event ho tabhi dikhta hai */}
+        <EventBanner todayIso={todayIso} />
         <nav className="cat-row" role="tablist" aria-label="श्रेणियाँ"
           onKeyDown={(e) => {
             if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -101,21 +102,6 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
         </nav>
       </header>
 
-      {results.length > 0 && (
-        <div className="search-results" role="listbox" aria-label="खोज परिणाम">
-          {results.map((r, i) =>
-            "slug" in r && r.slug ? (
-              <button key={i} onClick={() => { playTrack(r.slug as string); setQuery(""); }}>
-                <span style={{ flex: 1 }}>{r.label}</span><span className="muted small">{r.sub} ▶</span>
-              </button>
-            ) : (
-              <Link key={i} href={(r as { href: string }).href}>
-                <span style={{ flex: 1 }}>{r.label}</span><span className="muted small">{r.sub}</span>
-              </Link>
-            )
-          )}
-        </div>
-      )}
 
       <Install />
 

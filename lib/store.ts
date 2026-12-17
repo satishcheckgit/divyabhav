@@ -50,6 +50,10 @@ type State = {
   setCity: (c: City) => void;
   cityPickerOpen: boolean;
   setCityPickerOpen: (o: boolean) => void;
+  // user naam (persisted) — header greeting mein dikhta hai;
+  // profile/login judne par yahi field asal naam se bhar jayega
+  userName: string;
+  setUserName: (name: string) => void;
   // toast
   toast: string | null;
   showToast: (msg: string) => void;
@@ -115,6 +119,9 @@ export const useStore = create<State>()(
       cityPickerOpen: false,
       setCityPickerOpen: (cityPickerOpen) => set({ cityPickerOpen }),
 
+      userName: "सत्य",
+      setUserName: (userName) => set({ userName }),
+
       toast: null,
       showToast: (msg) => {
         set({ toast: msg });
@@ -132,6 +139,7 @@ export const useStore = create<State>()(
         reminder: s.reminder,
         bellCount: s.bellCount,
         city: s.city,
+        userName: s.userName,
       }) as State,
     }
   )

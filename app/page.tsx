@@ -3,6 +3,7 @@ import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import { getTodayPanchang, getTodayRashifal } from "@/lib/astroserv";
 import { getDefaultCity } from "@/lib/city-server";
+import { getGreeting, istParts } from "@/lib/greeting";
 
 export const metadata = pageMeta({
   title: "दिव्य भक्ति — पूजा बुक करें, पंचांग, राशिफल व लाइव आरती",
@@ -14,6 +15,7 @@ export const metadata = pageMeta({
 
 export default async function Page() {
   const [panchang, rashis] = await Promise.all([getTodayPanchang(await getDefaultCity()), getTodayRashifal()]);
+  const now = new Date();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
@@ -22,7 +24,7 @@ export default async function Page() {
         applicationCategory: "LifestyleApplication", operatingSystem: "Any",
         inLanguage: "hi-IN", offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
       })} />
-      <Home panchang={panchang} rashis={rashis} />
+      <Home panchang={panchang} rashis={rashis} greeting={getGreeting(now)} todayIso={istParts(now).dateIso} />
     </>
   );
 }
