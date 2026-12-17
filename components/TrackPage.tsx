@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppBar from "@/components/AppBar";
 import { PlayTrackButton } from "@/components/PlayButton";
 import { SITE, TRACKS, type Track } from "@/lib/data";
 import { jsonLd } from "@/lib/seo";
@@ -13,6 +14,7 @@ export default function TrackPage({ track }: { track: Track }) {
         duration: `PT${track.durationSec}S`, url: `${SITE.url}/${track.kind}/${track.slug}`,
         byArtist: { "@type": "MusicGroup", name: track.subtitle },
       })} />
+      <AppBar title={track.title} fallbackHref="/" />
       <p className="crumb"><Link href="/">होम</Link> › {kindHi} › {track.title}</p>
       <article className="article">
         <div className="player-art" style={{ background: track.tint, height: 150, marginBottom: 16 }}>

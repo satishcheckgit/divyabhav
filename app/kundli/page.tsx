@@ -1,3 +1,4 @@
+import AppBar from "@/components/AppBar";
 import { KundliScreen } from "@/components/Screens";
 import { pageMeta } from "@/lib/seo";
 import { getTodayRashifal } from "@/lib/astroserv";
@@ -10,4 +11,4 @@ export const metadata = pageMeta({
   path: "/kundli",
   keywords: ["कुंडली", "जन्म कुंडली", "राशिफल", "ज्योतिष", "ग्रह"],
 });
-export default async function Page() { return <KundliScreen rashis={await getTodayRashifal()} />; }
+export default async function Page() { return (<><AppBar title="कुंडली व राशिफल" fallbackHref="/" /><KundliScreen rashis={await getTodayRashifal()} /></>); }

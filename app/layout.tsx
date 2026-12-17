@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import Link from "next/link";
+import { NavTracker } from "@/components/AppBar";
 import Booking from "@/components/Booking";
 import CityPicker from "@/components/CityPicker";
 import { ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>🪔 {SITE.name} · {SITE.tagline}। पंचांग व राशिफल नमूना सामग्री है; पूजा बुकिंग डेमो है।</p>
           </footer>
         </div>
+        <NavTracker />
         <TabBar />
         <Player />
         <Booking />

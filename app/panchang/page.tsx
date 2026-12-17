@@ -1,3 +1,4 @@
+import AppBar from "@/components/AppBar";
 import { PanchangScreen } from "@/components/Screens";
 import { pageMeta } from "@/lib/seo";
 import { getTodayPanchang } from "@/lib/astroserv";
@@ -9,4 +10,4 @@ export const metadata = pageMeta({
   path: "/panchang",
   keywords: ["पंचांग", "आज का पंचांग", "शुभ मुहूर्त", "राहु काल", "चौघड़िया", "तिथि"],
 });
-export default async function Page() { return <PanchangScreen panchang={await getTodayPanchang(await getDefaultCity())} />; }
+export default async function Page() { return (<><AppBar title="पंचांग" fallbackHref="/" /><PanchangScreen panchang={await getTodayPanchang(await getDefaultCity())} /></>); }

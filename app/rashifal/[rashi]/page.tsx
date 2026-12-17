@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppBar from "@/components/AppBar";
 import { notFound } from "next/navigation";
 import { RASHIS, SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
@@ -34,6 +35,7 @@ export default async function Page({ params }: { params: Promise<{ rashi: string
         "@type": "Article", headline: `${r.name} राशिफल आज`, inLanguage: "hi-IN",
         author: { "@type": "Organization", name: SITE.name }, mainEntityOfPage: `${SITE.url}/rashifal/${r.slug}`,
       })} />
+      <AppBar title={`${r.name} राशिफल`} fallbackHref="/rashifal" />
       <p className="crumb"><Link href="/">होम</Link> › <Link href="/rashifal">राशिफल</Link> › {r.name}</p>
       <article className="article">
         <h1>{r.emoji} {r.name} राशिफल — आज का दिन</h1>

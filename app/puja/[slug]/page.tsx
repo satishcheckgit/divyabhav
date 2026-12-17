@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppBar from "@/components/AppBar";
 import { notFound } from "next/navigation";
 import { BookPujaButton } from "@/components/PlayButton";
 import { PUJAS, SITE, inr } from "@/lib/data";
@@ -33,6 +34,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: 1000 },
         offers: { "@type": "Offer", price: p.price, priceCurrency: "INR", availability: "https://schema.org/InStock", url: `${SITE.url}/puja/${p.slug}` },
       })} />
+      <AppBar title={p.name} fallbackHref="/puja" />
       <p className="crumb"><Link href="/">होम</Link> › <Link href="/puja">पूजा</Link> › {p.name}</p>
       <article className="article">
         <div className="player-art" style={{ background: p.tint, height: 170, marginBottom: 16 }}>

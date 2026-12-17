@@ -1,3 +1,4 @@
+import AppBar from "@/components/AppBar";
 import { PujaScreen } from "@/components/Screens";
 import { pageMeta } from "@/lib/seo";
 
@@ -7,4 +8,4 @@ export const metadata = pageMeta({
   path: "/puja",
   keywords: ["ऑनलाइन पूजा", "पूजा बुकिंग", "सत्यनारायण कथा", "रुद्राभिषेक", "पंडित जी"],
 });
-export default function Page() { return <PujaScreen />; }
+export default function Page() { return (<><AppBar title="पूजा बुक करें" fallbackHref="/" /><PujaScreen /></>); }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppBar from "@/components/AppBar";
 import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import { getTodayPanchang } from "@/lib/astroserv";
@@ -37,6 +38,7 @@ export default async function Page() {
         inLanguage: "hi-IN", author: { "@type": "Organization", name: SITE.name },
         mainEntityOfPage: `${SITE.url}/panchang/aaj`,
       })} />
+      <AppBar title="आज का पंचांग" fallbackHref="/panchang" />
       <p className="crumb"><Link href="/">होम</Link> › <Link href="/panchang">पंचांग</Link> › आज का पंचांग</p>
       <article className="article">
         <h1>आज का पंचांग — {p.dateLabel}</h1>

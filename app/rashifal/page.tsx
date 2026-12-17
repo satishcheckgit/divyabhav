@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppBar from "@/components/AppBar";
 import { RASHIS, SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import { getTodayRashifal } from "@/lib/astroserv";
@@ -20,6 +21,7 @@ export default async function Page() {
         "@type": "ItemList", name: "आज का राशिफल", inLanguage: "hi-IN",
         itemListElement: rashis.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: `${r.name} राशिफल`, url: `${SITE.url}/rashifal/${r.slug}` })),
       })} />
+      <AppBar title="आज का राशिफल" fallbackHref="/" />
       <p className="crumb"><Link href="/">होम</Link> › राशिफल</p>
       <article className="article">
         <h1>आज का राशिफल</h1>

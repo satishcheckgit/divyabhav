@@ -342,3 +342,33 @@ button, .pressable { transition: transform 0.12s ease; }
 .city-names { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .city-check { color: var(--purple); font-weight: 700; font-size: 18px; }
 .city-empty { text-align: center; padding: 18px 0; }
+
+/* ── Native app bar (sub/detail pages) ── */
+.appbar {
+  position: sticky; top: 0; z-index: 39;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
+  min-height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.appbar.scrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.07);
+}
+.appbar-btn {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; color: var(--ink);
+  background: var(--surface-2); border: 1px solid var(--line);
+  transition: transform 0.12s ease;
+}
+.appbar-btn:active { transform: var(--press); }
+.appbar-title {
+  font-size: 17px; font-weight: 700; letter-spacing: -0.01em; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+/* App bar ke neeche page-head/crumb ka dohra safe-area/top gap na bane */
+.appbar + .page-head { padding-top: 14px; }
+.appbar + .crumb { padding-top: 10px; }
