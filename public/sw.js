@@ -1,7 +1,7 @@
 /* दिव्य भक्ति service worker — hand-written (no build plugin).
    Strategy: precache app shell + icons; navigation network-first with
    cache/offline fallback; static assets & audio cache-first. */
-const VERSION = "divya-bhakti-v1";
+const VERSION = "divya-bhakti-v2";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
@@ -30,6 +30,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // API responses kabhi cache mat karo — city search jaisi live cheez
+  // purani (fallback) cache se atak jati hai.
+  if (url.pathname.startsWith("/api/")) return;
 
   // Page navigations: network first, then cache, then offline page.
   if (request.mode === "navigate") {

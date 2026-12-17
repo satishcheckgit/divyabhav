@@ -12,6 +12,6 @@ export async function GET(req: NextRequest) {
   const cities = remote ?? (q.trim() ? filterCities(q) : POPULAR_CITIES);
   return NextResponse.json(
     { cities, source: remote ? "astroserv" : "fallback" },
-    { headers: { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" } }
+    { headers: { "Cache-Control": "no-store" } }
   );
 }

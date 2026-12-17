@@ -36,14 +36,14 @@ export function todayIn(timeZone = "Asia/Kolkata"): string {
   }).format(new Date());
 }
 
-async function astroGet<T>(path: string, params: Record<string, string>, revalidate = REVALIDATE_SEC): Promise<T | null> {
+async function astroGet<T>(path: string, params: Record<string, string>, revalidate: number | false = REVALIDATE_SEC): Promise<T | null> {
   if (!API_KEY) return null; // key nahi → seedha fallback, bekaar call nahi
   const url = `${BASE_URL}${path}?${new URLSearchParams(params).toString()}`;
   try {
     const res = await fetch(url, {
       headers: { "x-api-key": API_KEY, accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      next: { revalidate, tags: ["astroserv"] },
+      ...(revalidate === false ? { cache: "no-store" as const } : { next: { revalidate, tags: ["astroserv"] } }),
     });
     if (!res.ok) {
       // Error body se wajah batao (scope_forbidden / insufficient_credits /
@@ -101,7 +101,7 @@ export async function searchCities(query: string): Promise<City[] | null> {
   const data = await astroGet<{ cities?: unknown[] }>(
     "/v1/geo/cities",
     { ...(query.trim() ? { q: query.trim() } : {}), country: "IN", limit: "20" },
-    86400
+    false
   );
   if (!data?.cities) return null;
   const cities = data.cities.map(toCity).filter((c): c is City => c !== null);
