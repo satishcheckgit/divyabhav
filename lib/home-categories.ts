@@ -1,7 +1,7 @@
 // Home category tabs — Blinkit/Zepto jaisa in-place switching, bina reload.
 // Naya tab jodna ho toh bas yahan ek entry badhao: id, Hindi label, emoji,
 // aur kaun se sections dikhenge. Home.tsx apne aap use utha lega.
-export type HomeSectionId = "banner" | "panchang" | "aarti" | "rashifal" | "jaap" | "puja";
+export type HomeSectionId = "banner" | "panchang" | "panchang-full" | "kundli" | "aarti" | "rashifal" | "jaap" | "puja";
 
 export type HomeCategory = {
   id: string;
@@ -13,8 +13,8 @@ export type HomeCategory = {
 export const HOME_CATEGORIES: HomeCategory[] = [
   { id: "sabhi", label: "सभी", emoji: "🙏", sections: ["banner", "panchang", "aarti", "rashifal", "jaap", "puja"] },
   { id: "puja", label: "पूजा", emoji: "🪔", sections: ["banner", "puja"] },
-  { id: "kundli", label: "कुंडली", emoji: "🔮", sections: ["rashifal", "panchang"] },
-  { id: "panchang", label: "पंचांग", emoji: "🌙", sections: ["panchang", "rashifal"] },
+  { id: "kundli", label: "कुंडली", emoji: "🔮", sections: ["kundli", "rashifal"] },
+  { id: "panchang", label: "पंचांग", emoji: "🌙", sections: ["panchang-full"] },
   { id: "jaap", label: "जाप", emoji: "📿", sections: ["jaap", "aarti"] },
   { id: "aarti", label: "आरती", emoji: "🎵", sections: ["banner", "aarti"] },
 ];

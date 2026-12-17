@@ -7,6 +7,7 @@ import { HOME_CATEGORIES, homeCategoryById, type HomeSectionId } from "@/lib/hom
 import { useStore } from "@/lib/store";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
+import { KundliForm, PanchangDetails } from "./TabSections";
 
 export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchang?: PanchangData; rashis?: Rashi[] }) {
   const router = useRouter();
@@ -137,6 +138,17 @@ export default function Home({ panchang = PANCHANG, rashis = RASHIS }: { panchan
           </div>
         ))}
       </Link>)}
+
+      {show("panchang-full") && (<section aria-label="आज का पंचांग">
+        <div className="section">
+          <div className="section-head"><h2>आज का पंचांग</h2><Link href="/panchang">पूरा पंचांग</Link></div>
+          <p className="muted small">{panchang.dateLabel} · {panchang.place}</p>
+        </div>
+        <PanchangDetails panchang={panchang} />
+        {panchang.source === "sample" && <p className="sample-note" style={{ padding: "0 16px" }}>नमूना पंचांग डेटा — AstroServ जुड़ते ही असली दैनिक डेटा आएगा।</p>}
+      </section>)}
+
+      {show("kundli") && <KundliForm idPrefix="home-k" />}
 
       {show("aarti") && (<section id="live-aarti" aria-label="लाइव आरती और भजन">
         <div className="section">
