@@ -15,6 +15,14 @@ import {
   type AstroPanchangResponse,
   type AstroRashifalResponse,
 } from "./astro-map";
+import {
+  mapKundali,
+  sampleKundali,
+  timezoneOffsetMinutes,
+  type AstroKundaliResponse,
+  type KundliInput,
+  type KundliResult,
+} from "./kundli-map";
 
 if (typeof window !== "undefined") {
   throw new Error("lib/astroserv.ts server-only hai — client component se import mat karo");
@@ -151,3 +159,61 @@ export const getTodayRashifal = cache(async (): Promise<Rashi[]> => {
     return RASHIS;
   }
 });
+
+/* ── Kundli ───────────────────────────────────────────────────
+ * POST /v1/kundali/birth-chart (scope: kundali, 5 credits/call).
+ * Personal janm data hai — cache bilkul nahi (no-store), retry bhi nahi
+ * (retry = dobara credits). Backend na mile toh namuna + saaf soochna.
+ */
+const KUNDLI_TIMEOUT_MS = 10000;
+
+export async function fetchKundali(input: KundliInput): Promise<KundliResult> {
+  const fallback = (notice: string) => sampleKundali(input, notice);
+  if (!API_KEY) {
+    return fallback("ज्योतिष गणना सेवा अभी जुड़ी नहीं है — यह नमूना कुंडली है।");
+  }
+  try {
+    const res = await fetch(`${BASE_URL}/v1/kundali/birth-chart`, {
+      method: "POST",
+      headers: {
+        "x-api-key": API_KEY,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify({
+        name: input.name,
+        birthDate: input.birthDate,
+        birthTime: input.birthTime,
+        place: input.place,
+        lat: input.lat,
+        lon: input.lon,
+        timezoneOffsetMinutes: timezoneOffsetMinutes(input.timezone, input.birthDate, input.birthTime),
+        locale: "hi",
+        detail: "basic",
+      }),
+      signal: AbortSignal.timeout(KUNDLI_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      let code = "";
+      try {
+        const body = (await res.json()) as { error?: { code?: string }; code?: string };
+        code = body?.error?.code || body?.code || "";
+      } catch { /* body JSON nahi hai */ }
+      console.warn(`[astroserv] /v1/kundali/birth-chart → HTTP ${res.status}${code ? ` (${code})` : ""}, namuna fallback`);
+      return fallback(
+        code === "insufficient_credits"
+          ? "गणना सेवा के क्रेडिट समाप्त हैं — यह नमूना कुंडली है, थोड़ी देर बाद फिर प्रयास करें।"
+          : code === "scope_forbidden" || code === "invalid_api_key"
+            ? "गणना सेवा की कुंजी में kundali अनुमति नहीं है — यह नमूना कुंडली है।"
+            : "गणना सेवा अभी उपलब्ध नहीं है — यह नमूना कुंडली है, थोड़ी देर बाद फिर प्रयास करें।"
+      );
+    }
+    const data = (await res.json()) as AstroKundaliResponse;
+    return mapKundali(data, todayIn(input.timezone))
+      ?? fallback("गणना सेवा से अधूरा जवाब मिला — यह नमूना कुंडली है।");
+  } catch (err) {
+    console.warn(`[astroserv] kundali nahi mili (${(err as Error).name}), namuna fallback`);
+    return fallback("गणना सेवा से संपर्क नहीं हो पाया — यह नमूना कुंडली है, थोड़ी देर बाद फिर प्रयास करें।");
+  }
+}
