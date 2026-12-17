@@ -8,6 +8,7 @@ import type { PanchangData } from "@/lib/data";
 import type { City } from "@/lib/city";
 import type { KundliResult } from "@/lib/kundli-map";
 import { useStore } from "@/lib/store";
+import NorthKundliChart from "./NorthKundliChart";
 
 /* ── Panchang ki poori jaankari: info-grid + चौघड़िया ── */
 export function PanchangDetails({ panchang, isToday = true }: { panchang: PanchangData; isToday?: boolean }) {
@@ -43,7 +44,7 @@ export function PanchangDetails({ panchang, isToday = true }: { panchang: Pancha
  * Asli ganana AstroServ se, apne server ke raaste (/api/kundli) —
  * API key browser mein kabhi nahi aati. Backend na mile toh namuna
  * chart, hamesha saaf "नमूना" soochna ke saath.
- * Chart grid ka layout/design bilkul pehle jaisa hai. */
+ * Chart North Indian diamond style mein hai, design system ke rangon mein. */
 export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
   const defaultCity = useStore((s) => s.city);
   const showToast = useStore((s) => s.showToast);
@@ -119,7 +120,6 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
   const placeLabel = birthCity
     ? `${birthCity.nameHi}${birthCity.state ? `, ${birthCity.state}` : ""}`
     : defaultCity.nameHi;
-  const cells = result?.houses ?? [];
 
   return (
     <section aria-label="जन्म कुंडली बनाएँ">
@@ -171,15 +171,7 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
         </button>
         {result && (
           <>
-            <div className="chart-grid" aria-label="जन्म कुंडली चार्ट">
-              {cells.slice(0, 4).map((h) => <ChartCell key={h.houseNumber} house={h} />)}
-              <ChartCell house={cells[4]} />
-              <div className="chart-cell center">🪔<br />{name.trim() || "जातक"}<br /><span className="small muted">{placeLabel}</span></div>
-              <ChartCell house={cells[5]} />
-              <ChartCell house={cells[6]} />
-              <ChartCell house={cells[7]} />
-              {cells.slice(8).map((h) => <ChartCell key={h.houseNumber} house={h} />)}
-            </div>
+            <NorthKundliChart result={result} name={name.trim() || "जातक"} placeLabel={placeLabel} />
             {result.source === "astroserv" ? (
               <div className="card list-card" style={{ marginTop: 12 }}>
                 <div className="list-row"><b>लग्न</b><span className="end">{result.lagna}</span></div>
@@ -202,20 +194,3 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
   );
 }
 
-/** Chart ka ek ghar: rashi ka naam + usmein baithe grah. Lagna ghar alag dikhta hai. */
-function ChartCell({ house }: { house?: KundliResult["houses"][number] }) {
-  if (!house) return <div className="chart-cell" />;
-  const isLagna = house.grahas.includes("लग्न");
-  return (
-    <div
-      className="chart-cell"
-      style={isLagna ? { borderColor: "var(--purple)", background: "var(--purple-soft)" } : undefined}
-      aria-label={`${house.houseNumber}वाँ भाव, ${house.signName}${house.grahas.length ? `, ${house.grahas.join(", ")}` : ""}`}
-    >
-      <span>
-        <span className="small muted" style={{ display: "block", fontWeight: 500 }}>{house.signName}</span>
-        {house.grahas.join(" ") || "—"}
-      </span>
-    </div>
-  );
-}

@@ -297,10 +297,19 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .switch.on { background: var(--green); }
 .switch.on::after { transform: translateX(22px); }
 .kundli-chart { margin: 0 16px; padding: 16px; }
-.chart-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
-.chart-cell { aspect-ratio: 1; border: 1.5px solid var(--yellow-deep); border-radius: 8px; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; text-align: center; padding: 2px; background: var(--surface-2); }
-.chart-cell.center { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; font-size: 15px; background: #fff8e1; color: #1c1917; }
-[data-theme="dark"] .chart-cell.center { background: #3a2f14; color: var(--ink); }
+/* North Indian diamond chart — design tokens par, cute aur saaf */
+.north-chart-wrap { margin: 14px auto 0; max-width: 400px; }
+.north-chart-caption { text-align: center; font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.north-chart { display: block; width: 100%; height: auto; aspect-ratio: 1; font-family: inherit; }
+.nc-house { fill: var(--surface); stroke: var(--yellow-deep); stroke-width: 1.6; stroke-linejoin: round; }
+.nc-kendra { fill: var(--purple-soft); }
+.nc-lagna { fill: #fff3c4; }
+[data-theme="dark"] .nc-lagna { fill: #3a2f14; }
+.nc-frame { fill: none; stroke: var(--yellow-deep); stroke-width: 2.2; }
+.nc-rashi-number { fill: var(--purple-bright); font-size: 13.5px; font-weight: 600; }
+.nc-graha { fill: var(--ink); font-weight: 600; }
+.nc-graha-lagna { fill: var(--purple); font-weight: 700; }
+[data-theme="dark"] .nc-rashi-number, [data-theme="dark"] .nc-graha-lagna { fill: #c4b5fd; }
 
 /* SEO article pages */
 .article { padding: 6px 16px 10px; }
