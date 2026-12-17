@@ -20,8 +20,11 @@ export interface NorthHouseLayout {
   /** SVG polygon points, "x,y x,y ..." */
   points: string;
   polygon: Point[];
-  /** Graha labels ka kendra */
+  /** Ghar ka jyamitiya kendra */
   centroid: Point;
+  /** Graha labels ka sthan — tribhuj gharon mein kendra se andar ki ore,
+   *  taaki bahari kinare wala rashi ank graha se na takraye */
+  labelAnchor: Point;
   /** Rashi ank (1-12) ka sthan — ghar ke bahari kinare ke paas */
   numberAnchor: Point;
 }
@@ -42,30 +45,40 @@ function centroidOf(polygon: Point[]): Point {
   };
 }
 
-function layout(houseNumber: number, polygon: Point[], numberAnchor: Point): NorthHouseLayout {
+function layout(
+  houseNumber: number,
+  polygon: Point[],
+  numberAnchor: Point,
+  labelShift: Point = P(0, 0)
+): NorthHouseLayout {
+  const centroid = centroidOf(polygon);
   return {
     houseNumber,
     polygon,
     points: polygon.map((p) => `${p.x},${p.y}`).join(" "),
-    centroid: centroidOf(polygon),
+    centroid,
+    labelAnchor: P(centroid.x + labelShift.x, centroid.y + labelShift.y),
     numberAnchor,
   };
 }
 
-/** 12 gharon ki sthiti — index 0 = lagna (upar-beech diamond). */
+/** 12 gharon ki sthiti — index 0 = lagna (upar-beech diamond).
+ *  Rashi ank har ghar ke bahari kinare ke beech mein; tribhuj gharon
+ *  (2,3,5,6,8,9,11,12) mein graha label andar ki ore khiska hua,
+ *  warna ank aur graha ek hi jagah pad ke takra jaate the. */
 export const NORTH_HOUSES: NorthHouseLayout[] = [
   layout(1, [T, NE, C, NW], P(200, 30)),
-  layout(2, [TL, T, NW], P(104, 26)),
-  layout(3, [TL, NW, L], P(26, 104)),
+  layout(2, [TL, T, NW], P(100, 16), P(0, 10)),
+  layout(3, [TL, NW, L], P(16, 100), P(10, 0)),
   layout(4, [L, NW, C, SW], P(30, 200)),
-  layout(5, [L, SW, BL], P(26, 296)),
-  layout(6, [BL, SW, B], P(104, 374)),
+  layout(5, [L, SW, BL], P(16, 300), P(10, 0)),
+  layout(6, [BL, SW, B], P(100, 384), P(0, -10)),
   layout(7, [B, SW, C, SE], P(200, 370)),
-  layout(8, [B, SE, BR], P(296, 374)),
-  layout(9, [BR, SE, R], P(374, 296)),
+  layout(8, [B, SE, BR], P(300, 384), P(0, -10)),
+  layout(9, [BR, SE, R], P(384, 300), P(-10, 0)),
   layout(10, [R, SE, C, NE], P(370, 200)),
-  layout(11, [R, NE, TR], P(374, 104)),
-  layout(12, [TR, NE, T], P(296, 26)),
+  layout(11, [R, NE, TR], P(384, 100), P(-10, 0)),
+  layout(12, [TR, NE, T], P(300, 16), P(0, 10)),
 ];
 
 export const RASHI_HI = [

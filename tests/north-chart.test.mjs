@@ -86,3 +86,16 @@ test("layoutNorthChart: namuna chart bhi North style, gadbad data par khaali", (
   assert.deepEqual(layoutNorthChart({ houses: [] }), []);
   assert.deepEqual(layoutNorthChart(null), []);
 });
+
+test("rashi ank aur graha label kabhi takraate nahi", () => {
+  // Tribhuj gharon mein ank bahari kinare par aur label andar ki ore hai;
+  // dono ke beech itni doori honi chahiye ki text overlap na ho.
+  for (const h of NORTH_HOUSES) {
+    const dx = h.numberAnchor.x - h.labelAnchor.x;
+    const dy = h.numberAnchor.y - h.labelAnchor.y;
+    assert.ok(
+      Math.hypot(dx, dy) >= 24,
+      `ghar ${h.houseNumber}: ank aur label bahut paas hain`
+    );
+  }
+});

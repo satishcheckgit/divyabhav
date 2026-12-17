@@ -47,7 +47,7 @@ export default function NorthKundliChart({
             const kendra = [1, 4, 7, 10].includes(cell.houseNumber);
             const { lines, fontSize } = grahaLines(cell.grahas);
             const lineHeight = fontSize * 1.25;
-            const startY = cell.centroid.y - ((lines.length - 1) * lineHeight) / 2;
+            const startY = cell.labelAnchor.y - ((lines.length - 1) * lineHeight) / 2;
             return (
               <g key={cell.houseNumber}>
                 <polygon
@@ -72,7 +72,7 @@ export default function NorthKundliChart({
                 {lines.map((line, i) => (
                   <text
                     key={i}
-                    x={cell.centroid.x}
+                    x={cell.labelAnchor.x}
                     y={startY + i * lineHeight}
                     className={line.includes("लग्न") ? "nc-graha nc-graha-lagna" : "nc-graha"}
                     style={{ fontSize }}
