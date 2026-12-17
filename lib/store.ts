@@ -1,0 +1,121 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { TRACKS, type Puja } from "./data";
+
+export type Booking = {
+  id: string;
+  pujaSlug: string;
+  pujaName: string;
+  emoji: string;
+  date: string;
+  time: string;
+  name: string;
+  gotra: string;
+  price: number;
+  createdAt: number;
+};
+
+type State = {
+  // player
+  trackIndex: number;
+  playing: boolean;
+  playerOpen: boolean;
+  muted: boolean;
+  playTrack: (slug: string, open?: boolean) => void;
+  setPlaying: (p: boolean) => void;
+  setPlayerOpen: (o: boolean) => void;
+  next: () => void;
+  prev: () => void;
+  toggleMute: () => void;
+  // booking
+  bookingPuja: Puja | null;
+  openBooking: (p: Puja) => void;
+  closeBooking: () => void;
+  bookings: Booking[];
+  addBooking: (b: Booking) => void;
+  // jaap + prefs (persisted)
+  jaap: number;
+  jaapRounds: number;
+  incJaap: () => void;
+  resetJaap: () => void;
+  dark: boolean;
+  toggleDark: () => void;
+  reminder: boolean;
+  toggleReminder: () => void;
+  bellCount: number;
+  ringBell: () => void;
+  // toast
+  toast: string | null;
+  showToast: (msg: string) => void;
+};
+
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+export const useStore = create<State>()(
+  persist(
+    (set, get) => ({
+      trackIndex: 0,
+      playing: false,
+      playerOpen: false,
+      muted: false,
+      playTrack: (slug, open = true) => {
+        const i = TRACKS.findIndex((t) => t.slug === slug);
+        if (i >= 0) set({ trackIndex: i, playing: true, playerOpen: open });
+      },
+      setPlaying: (playing) => set({ playing }),
+      setPlayerOpen: (playerOpen) => set({ playerOpen }),
+      next: () => set({ trackIndex: (get().trackIndex + 1) % TRACKS.length, playing: true }),
+      prev: () =>
+        set({ trackIndex: (get().trackIndex - 1 + TRACKS.length) % TRACKS.length, playing: true }),
+      toggleMute: () => set({ muted: !get().muted }),
+
+      bookingPuja: null,
+      openBooking: (bookingPuja) => set({ bookingPuja }),
+      closeBooking: () => set({ bookingPuja: null }),
+      bookings: [],
+      addBooking: (b) => set({ bookings: [b, ...get().bookings] }),
+
+      jaap: 0,
+      jaapRounds: 0,
+      incJaap: () => {
+        const j = get().jaap + 1;
+        if (j >= 108) {
+          set({ jaap: 0, jaapRounds: get().jaapRounds + 1 });
+          get().showToast("🙏 108 जाप पूर्ण! एक माला पूरी हुई");
+        } else set({ jaap: j });
+      },
+      resetJaap: () => set({ jaap: 0 }),
+      dark: false,
+      toggleDark: () => set({ dark: !get().dark }),
+      reminder: false,
+      toggleReminder: () => {
+        const r = !get().reminder;
+        set({ reminder: r });
+        get().showToast(r ? "🔔 वैष्णो देवी आरती का रिमाइंडर लगा दिया" : "रिमाइंडर हटा दिया");
+      },
+      bellCount: 0,
+      ringBell: () => {
+        set({ bellCount: get().bellCount + 1 });
+        get().showToast("🔔 घंटी बजी — ॐ नमः शिवाय");
+      },
+
+      toast: null,
+      showToast: (msg) => {
+        set({ toast: msg });
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => set({ toast: null }), 2600);
+      },
+    }),
+    {
+      name: "divya-bhakti-store",
+      partialize: (s) => ({
+        bookings: s.bookings,
+        jaap: s.jaap,
+        jaapRounds: s.jaapRounds,
+        dark: s.dark,
+        reminder: s.reminder,
+        bellCount: s.bellCount,
+      }) as State,
+    }
+  )
+);

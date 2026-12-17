@@ -1,0 +1,73 @@
+import type { Metadata, Viewport } from "next";
+import { Poppins } from "next/font/google";
+import Link from "next/link";
+import Booking from "@/components/Booking";
+import { ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
+import Player from "@/components/Player";
+import { SITE } from "@/lib/data";
+import "./globals.css";
+
+const poppins = Poppins({
+  subsets: ["latin", "devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: { default: `${SITE.name} — पूजा, पंचांग, कुंडली व लाइव आरती`, template: `%s | ${SITE.name}` },
+  description: SITE.tagline + "। घर बैठे पूजा बुक करें, आज का पंचांग व राशिफल देखें, लाइव आरती और भजन सुनें।",
+  keywords: ["भक्ति ऐप", "ऑनलाइन पूजा", "आज का पंचांग", "राशिफल", "हनुमान चालीसा", "लाइव आरती", "कुंडली", "पंडित जी"],
+  authors: [{ name: SITE.nameEn }],
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: SITE.name },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192" }, { url: "/icons/icon-512.png", sizes: "512x512" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  openGraph: {
+    title: `${SITE.name} — पूजा, पंचांग, कुंडली व लाइव आरती`,
+    description: SITE.tagline,
+    url: SITE.url, siteName: SITE.name, locale: "hi_IN", type: "website",
+    images: [{ url: "/icons/icon-512.png", width: 512, height: 512 }],
+  },
+  twitter: { card: "summary_large_image", title: SITE.name, description: SITE.tagline, images: ["/icons/icon-512.png"] },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#f8cb46",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="hi" className={poppins.variable} suppressHydrationWarning>
+      <body>
+        <div className="shell">
+          <main>{children}</main>
+          <footer className="footer">
+            <nav aria-label="फ़ुटर">
+              <Link href="/panchang/aaj">आज का पंचांग</Link>
+              <Link href="/rashifal">राशिफल</Link>
+              <Link href="/aarti/om-jai-jagdish-hare">ॐ जय जगदीश हरे</Link>
+              <Link href="/bhajan/hanuman-chalisa">हनुमान चालीसा</Link>
+              <Link href="/puja">पूजा बुक करें</Link>
+              <Link href="/kundli">कुंडली</Link>
+            </nav>
+            <p>🪔 {SITE.name} · {SITE.tagline}। पंचांग व राशिफल नमूना सामग्री है; पूजा बुकिंग डेमो है।</p>
+          </footer>
+        </div>
+        <TabBar />
+        <Player />
+        <Booking />
+        <Toast />
+        <ThemeSync />
+        <ServiceWorkerRegister />
+      </body>
+    </html>
+  );
+}

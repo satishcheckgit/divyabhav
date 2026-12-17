@@ -1,0 +1,25 @@
+import Home from "@/components/Home";
+import { SITE } from "@/lib/data";
+import { jsonLd, pageMeta } from "@/lib/seo";
+
+export const metadata = pageMeta({
+  title: "दिव्य भक्ति — पूजा बुक करें, पंचांग, राशिफल व लाइव आरती",
+  description:
+    "10 मिनट में पंडित जी! घर बैठे ऑनलाइन पूजा बुक करें, आज का पंचांग और राशिफल देखें, कुंडली बनाएँ और लाइव आरती-भजन सुनें — दिव्य भक्ति ऐप में।",
+  path: "/",
+  keywords: ["भक्ति ऐप", "ऑनलाइन पूजा बुकिंग", "आज का पंचांग", "आज का राशिफल", "लाइव आरती", "हनुमान चालीसा", "कुंडली"],
+});
+
+export default function Page() {
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
+        "@type": "WebApplication",
+        name: SITE.name, alternateName: SITE.nameEn, url: SITE.url,
+        applicationCategory: "LifestyleApplication", operatingSystem: "Any",
+        inLanguage: "hi-IN", offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+      })} />
+      <Home />
+    </>
+  );
+}
