@@ -6,7 +6,7 @@
 export type Greeting = {
   /** सुप्रभात / नमस्कार / शुभ संध्या / शुभ रात्रि */
   salutation: string;
-  /** e.g. "🙏 गुरुवार · ॐ नमो भगवते वासुदेवाय" */
+  /** e.g. "गुरुवार · ॐ नमो भगवते वासुदेवाय" */
   abhivadan: string;
   weekdayHi: string;
   deityHi: string;
@@ -62,7 +62,7 @@ export function getGreeting(now: Date = new Date()): Greeting {
   const info = WEEKDAY_ABHIVADAN[weekday];
   return {
     salutation: salutationForHour(hour),
-    abhivadan: `🙏 ${info.day} · ${info.mantra}`,
+    abhivadan: `${info.day} · ${info.mantra}`,
     weekdayHi: info.day,
     deityHi: info.deity,
   };

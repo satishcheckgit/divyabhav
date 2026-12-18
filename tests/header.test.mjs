@@ -32,7 +32,7 @@ test("getGreeting: Guruvaar subah IST — Vishnu abhivadan", () => {
   assert.equal(g.salutation, "सुप्रभात");
   assert.equal(g.weekdayHi, "गुरुवार");
   assert.equal(g.deityHi, "भगवान विष्णु");
-  assert.equal(g.abhivadan, "🙏 गुरुवार · ॐ नमो भगवते वासुदेवाय");
+  assert.equal(g.abhivadan, "गुरुवार · ॐ नमो भगवते वासुदेवाय");
 });
 
 test("getGreeting: Somvaar shaam IST — Shiv abhivadan, tareekh IST wali", () => {
@@ -40,7 +40,7 @@ test("getGreeting: Somvaar shaam IST — Shiv abhivadan, tareekh IST wali", () =
   const now = new Date("2026-12-21T12:00:00Z");
   const g = getGreeting(now);
   assert.equal(g.salutation, "शुभ संध्या");
-  assert.equal(g.abhivadan, "🙏 सोमवार · ॐ नमः शिवाय");
+  assert.equal(g.abhivadan, "सोमवार · ॐ नमः शिवाय");
   assert.equal(istParts(now).dateIso, "2026-12-21");
   // UTC tareekh badal jaye par IST aage ho — 2026-12-17 20:00 UTC = 18 Dec 01:30 IST (Shukravaar)
   const late = istParts(new Date("2026-12-17T20:00:00Z"));
