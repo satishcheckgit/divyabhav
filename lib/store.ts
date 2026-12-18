@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { TRACKS, type Puja } from "./data";
 import { CITY_COOKIE, DEFAULT_CITY, parseCityCookie, serializeCityCookie, type City } from "./city";
+import { playBell } from "./bell";
 
 export type Booking = {
   id: string;
@@ -105,6 +106,8 @@ export const useStore = create<State>()(
       },
       bellCount: 0,
       ringBell: () => {
+        // Asli ghanti ki awaaz — tap ke andar hi bajti hai (autoplay niyam).
+        playBell();
         set({ bellCount: get().bellCount + 1 });
         get().showToast("🔔 घंटी बजी — ॐ नमः शिवाय");
       },
