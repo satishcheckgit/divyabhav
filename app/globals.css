@@ -747,3 +747,118 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
   .profile-info-card { gap: 10px; padding: 14px; }
   .profile-info-ico { width: 44px; height: 44px; border-radius: 14px; font-size: 22px; }
 }
+
+/* ── Pure app responsive audit (320–430px) ──
+   Sirf overflow/cut/crop/squeeze ki marammat; aam chaudi par
+   approved design/layout jaisa tha waisa. Niyam wahi jo profile
+   fix mein tha: flex/grid bachcha min-width:0, grid minmax(0,1fr),
+   lamba Hindi text wrap ho, button kabhi card se bahar na jaye. */
+img { max-width: 100%; }
+.section-head { gap: 12px; }
+.section-head h2 { min-width: 0; overflow-wrap: break-word; }
+.section-head a, .section-head .link-btn { flex: none; white-space: nowrap; }
+.header-top > div:last-child { flex: none; }
+.header h1, .greeting-sub { overflow-wrap: break-word; }
+.event-hero-text, .event-banner-text, .event-banner-plain { overflow-wrap: break-word; }
+.event-hero-date { flex-wrap: wrap; }
+.pill-tab { min-width: 0; padding: 0 4px; text-align: center; }
+.search-results button, .search-results a { min-width: 0; }
+.search-results button > *, .search-results a > * { min-width: 0; overflow-wrap: break-word; }
+.banner h2, .banner .mantra { padding-right: 64px; overflow-wrap: break-word; }
+.banner-actions .btn { min-width: 0; padding: 0 12px; text-align: center; }
+.panchang-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.panchang-strip > div { min-width: 0; }
+.panchang-strip .k, .panchang-strip .v { overflow-wrap: break-word; line-height: 1.35; }
+.live-card-top > div { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.bhajan-row > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.bhajan-row .t, .bhajan-row .s { overflow-wrap: break-word; }
+.puja-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.puja-card { min-width: 0; }
+.puja-body h3, .puja-body .d, .rating { overflow-wrap: break-word; }
+.price, .mrp { white-space: nowrap; }
+.chip { max-width: 100%; text-align: center; overflow-wrap: break-word; }
+.tab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-actions button { min-width: 0; padding: 0 6px; overflow-wrap: break-word; }
+.mini .small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.field { min-width: 0; }
+.field input, .field select { min-width: 0; max-width: 100%; }
+.kundli-datetime-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.slot { max-width: 100%; text-align: center; overflow-wrap: break-word; }
+.bill div { gap: 12px; }
+.bill div > span { min-width: 0; overflow-wrap: break-word; }
+.bill div > span:last-child { flex: none; white-space: nowrap; }
+.offer > div { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.coupon { flex: none; text-align: center; }
+.week-day { min-width: 0; padding-left: 2px; padding-right: 2px; overflow-wrap: break-word; }
+.info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.info-cell { min-width: 0; }
+.info-cell .k, .info-cell .v, .info-cell .s { overflow-wrap: break-word; }
+.list-row > * { min-width: 0; }
+.list-row > b { flex: none; }
+.list-row .end { margin-left: auto; text-align: right; overflow-wrap: break-word; }
+.north-chart-wrap { max-width: min(400px, 100%); }
+.north-chart-caption { overflow-wrap: break-word; }
+.article h1, .article h2, .article p, .article .lyrics-full, .crumb { overflow-wrap: break-word; }
+.toast { overflow-wrap: break-word; }
+.install-bar > div { min-width: 0; overflow-wrap: break-word; }
+.install-bar > button:last-child { flex: none; }
+.city-row > span:first-child, .city-check { flex: none; }
+.city-names b, .city-names .small { overflow-wrap: break-word; }
+.fest-card-title, .fest-card-sub, .fest-section-line { overflow-wrap: break-word; }
+.vrat-title, .vrat-sub, .vrat-detail { overflow-wrap: break-word; }
+.vrat-left { white-space: nowrap; }
+.vrat-month-label { min-width: 0; text-align: center; overflow-wrap: break-word; }
+.booking-head { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.booking-head > div { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+
+/* Phone chaudi par puja card: price + mrp + "+" ek line mein
+   card se chauda tha ("+" kat jata tha). Ab pehli line price + "+",
+   mrp uske neeche — saari jaankari, kuch kata nahi. 430px se
+   upar (shell 480) purani ek-line wali shakal hi rehti hai. */
+@media (max-width: 430px) {
+  .price-row { flex-wrap: wrap; row-gap: 4px; }
+  .price-row .add-btn { order: 2; }
+  .price-row .mrp { order: 3; flex-basis: 100%; }
+  .price { padding: 6px 10px; font-size: 15px; }
+  .add-btn { width: 44px; height: 44px; }
+}
+/* Install card Home par bhi wahi squeeze tha jo profile par tha:
+   chhoti screen par button neeche poori chaudi, text saaf. */
+@media (max-width: 400px) {
+  .install-bar:has(.btn) {
+    display: grid; grid-template-columns: 54px minmax(0, 1fr) 44px;
+    grid-template-areas: "ico text close" "ico btn btn";
+    column-gap: 12px; row-gap: 12px; align-items: center; padding: 14px;
+  }
+  .install-bar:has(.btn) > img { grid-area: ico; align-self: start; }
+  .install-bar:has(.btn) > div { grid-area: text; min-width: 0; overflow-wrap: break-word; }
+  .install-bar:has(.btn) > .btn { grid-area: btn; width: 100%; }
+  .install-bar:has(.btn) > button:last-child { grid-area: close; }
+}
+/* Category tabs: 6 × 52px = 312px, 320px screen par header ke
+   andar sirf 288px — kinare wale tab kat rahe the. Chhoti screen
+   par tab barabar bante hain, gola halka chhota. */
+@media (max-width: 374px) {
+  .cat-row { padding: 0; }
+  .cat-item { flex: 1 1 0; min-width: 0; font-size: 12.5px; }
+  .cat-ico { width: 44px; height: 44px; font-size: 22px; }
+  .week-day { font-size: 12.5px; }
+  .vrat-card { gap: 10px; padding: 14px; }
+  .vrat-left { padding: 5px 8px; font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .puja-body { padding: 10px; }
+  .price { padding: 6px 8px; font-size: 14.5px; }
+  .add-btn { width: 42px; height: 42px; }
+  .sheet { padding-left: 16px; padding-right: 16px; }
+  .sheet-close { right: 12px; }
+  .controls { gap: 16px; }
+  .field input, .field select { padding: 0 10px; }
+  .header h1 { font-size: 20.5px; }
+}
+/* Offer card sabse chhoti screen par: coupon neeche, text tang nahi */
+@media (max-width: 340px) {
+  .offer { flex-wrap: wrap; }
+  .offer > div { flex-basis: 100%; }
+  .coupon { margin-left: auto; }
+}

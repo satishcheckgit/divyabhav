@@ -49,7 +49,7 @@ export default function Booking() {
           </div>
         ) : (
           <>
-            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+            <div className="booking-head">
               <span className="thumb" style={{ background: puja.tint, width: 60, height: 60, fontSize: 32 }}>{puja.emoji}</span>
               <div>
                 <h2 style={{ fontSize: 19 }}>{puja.name}</h2>
