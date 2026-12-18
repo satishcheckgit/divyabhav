@@ -1,7 +1,9 @@
 /* दिव्य भक्ति service worker — hand-written (no build plugin).
    Strategy: precache app shell + icons; navigation network-first with
    cache/offline fallback; static assets & audio cache-first. */
-const VERSION = "divya-bhakti-v2";
+/* Version badhane se purani cache saaf hoti hai — CSS/JS badle toh
+   ye bhi badhao, warna purani shell/style atki reh sakti hai. */
+const VERSION = "divya-bhakti-v3";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
