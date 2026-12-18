@@ -120,13 +120,17 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(css, /\.event-hero-img \{[^}]*object-fit: contain;[^}]*object-position: 100% 100%;/);
   assert.doesNotMatch(css, /\.event-hero-img \{[^}]*transform: scale/);
   assert.match(css, /\.event-hero-text \{[^}]*max-width: 54%/);
-  // Divya hero: canvas mein aakriti dahine ~60% hai, isliye hero
-  // 244px, media 78%, img box 142%x112% — 390px par aakriti
-  // ~130x215px, 360px par hero 228px/media 76%
-  assert.match(css, /\.event-hero \{[^}]*min-height: 244px;/);
+  // Divya hero, spacing tight: hero 224px + upar margin 2px +
+  // neeche cat-row margin 8px, media 78%, img box 150%x118% —
+  // aakriti phir bhi ~127x208px prominent, kataav nahi;
+  // 360px par hero 208px/media 76%
+  assert.match(css, /\.event-hero \{[^}]*min-height: 224px; margin-top: 2px;/);
+  assert.match(css, /\.event-hero \+ \.cat-row \{ margin-top: 8px; \}/);
+  // Tareekh ke aage peela dash nishaan nahi
+  assert.doesNotMatch(css, /\.event-hero-date::before/);
   assert.match(css, /\.event-hero-media \{[^}]*right: 0;[^}]*width: 78%;/);
-  assert.match(css, /\.event-hero-img \{[^}]*width: 142%; height: 112%;/);
-  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 228px; \}/);
+  assert.match(css, /\.event-hero-img \{[^}]*width: 150%; height: 118%;/);
+  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 208px; \}/);
   // Koi glow/shadow parat nahi: halo, kirnein, bindu, drop-shadow
   // sab hate — woh chaukor shadow dabba banate the. Sirf transparent
   // aakriti + text seedha theme satah par.
