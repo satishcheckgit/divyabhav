@@ -110,12 +110,20 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(banner, /onError/);
   assert.match(banner, /event-hero-motif/);
   assert.match(banner, /event-hero-date/);
-  // Blend: chaaron taraf mask (baayein lamba + upar-neeche naram),
-  // text chaudaai bandhi — chaukor kinara nahi
+  // Blend v2 (transparent tasveer): aakriti poori opaque/saaf,
+  // mask sirf sabse neeche kinare + baayein khaali hisse mein halka;
+  // contain se poori aakriti, kataav nahi
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /mask-composite: intersect/);
-  assert.match(css, /linear-gradient\(180deg, transparent 0%, #000 15%, #000 85%, transparent 100%\)/);
-  assert.match(css, /\.event-hero-text \{[^}]*max-width: 63%/);
+  assert.match(css, /linear-gradient\(180deg, #000 0%, #000 88%, transparent 100%\)/);
+  assert.match(css, /linear-gradient\(90deg, transparent 0%, #000 16%, #000 100%\)/);
+  assert.match(css, /\.event-hero-img \{[^}]*object-fit: contain;[^}]*object-position: 100% 100%;/);
+  assert.doesNotMatch(css, /\.event-hero-img \{[^}]*transform: scale/);
+  assert.match(css, /\.event-hero-text \{[^}]*max-width: 60%/);
+  // Ek lagatar gradient: themed block mein header pardarshi (seam nahi),
+  // animation patti bina band/border ke theme par ghuli
+  assert.match(css, /\.home-themed-block\[data-event-theme\] \.header \{[^}]*background: transparent;/);
+  assert.match(css, /\.fest-strip \{[^}]*background: transparent;[^}]*border: none;/);
   // Hero background bilkul transparent, koi scrim parat nahi —
   // theme rang ki dohari parat se gehra dabba dikhta tha
   assert.match(css, /\.event-hero \{[^}]*background: transparent;/);
