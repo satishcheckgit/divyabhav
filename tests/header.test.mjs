@@ -11,6 +11,7 @@ import {
 } from "../lib/greeting.ts";
 import { activeEvent } from "../lib/home-events.ts";
 import { searchHome } from "../lib/home-search.ts";
+import { readFileSync } from "node:fs";
 
 test("salutationForHour: samay ke hisaab se sahi shabd", () => {
   assert.equal(salutationForHour(4), "सुप्रभात");
@@ -84,4 +85,14 @@ test("searchHome: header se hata par logic surakshit aur sahi", () => {
   assert.ok(chalisa.some((r) => "slug" in r));
   const aarti = searchHome("आरती");
   assert.ok(aarti.length > 0 && aarti.every((r) => r.sub === "आरती" || r.sub === "पूजा"));
+});
+
+test("city chevron: chhota text nishaan nahi, saaf SVG icon kendra mein", () => {
+  const home = readFileSync(new URL("../components/Home.tsx", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.ok(!home.includes("⌄"), "purana tiny text chevron gaya");
+  assert.match(home, /className="loc-chevron"[^>]*aria-hidden="true"/);
+  assert.match(home, /aria-label="शहर बदलें"/);
+  assert.match(css, /\.header \.loc \{[^}]*align-items: center; gap: 5px; min-height: 44px;/);
+  assert.match(css, /\.header \.loc-chevron \{ width: 17px; height: 17px; flex: none;[^}]*color: var\(--header-muted/);
 });

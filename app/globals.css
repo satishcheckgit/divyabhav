@@ -94,7 +94,11 @@ button, .pressable { transition: transform 0.12s ease; }
 .greeting-sub { font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--header-muted, rgba(28,25,23,0.72)); margin-top: 5px; }
 /* 44px touch target ke andar text kendrit — abhivadan se city aur
    city se banner tak ki doori ek lay mein rehti hai */
-.header .loc { font-size: 13.5px; font-weight: 500; line-height: 1.45; display: flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 1px; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; color: inherit; text-align: left; }
+.header .loc { font-size: 13.5px; font-weight: 500; line-height: 1.45; display: flex; align-items: center; gap: 5px; min-height: 44px; max-width: 100%; margin-top: 1px; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; color: inherit; text-align: left; }
+/* Lamba city naam chevron ko dhakele nahi — text ghate, icon apni jagah */
+.header .loc-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Asli SVG chevron: har theme/dark mode mein muted rang, text ke kendra mein */
+.header .loc-chevron { width: 17px; height: 17px; flex: none; margin-top: 1px; color: var(--header-muted, rgba(28,25,23,0.72)); }
 .icon-btn {
   width: 46px; height: 46px; border-radius: 50%; flex: none;
   display: grid; place-items: center; font-size: 20px; position: relative;
