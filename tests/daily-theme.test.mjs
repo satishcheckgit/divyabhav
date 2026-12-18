@@ -110,6 +110,14 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(banner, /onError/);
   assert.match(banner, /event-hero-motif/);
   assert.match(banner, /event-hero-date/);
+  // Blend: chaaron taraf mask (baayein lamba + upar-neeche naram),
+  // theme-rang scrim, text chaudaai bandhi — chaukor kinara nahi
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.match(css, /mask-composite: intersect/);
+  assert.match(css, /linear-gradient\(180deg, transparent 0%, #000 15%, #000 85%, transparent 100%\)/);
+  assert.match(css, /\.event-hero::after/);
+  assert.match(css, /\.event-hero-text \{[^}]*max-width: 63%/);
+  assert.match(css, /@media \(max-width: 360px\)/);
   const astro = readFileSync(new URL("../lib/astroserv.ts", import.meta.url), "utf8");
   assert.match(astro, /\/v1\/vrat-calendar/);
   assert.match(astro, /\/v1\/festivals/);

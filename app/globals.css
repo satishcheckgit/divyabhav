@@ -135,19 +135,88 @@ button, .pressable { transition: transform 0.12s ease; }
 .event-banner-plain span { font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--header-muted, rgba(28,25,23,0.72)); }
 .event-banner-text span { font-size: 13px; font-weight: 500; line-height: 1.55; opacity: 0.92; }
 /* Deity hero — baayein bada title/tareekh/line, dahine bhagwan ji
-   ki tasveer theme rang mein ghuli hui (gradient mask). Tasveer na
-   ho toh motif emoji wala sajawati hissa, tooti image kabhi nahi.
-   Text hamesha header theme rang par — AA contrast tokens se. */
-.event-hero { display: flex; align-items: stretch; min-height: 132px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32); }
-.event-hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 16px 4px 16px 16px; color: var(--header-text, #1c1917); }
-.event-hero-text b { font-size: 21px; font-weight: 700; line-height: 1.32; letter-spacing: -0.01em; }
-.event-hero-date { font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--header-accent, #b45309); }
+   ki tasveer theme rang mein poori ghuli hui. Blend ka bandobast:
+   (1) card ka background header gradient se hi bana hai, alag safed
+   parat nahi; (2) tasveer card ki poori unchai lekar dahine phaili
+   hai aur chaaron taraf gradient mask se ghulti hai — baayein lamba
+   fade, upar-neeche naram, dahine kinare par halka — chaukor
+   kinara kahin nahi dikhta; (3) upar theme-rang ka scrim tasveer ke
+   baayein hisse ko card mein mila deta hai. Tasveer na ho toh motif
+   emoji wala sajawati hissa, tooti image kabhi nahi. Text hamesha
+   header theme rang par — AA contrast tokens se, aur text ki
+   chaudaai bandhi hai taaki bhagwan ji ke chehre tak kabhi na jaye. */
+.event-hero {
+  display: block; isolation: isolate; min-height: 150px; border-radius: 20px;
+  background:
+    radial-gradient(90% 130% at 86% 46%, color-mix(in srgb, var(--header-accent, #f59e0b) 24%, transparent), transparent 58%),
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--header-from, var(--yellow)) 66%, transparent),
+      color-mix(in srgb, var(--header-to, var(--yellow)) 46%, transparent));
+  border: 1px solid color-mix(in srgb, var(--header-text, #1c1917) 13%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--header-text, #1c1917) 10%, transparent),
+    inset 0 -18px 32px -18px color-mix(in srgb, var(--header-to, var(--yellow)) 55%, transparent),
+    0 6px 18px -8px rgba(28,25,23,0.35);
+}
+[data-theme="dark"] .event-hero { box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 8px 22px -10px rgba(0,0,0,0.65); }
+.event-hero:focus-visible { outline: 2px solid var(--header-accent, #b45309); outline-offset: 2px; }
+/* Scrim: baayein theme rang ghana, dahine ghulta hua — tasveer ka
+   baayein hissa aur text ke peeche ki satah ek ho jati hai */
+.event-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--header-to, var(--yellow)) 34%, transparent)),
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--header-from, var(--yellow)) 82%, transparent) 0%,
+      color-mix(in srgb, var(--header-from, var(--yellow)) 38%, transparent) 42%,
+      transparent 68%);
+}
+.event-hero-text {
+  position: relative; z-index: 2; max-width: 63%; min-height: 150px;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  padding: 18px 0 18px 18px; color: var(--header-text, #1c1917);
+}
+.event-hero-text b { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
+.event-hero-date { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.45; letter-spacing: 0.02em; color: var(--header-accent, #b45309); }
+.event-hero-date::before { content: ""; flex: none; width: 18px; height: 1.5px; border-radius: 999px; background: currentColor; opacity: 0.75; }
 .event-hero-line { font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--header-muted, rgba(28,25,23,0.72)); }
-.event-hero-media { flex: none; width: 42%; max-width: 168px; position: relative; display: grid; place-items: center; overflow: hidden; }
-.event-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%);
-  mask-image: linear-gradient(90deg, transparent 0, #000 26%); }
+.event-hero-media {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 0;
+  width: 58%; display: grid; place-items: center; overflow: hidden; pointer-events: none;
+}
+.event-hero-media:has(.event-hero-motif) {
+  background: radial-gradient(58% 58% at 66% 50%, color-mix(in srgb, var(--header-accent, #f59e0b) 26%, transparent), transparent 72%);
+}
+.event-hero-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 70% 18%;
+  transform: scale(1.07); transform-origin: 78% 42%;
+  filter: saturate(1.06);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 20%, #000 46%, #000 96%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.45) 20%, #000 46%, #000 96%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 15%, #000 85%, transparent 100%);
+  mask-composite: intersect;
+}
+/* Purane browser jahan mask-composite nahi: sirf lamba baayein fade,
+   chaukor kinara phir bhi naram rahe */
+@supports not (mask-composite: intersect) {
+  .event-hero-img {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 24%, #000 52%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 24%, #000 52%);
+  }
+}
 .event-hero-motif { font-size: 64px; line-height: 1; opacity: 0.92; filter: drop-shadow(0 6px 14px rgba(28,25,23,0.28)); }
+/* Chhoti screen: text ko jagah, bhagwan ji phir bhi dahine saaf */
+@media (max-width: 360px) {
+  .event-hero, .event-hero-text { min-height: 140px; }
+  .event-hero-text { max-width: 67%; padding: 16px 0 16px 15px; }
+  .event-hero-text b { font-size: 19.5px; }
+  .event-hero-media { width: 60%; }
+}
 .cat-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 52px; min-height: 44px; font-size: 13px; font-weight: 600; padding-bottom: 8px; border-bottom: 2.5px solid transparent; background: none; border-top: none; border-left: none; border-right: none; cursor: pointer; color: inherit; font-family: inherit; transition: border-color 0.18s ease, transform 0.12s ease; }
 .cat-item:active { transform: scale(0.97); }
 .home-cat-panel { animation: cat-in 0.22s ease; }

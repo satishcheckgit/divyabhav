@@ -29,7 +29,7 @@ export default function EventBanner({ event }: { event: HomeEventTheme | null })
     <>
       <span className="event-hero-text">
         <b>{event.title}</b>
-        {event.dateLabel && <span className="event-hero-date">— {event.dateLabel} —</span>}
+        {event.dateLabel && <span className="event-hero-date">{event.dateLabel}</span>}
         <span className="event-hero-line">{event.greetingLine}</span>
       </span>
       <span key={src} className="event-hero-media" aria-hidden={imgFailed || undefined}>
