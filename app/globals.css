@@ -147,7 +147,7 @@ button, .pressable { transition: transform 0.12s ease; }
    hamesha header theme rang par — AA contrast tokens se, aur text
    ki chaudaai bandhi hai taaki bhagwan ji ke chehre tak na jaye. */
 .event-hero {
-  display: block; isolation: isolate; min-height: 172px; border-radius: 20px;
+  display: block; isolation: isolate; min-height: 200px; border-radius: 20px;
   background: transparent;
   /* Koi border/shadow nahi — hero theme satah mein hi ghula rahe */
   border: none;
@@ -155,7 +155,7 @@ button, .pressable { transition: transform 0.12s ease; }
 }
 .event-hero:focus-visible { outline: 2px solid var(--header-accent, #b45309); outline-offset: 2px; }
 .event-hero-text {
-  position: relative; z-index: 2; max-width: 60%; min-height: 172px;
+  position: relative; z-index: 2; max-width: 57%; min-height: 200px;
   display: flex; flex-direction: column; justify-content: center; gap: 6px;
   padding: 18px 0 18px 18px; color: var(--header-text, #1c1917);
 }
@@ -164,8 +164,10 @@ button, .pressable { transition: transform 0.12s ease; }
 .event-hero-date::before { content: ""; flex: none; width: 18px; height: 1.5px; border-radius: 999px; background: currentColor; opacity: 0.75; }
 .event-hero-line { font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--header-muted, rgba(28,25,23,0.72)); }
 .event-hero-media {
-  position: absolute; top: 0; right: 0; bottom: 0; z-index: 0;
-  width: 62%; display: grid; place-items: center; overflow: hidden; pointer-events: none;
+  /* Tasveer thodi badi + halki baayein: media chauda, dahine
+     kinare se 12px andar — aakriti kinare se chipki nahi lagti */
+  position: absolute; top: 0; right: 12px; bottom: 0; z-index: 0;
+  width: 68%; display: grid; place-items: center; overflow: hidden; pointer-events: none;
 }
 .event-hero-media:has(.event-hero-motif) {
   background: radial-gradient(58% 58% at 66% 50%, color-mix(in srgb, var(--header-accent, #f59e0b) 26%, transparent), transparent 72%);
@@ -174,7 +176,7 @@ button, .pressable { transition: transform 0.12s ease; }
   position: absolute; inset: 0; width: 100%; height: 100%;
   /* Transparent tasveer: poori aakriti saaf dikhe — contain se
      neeche/dahine kataav nahi, koi scale nahi */
-  object-fit: contain; object-position: 100% 100%;
+  object-fit: contain; object-position: 94% 100%;
   filter: saturate(1.05);
   /* Mask sirf sabse neeche kinare (aakriti ke aadhar ke neeche)
      aur baayein khaali hisse mein halka — chehra/shareer poora
@@ -199,10 +201,10 @@ button, .pressable { transition: transform 0.12s ease; }
 .event-hero-motif { font-size: 64px; line-height: 1; opacity: 0.92; }
 /* Chhoti screen: text ko jagah, bhagwan ji phir bhi dahine saaf */
 @media (max-width: 360px) {
-  .event-hero, .event-hero-text { min-height: 158px; }
-  .event-hero-text { max-width: 67%; padding: 16px 0 16px 15px; }
+  .event-hero, .event-hero-text { min-height: 182px; }
+  .event-hero-text { max-width: 62%; padding: 16px 0 16px 15px; }
   .event-hero-text b { font-size: 19.5px; }
-  .event-hero-media { width: 60%; }
+  .event-hero-media { width: 66%; right: 8px; }
 }
 .cat-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 52px; min-height: 44px; font-size: 13px; font-weight: 600; padding-bottom: 8px; border-bottom: 2.5px solid transparent; background: none; border-top: none; border-left: none; border-right: none; cursor: pointer; color: inherit; font-family: inherit; transition: border-color 0.18s ease, transform 0.12s ease; }
 .cat-item:active { transform: scale(0.97); }
