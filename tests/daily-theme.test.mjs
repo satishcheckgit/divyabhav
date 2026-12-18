@@ -111,15 +111,24 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(banner, /event-hero-motif/);
   assert.match(banner, /event-hero-date/);
   // Blend: chaaron taraf mask (baayein lamba + upar-neeche naram),
-  // theme-rang scrim, text chaudaai bandhi — chaukor kinara nahi
+  // text chaudaai bandhi — chaukor kinara nahi
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(css, /mask-composite: intersect/);
   assert.match(css, /linear-gradient\(180deg, transparent 0%, #000 15%, #000 85%, transparent 100%\)/);
-  assert.match(css, /\.event-hero::after/);
   assert.match(css, /\.event-hero-text \{[^}]*max-width: 63%/);
+  // Hero background bilkul transparent, koi scrim parat nahi —
+  // theme rang ki dohari parat se gehra dabba dikhta tha
+  assert.match(css, /\.event-hero \{[^}]*background: transparent;/);
+  assert.doesNotMatch(css, /\.event-hero::after/);
   // Hero par koi border/shadow nahi (dark mode mein bhi nahi)
   assert.match(css, /\.event-hero \{[^}]*border: none;[^}]*box-shadow: none;/);
   assert.doesNotMatch(css, /\[data-theme="dark"\] \.event-hero \{[^}]*box-shadow/);
+  // Install card theme block mein pardarshi theme satah, scoped
+  // selector se; aam din cream background barkarar
+  assert.match(css, /\.home-themed-block\[data-event-theme\] \.install-bar \{[^}]*background: color-mix\(in srgb, var\(--page-text\) 10%, transparent\);[^}]*color: var\(--page-text\);/);
+  assert.match(css, /\.home-themed-block\[data-event-theme\] \.install-bar \.btn \{[^}]*background: var\(--page-text\);[^}]*color: var\(--page-from\);/);
+  assert.match(css, /\.home-themed-block\[data-event-theme\] \.install-sub \{ opacity: 1; \}/);
+  assert.match(css, /^\.install-bar \{[^}]*background: linear-gradient\(135deg, #fff8e1, #ffecb3\);/m);
   assert.match(css, /@media \(max-width: 360px\)/);
   const astro = readFileSync(new URL("../lib/astroserv.ts", import.meta.url), "utf8");
   assert.match(astro, /\/v1\/vrat-calendar/);

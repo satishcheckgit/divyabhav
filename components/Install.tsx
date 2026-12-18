@@ -24,7 +24,7 @@ export default function Install() {
       <Image src="/icons/icon-192.png" alt="दिव्य भक्ति ऐप आइकन" width={54} height={54} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <b>दिव्य भक्ति ऐप इंस्टॉल करें</b>
-        <p className="small" style={{ opacity: 0.8 }}>
+        <p className="small install-sub">
           {isIOS && !deferred
             ? "Safari में Share ⬆ दबाएँ, फिर “Add to Home Screen” चुनें।"
             : "होम स्क्रीन पर आइकन, ऑफ़लाइन पूजा-पंचांग और तेज़ अनुभव।"}

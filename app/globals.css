@@ -135,39 +135,25 @@ button, .pressable { transition: transform 0.12s ease; }
 .event-banner-plain span { font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--header-muted, rgba(28,25,23,0.72)); }
 .event-banner-text span { font-size: 13px; font-weight: 500; line-height: 1.55; opacity: 0.92; }
 /* Deity hero — baayein bada title/tareekh/line, dahine bhagwan ji
-   ki tasveer theme rang mein poori ghuli hui. Blend ka bandobast:
-   (1) card ka background header gradient se hi bana hai, alag safed
-   parat nahi; (2) tasveer card ki poori unchai lekar dahine phaili
-   hai aur chaaron taraf gradient mask se ghulti hai — baayein lamba
-   fade, upar-neeche naram, dahine kinare par halka — chaukor
-   kinara kahin nahi dikhta; (3) upar theme-rang ka scrim tasveer ke
-   baayein hisse ko card mein mila deta hai. Tasveer na ho toh motif
-   emoji wala sajawati hissa, tooti image kabhi nahi. Text hamesha
-   header theme rang par — AA contrast tokens se, aur text ki
-   chaudaai bandhi hai taaki bhagwan ji ke chehre tak kabhi na jaye. */
+   ki tasveer theme mein poori ghuli hui. Blend ka bandobast:
+   (1) hero ka background bilkul transparent hai — koi card/dabba
+   nahi, sirf masked tasveer aur text seedha theme satah par tairte
+   hain (theme rang ki dohari parat chadhane se gehra chaukor dabba
+   dikhta tha, isliye scrim/background parat bilkul nahi);
+   (2) tasveer poori unchai lekar dahine phaili hai aur chaaron
+   taraf gradient mask se ghulti hai — baayein lamba fade,
+   upar-neeche naram, dahine kinare par halka. Tasveer na ho toh
+   motif emoji wala sajawati hissa, tooti image kabhi nahi. Text
+   hamesha header theme rang par — AA contrast tokens se, aur text
+   ki chaudaai bandhi hai taaki bhagwan ji ke chehre tak na jaye. */
 .event-hero {
   display: block; isolation: isolate; min-height: 150px; border-radius: 20px;
-  background:
-    radial-gradient(90% 130% at 86% 46%, color-mix(in srgb, var(--header-accent, #f59e0b) 24%, transparent), transparent 58%),
-    linear-gradient(100deg,
-      color-mix(in srgb, var(--header-from, var(--yellow)) 66%, transparent),
-      color-mix(in srgb, var(--header-to, var(--yellow)) 46%, transparent));
+  background: transparent;
   /* Koi border/shadow nahi — hero theme satah mein hi ghula rahe */
   border: none;
   box-shadow: none;
 }
 .event-hero:focus-visible { outline: 2px solid var(--header-accent, #b45309); outline-offset: 2px; }
-/* Scrim: baayein theme rang ghana, dahine ghulta hua — tasveer ka
-   baayein hissa aur text ke peeche ki satah ek ho jati hai */
-.event-hero::after {
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--header-to, var(--yellow)) 34%, transparent)),
-    linear-gradient(90deg,
-      color-mix(in srgb, var(--header-from, var(--yellow)) 82%, transparent) 0%,
-      color-mix(in srgb, var(--header-from, var(--yellow)) 38%, transparent) 42%,
-      transparent 68%);
-}
 .event-hero-text {
   position: relative; z-index: 2; max-width: 63%; min-height: 150px;
   display: flex; flex-direction: column; justify-content: center; gap: 6px;
@@ -458,6 +444,7 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .install-bar { margin: 16px 16px 0; padding: 16px; display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, #fff8e1, #ffecb3); border: 1px solid #ffe082; border-radius: var(--radius-lg); color: #1c1917; }
 [data-theme="dark"] .install-bar { background: #2c2410; border-color: #57471a; color: var(--ink); }
 .install-bar img { border-radius: 14px; }
+.install-sub { opacity: 0.8; }
 .install-bar .btn { background: var(--purple); color: #fff; min-height: 48px; flex: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -541,6 +528,28 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .home-themed-block[data-event-theme] .section-head a,
 .home-themed-block[data-event-theme] .link-btn { color: var(--page-accent); }
 .home-themed-block[data-event-theme] .section > .muted { color: var(--page-muted); }
+/* Install card theme block ke andar: cream dabba theme par ajeeb
+   lagta tha, isliye theme-rang ki halki pardarshi satah — page-text
+   ka 10% ghula hua (gehre theme par safed-jhalak, halke Saraswati
+   theme par gehri-jhalak; 10% par sabse halke gehre theme par bhi
+   text AA rehta hai). Aam din (bina theme) install card pehle
+   jaisa cream hi rehta hai. Button page-text par page-from rang
+   mein — dono theme prakar par ulta contrast. */
+.home-themed-block[data-event-theme] .install-bar {
+  background: color-mix(in srgb, var(--page-text) 10%, transparent);
+  border-color: color-mix(in srgb, var(--page-text) 18%, transparent);
+  color: var(--page-text);
+}
+/* Chhota text theme par poori tezzi mein — halki opacity gehre
+   theme par AA se neeche gir jati thi */
+.home-themed-block[data-event-theme] .install-sub { opacity: 1; }
+.home-themed-block[data-event-theme] .install-bar img {
+  background: color-mix(in srgb, var(--page-text) 14%, transparent);
+}
+.home-themed-block[data-event-theme] .install-bar .btn {
+  background: var(--page-text);
+  color: var(--page-from);
+}
 
 /* Hara gola: category tabs ke neeche animation patti */
 .fest-strip {
