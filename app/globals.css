@@ -147,7 +147,7 @@ button, .pressable { transition: transform 0.12s ease; }
    hamesha header theme rang par — AA contrast tokens se, aur text
    ki chaudaai bandhi hai taaki bhagwan ji ke chehre tak na jaye. */
 .event-hero {
-  display: block; isolation: isolate; min-height: 200px; border-radius: 20px;
+  display: block; isolation: isolate; min-height: 228px; border-radius: 20px;
   background: transparent;
   /* Koi border/shadow nahi — hero theme satah mein hi ghula rahe */
   border: none;
@@ -155,18 +155,19 @@ button, .pressable { transition: transform 0.12s ease; }
 }
 .event-hero:focus-visible { outline: 2px solid var(--header-accent, #b45309); outline-offset: 2px; }
 .event-hero-text {
-  position: relative; z-index: 2; max-width: 57%; min-height: 200px;
+  position: relative; z-index: 2; max-width: 54%; min-height: 228px;
   display: flex; flex-direction: column; justify-content: center; gap: 6px;
-  padding: 18px 0 18px 18px; color: var(--header-text, #1c1917);
+  padding: 16px 0 16px 18px; color: var(--header-text, #1c1917);
 }
 .event-hero-text b { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; text-wrap: balance; }
 .event-hero-date { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.45; letter-spacing: 0.02em; color: var(--header-accent, #b45309); }
 .event-hero-line { font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--header-muted, rgba(28,25,23,0.72)); }
 .event-hero-media {
-  /* Tasveer thodi badi + halki baayein: media chauda, dahine
-     kinare se 12px andar — aakriti kinare se chipki nahi lagti */
-  position: absolute; top: 0; right: 12px; bottom: 0; z-index: 0;
-  width: 68%; display: grid; place-items: center; overflow: hidden; pointer-events: none;
+  /* Crop ki hui tasveer badi aur perfectly fit: media chauda,
+     dahine kinare se 8px andar — aakriti pramukh, kinare se
+     chipki nahi */
+  position: absolute; top: 0; right: 8px; bottom: 0; z-index: 0;
+  width: 75%; display: grid; place-items: center; overflow: hidden; pointer-events: none;
 }
 .event-hero-img {
   position: absolute; inset: 0; width: 100%; height: 100%;
@@ -197,10 +198,10 @@ button, .pressable { transition: transform 0.12s ease; }
 .event-hero-motif { font-size: 64px; line-height: 1; opacity: 0.92; }
 /* Chhoti screen: text ko jagah, bhagwan ji phir bhi dahine saaf */
 @media (max-width: 360px) {
-  .event-hero, .event-hero-text { min-height: 182px; }
-  .event-hero-text { max-width: 62%; padding: 16px 0 16px 15px; }
+  .event-hero, .event-hero-text { min-height: 208px; }
+  .event-hero-text { max-width: 58%; padding: 14px 0 14px 15px; }
   .event-hero-text b { font-size: 19.5px; }
-  .event-hero-media { width: 66%; right: 8px; }
+  .event-hero-media { width: 73%; right: 6px; }
 }
 .cat-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 52px; min-height: 44px; font-size: 13px; font-weight: 600; padding-bottom: 8px; border-bottom: 2.5px solid transparent; background: none; border-top: none; border-left: none; border-right: none; cursor: pointer; color: inherit; font-family: inherit; transition: border-color 0.18s ease, transform 0.12s ease; }
 .cat-item:active { transform: scale(0.97); }

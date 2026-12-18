@@ -119,17 +119,17 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(css, /linear-gradient\(90deg, transparent 0%, #000 16%, #000 100%\)/);
   assert.match(css, /\.event-hero-img \{[^}]*object-fit: contain;[^}]*object-position: 94% 100%;/);
   assert.doesNotMatch(css, /\.event-hero-img \{[^}]*transform: scale/);
-  assert.match(css, /\.event-hero-text \{[^}]*max-width: 57%/);
-  // Pehle wala balanced hero (deb6f2e): hero 200px, media 68%
-  // right inset 12px, img box normal 100%, text 57%;
-  // 360px par hero 182px/media 66% right 8px
-  assert.match(css, /\.event-hero \{[^}]*min-height: 200px;/);
+  assert.match(css, /\.event-hero-text \{[^}]*max-width: 54%/);
+  // Crop ki hui tasveer ke liye bada hero: 228px, media 75%
+  // right inset 8px, img box normal 100%, text 54%;
+  // 360px par hero 208px/media 73% right 6px
+  assert.match(css, /\.event-hero \{[^}]*min-height: 228px;/);
   assert.doesNotMatch(css, /\.event-hero \+ \.cat-row/);
   // Tareekh ke aage peela dash nishaan nahi
   assert.doesNotMatch(css, /\.event-hero-date::before/);
-  assert.match(css, /\.event-hero-media \{[^}]*right: 12px;[^}]*width: 68%;/);
+  assert.match(css, /\.event-hero-media \{[^}]*right: 8px;[^}]*width: 75%;/);
   assert.match(css, /\.event-hero-img \{[^}]*width: 100%; height: 100%;/);
-  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 182px; \}/);
+  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 208px; \}/);
   // Koi glow/shadow parat nahi: halo, kirnein, bindu, drop-shadow
   // sab hate — woh chaukor shadow dabba banate the. Sirf transparent
   // aakriti + text seedha theme satah par.
