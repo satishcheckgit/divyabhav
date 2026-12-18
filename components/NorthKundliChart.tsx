@@ -1,7 +1,7 @@
 "use client";
 // North Indian (diamond) janm kundli chart — inline SVG.
 // Design system se milta hua: naram peela lagna ghar, baingani kendra
-// ghar, safed/cream baaki, gol kone, Poppins Hindi. Koi sajawat nahi.
+// ghar, safed/cream baaki, gol kone, Noto Sans Devanagari Hindi. Koi sajawat nahi.
 import { useId } from "react";
 import type { KundliResult } from "@/lib/kundli-map";
 import { grahaLines, layoutNorthChart } from "@/lib/north-chart";

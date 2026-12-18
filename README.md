@@ -2,7 +2,7 @@
 
 Satya bhai, ye tumhare approved prototype ka asli web app version hai — **Next.js + TypeScript**,
 installable **PWA**, aur Google SEO ke liye server-rendered pages. Design wahi hai jo tumne
-final kiya tha: white background, peela header (`#F8CB46`), pill tabs, Poppins Hindi, snappy motion.
+final kiya tha: white background, peela header (`#F8CB46`), pill tabs, Noto Sans Devanagari Hindi, snappy motion.
 
 ## Local mein chalao
 
@@ -122,7 +122,7 @@ navigation network-first + offline fallback (`/offline`), audio/icons cache-firs
 
 - **Next.js 16 (App Router) + React 19 + TypeScript** — SEO ke liye SSG pages, app ke liye client components.
 - **CSS variables (design tokens), Tailwind nahi** — approved design pixel-perfect utaarna tha.
-- **Poppins** `next/font/google` se, Devanagari + Latin subset, self-hosted build mein.
+- **Noto Sans Devanagari** `next/font/google` se, Devanagari + Latin subset, self-hosted build mein.
 - **Zustand** state ke liye (player, booking, jaap, dark mode) + persist middleware —
   React Native/Expo mein bhi yahi store chalega.
 - **Service worker haath se likha hai** (Serwist ki jagah) — Next 16 ke Turbopack build ke saath
