@@ -206,34 +206,34 @@ export function ProfileScreen({
           {eventTheme ? <p className="profile-theme-line" style={mutedStyle}>{eventTheme.title} · {eventTheme.greetingLine}</p> : null}
         </div>
       </div>
-      <Install />
+      <div className="profile-install"><Install /></div>
 
-      <section aria-label="मेरी कुंडली">
+      <section className="profile-section" aria-label="मेरी कुंडली">
         <div className="section"><div className="section-head"><h2>मेरी कुंडली</h2><Link href="/kundli">कुंडली देखें</Link></div></div>
         {profileKundli ? (
           <Link href="/kundli" className="card profile-info-card">
             <span className="profile-info-ico" aria-hidden>🔮</span>
-            <span>
+            <span className="profile-info-text">
               <b>लग्न {profileKundli.lagna || "—"} · चंद्र राशि {profileKundli.moonSign || "—"}</b>
               <span className="muted small">जन्म नक्षत्र {profileKundli.nakshatra || "—"} · {profileKundli.birthDate} · {profileKundli.place}{profileKundli.source === "sample" ? " · नमूना" : ""}</span>
             </span>
             <span className="end" aria-hidden>›</span>
           </Link>
         ) : (
-          <div className="card profile-info-card">
+          <div className="card profile-info-card profile-cta-card">
             <span className="profile-info-ico" aria-hidden>🔮</span>
-            <span><b>अपनी जन्म कुंडली बनाएँ</b><span className="muted small">एक बार बनाएँ, लग्न-राशि-नक्षत्र यहाँ दिखेगा</span></span>
+            <span className="profile-info-text"><b>अपनी जन्म कुंडली बनाएँ</b><span className="muted small">एक बार बनाएँ, लग्न-राशि-नक्षत्र यहाँ दिखेगा</span></span>
             <Link href="/kundli" className="btn btn-purple end">बनाएँ</Link>
           </div>
         )}
       </section>
 
-      <section aria-label="आज का मेरा राशिफल">
+      <section className="profile-section" aria-label="आज का मेरा राशिफल">
         <div className="section"><div className="section-head"><h2>आज का मेरा राशिफल</h2><Link href="/rashifal">सभी राशियाँ</Link></div></div>
         {myRashi ? (
           <Link href={`/rashifal/${myRashi.slug}`} className="card profile-info-card">
             <span className="profile-info-ico" aria-hidden>{myRashi.emoji}</span>
-            <span><b>{myRashi.name} राशि{myRashi.source === "sample" ? " · नमूना" : ""}</b><span className="muted small">{myRashi.prediction}</span></span>
+            <span className="profile-info-text"><b>{myRashi.name} राशि{myRashi.source === "sample" ? " · नमूना" : ""}</b><span className="muted small">{myRashi.prediction}</span></span>
             <span className="end" aria-hidden>›</span>
           </Link>
         ) : (
@@ -250,7 +250,7 @@ export function ProfileScreen({
         )}
       </section>
 
-      <section aria-label="मेरी भक्ति यात्रा">
+      <section className="profile-section" aria-label="मेरी भक्ति यात्रा">
         <div className="section"><div className="section-head"><h2>मेरी भक्ति यात्रा</h2></div></div>
         <div className="profile-stats">
           <div className="card profile-stat"><span aria-hidden>🔔</span><b>{bellCount}</b><span className="muted small">बजाई घंटी</span></div>
@@ -260,11 +260,11 @@ export function ProfileScreen({
         </div>
       </section>
 
-      <section aria-label="आने वाला व्रत">
+      <section className="profile-section" aria-label="आने वाला व्रत">
         <div className="section"><div className="section-head"><h2>आने वाला व्रत-त्योहार</h2><Link href="/vrat-tyohar">कैलेंडर</Link></div></div>
         <Link href="/vrat-tyohar" className="card profile-info-card">
           <span className="profile-info-ico" aria-hidden>{nextVrat?.emoji ?? "📅"}</span>
-          <span>
+          <span className="profile-info-text">
             <b>{nextVrat ? nextVrat.title : "व्रत-त्योहार कैलेंडर"}</b>
             <span className="muted small">{nextVrat ? `${nextVrat.date}${vratBadge ? ` · ${vratBadge}` : ""}` : "आने वाले व्रत और त्योहार देखें"}</span>
           </span>
@@ -272,7 +272,7 @@ export function ProfileScreen({
         </Link>
       </section>
 
-      <section aria-label="मेरी बुकिंग">
+      <section className="profile-section" aria-label="मेरी बुकिंग">
         <div className="section"><div className="section-head"><h2>मेरी पूजा बुकिंग</h2><Link href="/puja">नई पूजा</Link></div></div>
         {bookings.length === 0 ? (
           <div className="card" style={{ margin: "0 16px", padding: 22, textAlign: "center" }}>
@@ -282,11 +282,11 @@ export function ProfileScreen({
             <Link href="/puja" className="btn btn-purple" style={{ marginTop: 16 }}>पूजा देखें</Link>
           </div>
         ) : (
-          <div className="card list-card">
+          <div className="card list-card profile-bookings">
             {bookings.map((b) => (
               <div key={b.id} className="list-row">
                 <span style={{ fontSize: 26 }} aria-hidden>{b.emoji}</span>
-                <span>
+                <span className="profile-booking-text">
                   <b style={{ display: "block" }}>{b.pujaName}</b>
                   <span className="muted small">{b.date} · {b.time} · {b.name}{b.gotra ? ` · ${b.gotra} गोत्र` : ""}</span>
                 </span>
@@ -297,9 +297,9 @@ export function ProfileScreen({
         )}
       </section>
 
-      <section aria-label="सेटिंग्स">
+      <section className="profile-section" aria-label="सेटिंग्स">
         <div className="section"><div className="section-head"><h2>सेटिंग्स</h2></div></div>
-        <div className="card list-card">
+        <div className="card list-card profile-settings">
           <div className="list-row">🌙 डार्क थीम
             <span className="end">
               <button className={`switch${dark ? " on" : ""}`} onClick={toggleDark} role="switch" aria-checked={dark} aria-label="डार्क थीम" />

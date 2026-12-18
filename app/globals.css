@@ -683,26 +683,67 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .vrat-entry-go { flex: none; font-size: 14px; font-weight: 700; color: #b45309; }
 [data-theme="dark"] .vrat-entry-go { color: #fcd34d; }
 
-/* ── Umda profile ── */
-.profile-head { display: flex; gap: 14px; align-items: center; margin: 12px 16px 4px; padding: 18px; border-radius: 24px; background: linear-gradient(160deg, var(--yellow), var(--yellow-deep)); color: #1c1917; }
-.profile-avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; font-weight: 700; background: rgba(255,255,255,0.55); }
-.profile-head-text { min-width: 0; }
-.profile-head-text h1 { font-size: 21px; line-height: 1.3; letter-spacing: -0.01em; }
-.profile-head-text p { font-size: 13px; font-weight: 600; line-height: 1.55; color: rgba(28,25,23,0.72); }
+/* ── Umda profile ──
+   Responsive niyam: har flex/grid bachcha min-width:0, button apni
+   natural chaudi par (btn-purple ki width:100% yahan lagu nahi),
+   taaki 320–430px har mobile par kuch cut/crop/overflow na ho. */
+.profile-head { display: flex; gap: 14px; align-items: center; margin: 12px 16px 4px; padding: 18px; border-radius: 24px; background: linear-gradient(160deg, var(--yellow), var(--yellow-deep)); color: #1c1917; min-width: 0; }
+.profile-avatar { flex: none; width: clamp(56px, 17vw, 64px); height: clamp(56px, 17vw, 64px); border-radius: 50%; display: grid; place-items: center; font-size: 30px; font-weight: 700; background: rgba(255,255,255,0.55); }
+.profile-head-text { flex: 1 1 auto; min-width: 0; }
+.profile-head-text h1 { font-size: clamp(19px, 5.6vw, 21px); line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: break-word; }
+.profile-head-text p { font-size: 13px; font-weight: 600; line-height: 1.55; color: rgba(28,25,23,0.72); overflow-wrap: break-word; }
 .profile-theme-line { margin-top: 2px; }
-.profile-edit { background: none; border: 0; font-size: 15px; min-width: 44px; min-height: 44px; cursor: pointer; }
-.profile-name-form { display: flex; gap: 8px; align-items: center; }
-.profile-name-form input { min-width: 0; flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; }
-.profile-info-card { display: flex; gap: 12px; align-items: center; margin: 0 16px; padding: 16px; color: inherit; text-decoration: none; }
+.profile-edit { background: none; border: 0; font-size: 15px; min-width: 44px; min-height: 44px; cursor: pointer; vertical-align: middle; }
+.profile-name-form { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.profile-name-form input { min-width: 0; flex: 1 1 auto; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; }
+/* btn-purple global width:100% hai — flex row mein wahi overflow ki jad thi */
+.profile-name-form .btn, .profile-info-card .btn { width: auto; flex: none; white-space: nowrap; padding: 0 18px; }
+.profile-section .section-head { gap: 12px; }
+.profile-section .section-head h2 { min-width: 0; overflow-wrap: break-word; }
+.profile-section .section-head a { flex: none; white-space: nowrap; }
+.profile-info-card { display: flex; gap: 12px; align-items: center; margin: 0 16px; padding: 16px; color: inherit; text-decoration: none; min-width: 0; }
+.profile-info-text { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
 .profile-info-card b { display: block; line-height: 1.4; }
 .profile-info-card .muted { display: block; margin-top: 2px; line-height: 1.55; }
 .profile-info-card .end { margin-left: auto; flex: none; }
 .profile-info-ico { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; font-size: 24px; background: #fff7e0; }
-.profile-rashi-picker { margin: 0 16px; padding: 16px; }
-.profile-rashi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-.profile-rashi-grid button { min-height: 52px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.profile-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 16px; }
-.profile-stat { padding: 14px 6px; text-align: center; color: inherit; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.profile-rashi-picker { margin: 0 16px; padding: 16px; min-width: 0; overflow-wrap: break-word; }
+.profile-rashi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.profile-rashi-grid button { min-width: 0; min-height: 52px; padding: 6px 2px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; overflow-wrap: break-word; }
+.profile-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 16px; }
+.profile-stat { min-width: 0; padding: 14px 6px; text-align: center; color: inherit; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px; overflow-wrap: break-word; }
 .profile-stat > span:first-child { font-size: 22px; }
 .profile-stat b { font-size: 17px; line-height: 1.3; }
-@media (max-width: 360px) { .profile-stats { grid-template-columns: repeat(2, 1fr); } .profile-rashi-grid { grid-template-columns: repeat(3, 1fr); } }
+.profile-stat .small { line-height: 1.35; }
+/* Booking/settings rows: lamba naam/city price ya chevron ko dhakele nahi */
+.profile-bookings .list-row, .profile-settings .list-row { min-width: 0; }
+.profile-bookings .list-row > span:first-child { flex: none; }
+.profile-booking-text { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.profile-bookings .end { flex: none; margin-left: auto; text-align: right; white-space: nowrap; }
+.profile-settings .end { flex: none; min-width: 0; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Install card profile par: chhoti screen par button neeche poori chaudi,
+   text kabhi tang khambha nahi banta (Home wala install untouched) */
+@media (max-width: 400px) {
+  .profile-install .install-bar:has(.btn) {
+    display: grid; grid-template-columns: 54px minmax(0, 1fr) 44px;
+    grid-template-areas: "ico text close" "ico btn btn";
+    column-gap: 12px; row-gap: 12px; align-items: center; padding: 14px;
+  }
+  .profile-install .install-bar:has(.btn) > img { grid-area: ico; align-self: start; }
+  .profile-install .install-bar:has(.btn) > div { grid-area: text; min-width: 0; overflow-wrap: break-word; }
+  .profile-install .install-bar:has(.btn) > .btn { grid-area: btn; width: 100%; }
+  .profile-install .install-bar:has(.btn) > button:last-child { grid-area: close; }
+}
+/* Kundli CTA: 380px se neeche button neeche poori chaudi — native app jaisa */
+@media (max-width: 380px) {
+  .profile-cta-card { flex-wrap: wrap; }
+  .profile-cta-card .profile-info-text { flex: 1 1 calc(100% - 60px); }
+  .profile-cta-card .btn { flex: 1 1 100%; margin-left: 0; }
+}
+@media (max-width: 360px) {
+  .profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .profile-rashi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .profile-head { gap: 12px; padding: 16px; }
+  .profile-info-card { gap: 10px; padding: 14px; }
+  .profile-info-ico { width: 44px; height: 44px; border-radius: 14px; font-size: 22px; }
+}

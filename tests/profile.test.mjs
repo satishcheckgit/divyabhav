@@ -28,3 +28,20 @@ test("profile: header, kundli, rashifal, yatra, vrat, booking, settings", () => 
   assert.match(page, /getVratTyoharMonth/);
   assert.match(page, /resolveDailyTheme/);
 });
+
+test("profile responsive: btn-purple width:100% flex row mein overflow na kare", () => {
+  const css = read("app/globals.css");
+  // Jad: .btn-purple { width:100% } — profile flex rows mein natural chaudi
+  assert.match(css, /\.profile-name-form \.btn, \.profile-info-card \.btn \{ width: auto; flex: none;/);
+  assert.match(css, /\.profile-info-text \{ flex: 1 1 auto; min-width: 0;/);
+  assert.match(css, /\.profile-head-text \{ flex: 1 1 auto; min-width: 0; \}/);
+  // Grid bachche kabhi card se bahar na niklein
+  assert.match(css, /repeat\(4, minmax\(0, 1fr\)\)/);
+  assert.match(css, /repeat\(2, minmax\(0, 1fr\)\)/);
+  // Chhoti screen: kundli CTA + install button neeche poori chaudi
+  assert.match(css, /@media \(max-width: 380px\) \{[^}]*\.profile-cta-card \{ flex-wrap: wrap; \}/s);
+  assert.match(css, /\.profile-install \.install-bar:has\(\.btn\)/);
+  const s = read("components/Screens.tsx");
+  assert.match(s, /profile-info-card profile-cta-card/);
+  assert.match(s, /className="profile-install"/);
+});
