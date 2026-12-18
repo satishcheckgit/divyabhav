@@ -85,3 +85,38 @@ test("christmas/naya-saal: tareekh kinare aur preview", () => {
   assert.equal(resolveEventTheme("2026-12-18", "christmas")?.id, "christmas");
   assert.equal(resolveEventTheme("2026-12-18", "naya-saal")?.id, "naya-saal");
 });
+
+// ── Theme extension: page wash + strip + reusable section cards ──
+const VALID_HREFS = new Set([
+  "/panchang", "/panchang/aaj", "/rashifal", "/kundli", "/puja", "/profile",
+  "/?cat=puja", "/?cat=kundli", "/?cat=panchang", "/?cat=jaap", "/?cat=aarti",
+  "/puja/satyanarayan-katha", "/puja/rudrabhishek-puja", "/puja/durga-saptashati-path",
+  "/puja/maha-mrityunjaya-jaap", "/puja/lakshmi-puja", "/puja/navgraha-shanti",
+  "/puja/ganesh-puja", "/puja/pitra-dosh-puja",
+  "/aarti/om-jai-jagdish-hare", "/aarti/jai-ganesh",
+  "/bhajan/shiv-tandav", "/bhajan/hanuman-chalisa", "/bhajan/achyutam-keshavam",
+]);
+
+test("extension: har theme ke page tokens + 3-4 cards, href maujooda route", () => {
+  assert.equal(HOME_EVENTS.length, 16);
+  for (const e of HOME_EVENTS) {
+    for (const k of ["pageFrom", "pageTo", "pageText", "pageMuted", "pageAccent"]) {
+      assert.ok(e.theme[k], `${e.id}.${k}`);
+    }
+    assert.ok(e.cards.length >= 3 && e.cards.length <= 4, `${e.id} cards ${e.cards.length}`);
+    for (const c of e.cards) {
+      assert.ok(c.title && c.subtitle && c.emoji, `${e.id} card adhoora`);
+      assert.ok(VALID_HREFS.has(c.href), `${e.id} galat href ${c.href}`);
+    }
+  }
+});
+
+test("extension: page text/muted/accent page wash par AA contrast", () => {
+  for (const e of HOME_EVENTS) {
+    for (const bg of [e.theme.pageFrom, e.theme.pageTo]) {
+      assert.ok(ratio(e.theme.pageText, bg) >= 4.5, `${e.id} pageText ${bg}: ${ratio(e.theme.pageText, bg).toFixed(2)}`);
+      assert.ok(ratio(e.theme.pageMuted, bg) >= 4.5, `${e.id} pageMuted ${bg}: ${ratio(e.theme.pageMuted, bg).toFixed(2)}`);
+      assert.ok(ratio(e.theme.pageAccent, bg) >= 4.5, `${e.id} pageAccent ${bg}: ${ratio(e.theme.pageAccent, bg).toFixed(2)}`);
+    }
+  }
+});

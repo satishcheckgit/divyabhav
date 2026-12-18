@@ -6,6 +6,8 @@ import { getGreeting, greetingTitle, istParts, type Greeting } from "@/lib/greet
 import { HOME_CATEGORIES, homeCategoryById, type HomeSectionId } from "@/lib/home-categories";
 import { useStore } from "@/lib/store";
 import EventBanner from "./EventBanner";
+import FestivalSection from "./FestivalSection";
+import FestivalStrip from "./FestivalStrip";
 import HeaderMotif from "./HeaderMotif";
 import { resolveEventTheme, type HomeEventTheme } from "@/lib/home-events";
 import Install from "./Install";
@@ -80,7 +82,17 @@ export default function Home({
 
 
   return (
-    <>
+    <div
+      className="home-page"
+      data-event-theme={eventTheme?.id}
+      style={eventTheme ? ({
+        "--page-from": eventTheme.theme.pageFrom,
+        "--page-to": eventTheme.theme.pageTo,
+        "--page-text": eventTheme.theme.pageText,
+        "--page-muted": eventTheme.theme.pageMuted,
+        "--page-accent": eventTheme.theme.pageAccent,
+      } as React.CSSProperties) : undefined}
+    >
       <header
         className="header"
         data-event-theme={eventTheme?.id}
@@ -127,10 +139,15 @@ export default function Home({
             </button>
           ))}
         </nav>
+        {/* Tyohar animation patti — sirf active/preview theme par */}
+        {eventTheme && <FestivalStrip motif={eventTheme.motif} accent={eventTheme.theme.accent} />}
       </header>
 
 
       <Install />
+
+      {/* Reusable tyohar section — config cards, aam din kuch nahi */}
+      <FestivalSection event={eventTheme} />
 
       <div ref={contentRef} id="home-cat-panel" role="tabpanel" aria-label={cat.label} key={catId} className="home-cat-panel">
       {show("banner") && (<section className="banner" aria-label="लाइव दर्शन">
@@ -231,6 +248,6 @@ export default function Home({
         </div>
       </section>)}
       </div>
-    </>
+    </div>
   );
 }

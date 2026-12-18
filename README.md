@@ -159,20 +159,27 @@ default hai. Sheher khoj AstroServ ke `/v1/geo/cities` se aati hai (key server
 par hi rehti hai); backend band ho toh built-in bade shehron ki list se picker
 chal jata hai.
 
-## Dynamic tyohar theme (header background)
+## Dynamic tyohar theme (Blinkit-style, poora page)
 
-Blinkit ki tarah header ka background tyohar ke hisaab se apne aap badalta
-hai — Navratri par gehra laal-sunehra, Diwali par gehri neeli raat aur diye
-ki chamak, Shivratri par neela-bhasm, Janmashtami par morpankh teal, Holi
-par pastel rang. Aam din header bilkul waisa hi peela rehta hai. Greeting,
-city, category tabs apni jagah rehte hain; sirf peeche ka rang, halki SVG
-sajawat aur tyohar banner badalta hai.
+Blinkit ki tarah tyohar par poora Home badal jata hai, teen paraton mein —
+Navratri par gehra laal-sunehra, Diwali par gehri neeli raat aur diye ki
+chamak, Shivratri par neela-bhasm, Janmashtami par morpankh teal, Holi par
+pastel rang. Aam din header peela aur page safed, bilkul jaisa tha waisa.
+Greeting, city, category tabs apni jagah rehte hain.
 
-- **Config:** `lib/home-events.ts` — 14 tyohar (Makar Sankranti se Dev
-  Deepawali tak), 2026–2027 ki tareekh windows (Delhi panchang; sthan se
-  ek din idhar-udhar ho sakta hai). Naya tyohar = ek entry (id, Hindi
-  title, greeting line, tareekh ranges, theme rang, motif). Tasveer
-  chaaho toh `public/events/` mein rakh ke entry mein `image` path de do.
+1. **Page background:** header ka rang poore page tak phailta hai, safed
+   card uspar tairte dikhte hain.
+2. **Animation patti:** category tabs ke neeche halki SVG patti —
+   Diwali par diye ki ladi, Navratri par genda mala, Christmas par ped-taara.
+3. **Tyohar section:** har tyohar ke 4 reusable cards (puja, aarti,
+   panchang, rashifal ke maujooda route par), config se chalte hain.
+
+- **Config:** `lib/home-events.ts` — 16 tyohar (Makar Sankranti se Naya
+  Saal tak), 2026–2027 ki tareekh windows (Delhi panchang; sthan se ek din
+  idhar-udhar ho sakta hai). Naya tyohar = ek entry (id, Hindi title,
+  greeting line, tareekh ranges, theme rang, motif, section cards).
+  Tasveer chaaho toh `public/events/` mein rakh ke entry mein `image`
+  path de do.
 - **Preview:** bina tareekh ka intezaar kiye har theme dekho —
   `http://localhost:3000/?theme=navratri`, `/?theme=diwali`,
   `/?theme=mahashivratri`, `/?theme=holi` aadi (id config mein hai).

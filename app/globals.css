@@ -417,3 +417,62 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 /* App bar ke neeche page-head/crumb ka dohra safe-area/top gap na bane */
 .appbar + .page-head { padding-top: 14px; }
 .appbar + .crumb { padding-top: 10px; }
+
+/* ── Tyohar theme extension (Blinkit-style, additive) ──
+   Neela: page background wash · Hara: animation patti ·
+   Laal: reusable tyohar section. Aam din .home-page bilkul safed,
+   koi strip/section nahi, layout jaisa tha waisa. */
+.home-page { background: var(--bg); }
+.home-page[data-event-theme] {
+  background: linear-gradient(180deg, var(--page-from), var(--page-to) 520px, var(--page-from));
+  color: var(--page-text);
+  padding-bottom: 10px;
+  transition: background 0.4s ease;
+}
+/* Page par seedha likha text theme rang par AA; card ke andar ka
+   text card ki safed satah par pehle jaisa hi rehta hai. */
+.home-page[data-event-theme] .section-head h2 { color: var(--page-text); }
+.home-page[data-event-theme] .section-head a,
+.home-page[data-event-theme] .link-btn { color: var(--page-accent); }
+.home-page[data-event-theme] .section > .muted,
+.home-page[data-event-theme] .sample-note { color: var(--page-muted); }
+
+/* Hara gola: category tabs ke neeche animation patti */
+.fest-strip {
+  position: relative; z-index: 1;
+  margin-top: 12px; height: 46px; border-radius: 14px; overflow: hidden;
+  background: color-mix(in srgb, var(--header-accent, #f59e0b) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--header-accent, #f59e0b) 38%, transparent);
+}
+.fest-strip-track {
+  display: block; height: 100%; width: 200%; max-width: none;
+  animation: fest-strip-slide 26s linear infinite;
+  will-change: transform;
+}
+@keyframes fest-strip-slide { to { transform: translateX(-50%); } }
+
+/* Laal gola: reusable tyohar section */
+.fest-section-line { color: var(--page-muted, var(--muted)); font-size: 13.5px; font-weight: 500; margin-top: -6px; }
+.fest-cards {
+  display: flex; gap: 12px; overflow-x: auto; padding: 12px 16px 10px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.fest-cards::-webkit-scrollbar { display: none; }
+.fest-card {
+  flex: none; width: 172px; min-height: 148px;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card); padding: 16px;
+  display: flex; flex-direction: column; gap: 5px;
+  transition: transform 0.12s ease;
+}
+.fest-card:active { transform: var(--press); }
+.fest-card-ico {
+  width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+  font-size: 27px; margin-bottom: 4px;
+  background: color-mix(in srgb, var(--page-accent, #f59e0b) 16%, var(--surface));
+}
+.fest-card-title { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.fest-card-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.fest-card-go { margin-top: auto; padding-top: 8px; font-size: 13.5px; font-weight: 700; color: var(--purple); }
+[data-theme="dark"] .fest-card-go { color: #c4b5fd; }
