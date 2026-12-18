@@ -137,3 +137,19 @@ test("theme extent: wash sirf themed block par, poora page nahi", async () => {
   assert.ok(css.includes(".home-themed-block[data-event-theme]"), "wash block par lage");
   assert.ok(!css.includes(".home-page[data-event-theme]"), "poore page ka wash nahi");
 });
+
+// Spacing polish regression: strip pattern/track ka hisaab seamless
+// rahe, marigold glyph par animation transform ko override na kare,
+// cards snap + peek wale rahein.
+test("spacing: strip pattern, glyph nesting aur card snap", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const strip = await readFile(new URL("../components/FestivalStrip.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  assert.ok(strip.includes('viewBox="0 0 960 46"'), "strip do 480px pattern");
+  assert.ok(!strip.includes('className="motif-float">\n          <circle cx="14" cy="16" r="11"') || strip.includes("<g className=\"motif-float\">"), "marigold animation andar wale g par");
+  assert.ok(!/transform=\{`translate\(\$\{x\} 4\)`\} className="motif-float"/.test(strip), "transform + animation ek g par nahi");
+  assert.ok(css.includes("width: 960px"), "track asal pixel chaudaai");
+  assert.ok(css.includes("translateX(-480px)"), "loop thik ek pattern sarakta hai");
+  assert.ok(css.includes("scroll-snap-type: x proximity"), "cards snap");
+  assert.ok(css.includes(".event-banner + .cat-row"), "banner ke baad tabs ki doori");
+});

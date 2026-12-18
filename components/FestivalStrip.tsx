@@ -19,10 +19,15 @@ function Glyph({ motif, accent, x }: { motif: MotifId; accent: string; x: number
     case "marigold":
     case "lotus":
     case "modak":
+      /* Animation wala class andar wale g par: CSS transform SVG ke
+         transform attribute ko override kar deta hai, isliye dono ek
+         hi g par hon toh saare phool ek jagah chipak jate hain. */
       return (
-        <g transform={`translate(${x} 4)`} className="motif-float">
-          <circle cx="14" cy="16" r="11" fill={accent} opacity="0.8" />
-          <circle cx="14" cy="16" r="5" fill="#fff7ed" opacity="0.95" />
+        <g transform={`translate(${x} 4)`}>
+          <g className="motif-float">
+            <circle cx="14" cy="16" r="11" fill={accent} opacity="0.85" />
+            <circle cx="14" cy="16" r="5" fill="#fff7ed" opacity="0.95" />
+          </g>
         </g>
       );
     case "peacock":
@@ -102,13 +107,17 @@ function Glyph({ motif, accent, x }: { motif: MotifId; accent: string; x: number
 }
 
 export default function FestivalStrip({ motif, accent }: { motif: MotifId; accent: string }) {
-  const slots = [0, 1, 2, 3, 4, 5, 6, 7];
+  /* Ek pattern 480px chauda (10 aakriti, har 48px par), do copy side
+     by side. Track asal pixel mein 960px hai aur CSS use thik 480px
+     sarakata hai — loop bina jhatke ke, phone chaudaai par patti
+     hamesha bhari dikhti hai, khaali/kati nahi. */
+  const slots = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
   return (
     <div className="fest-strip" aria-hidden data-fest-strip={motif}>
-      <svg className="fest-strip-track" viewBox="0 0 768 40" preserveAspectRatio="xMinYMid slice" focusable="false">
-        {[0, 384].map((offset) => (
-          <g key={offset} transform={`translate(${offset} 0)`}>
-            {slots.map((i) => <Glyph key={i} motif={motif} accent={accent} x={14 + i * 48} />)}
+      <svg className="fest-strip-track" viewBox="0 0 960 46" preserveAspectRatio="xMinYMid meet" focusable="false">
+        {[0, 480].map((offset) => (
+          <g key={offset} transform={`translate(${offset} 3)`}>
+            {slots.map((i) => <Glyph key={i} motif={motif} accent={accent} x={10 + i * 48} />)}
           </g>
         ))}
       </svg>
