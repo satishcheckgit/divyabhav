@@ -6,7 +6,8 @@
 // Dono response bina wrapper ke seedha JSON aate hain.
 // Ye file client-safe hai (koi secret/env nahi) taaki mapping test ho sake.
 // ─────────────────────────────────────────────────────────────
-import { RASHIS, type PanchangData, type Rashi } from "./data.ts";
+import { PANCHANG, RASHIS, type PanchangData, type Rashi } from "./data.ts";
+import type { City } from "./city.ts";
 
 export interface AstroPanchangResponse {
   date: string;
@@ -177,4 +178,43 @@ export function mapRashifal(r: AstroRashifalResponse): Rashi[] {
       healthText: f.health,
     };
   });
+}
+
+/**
+ * Panchang request ke query params — date + lat/lon URL mein hain,
+ * isliye Next fetch cache har city+tareekh ke liye alag hai;
+ * ek city ka cached panchang dusre city ko kabhi nahi milta.
+ */
+export function panchangQuery(city: City, dateIso: string): Record<string, string> {
+  return {
+    date: dateIso,
+    lat: String(city.lat),
+    lon: String(city.lon),
+    locale: "hi",
+    timezone: city.timezone,
+  };
+}
+
+/**
+ * Sample fallback imaandaar rakho: tithi aadi namuna hai (UI mein
+ * "नमूना" note dikhta hai), par date label, jagah aur week strip
+ * HAMESHA chuni tareekh + chune city ke honge. Pehle aaj ke liye
+ * bandha hua PANCHANG (17 Dec, Delhi) seedha laut jata tha — isliye
+ * Ayodhya chunne par bhi "17 दिसंबर · दिल्ली" dikhta tha.
+ */
+export function samplePanchang(city: City, dateIso: string, todayIso: string): PanchangData {
+  const dateLabel = new Intl.DateTimeFormat("hi-IN", {
+    timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric",
+  }).format(new Date(`${dateIso}T12:00:00Z`));
+  return {
+    ...PANCHANG,
+    source: "sample",
+    dateIso,
+    isToday: dateIso === todayIso,
+    dateLabel,
+    place: city.nameHi,
+    // Vrat sirf namuna wale din ka sach hai; dusre din daava nahi.
+    vrat: dateIso === PANCHANG.dateIso ? PANCHANG.vrat : "",
+    week: weekStrip(dateIso, todayIso),
+  };
 }

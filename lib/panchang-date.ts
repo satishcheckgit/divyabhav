@@ -2,6 +2,16 @@
 // ?date=YYYY-MM-DD — galat format / nakli tareekh / bahut door ki
 // tareekh ho toh aaj par gir jao, page kabhi tootta nahi.
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Aaj ki tareekh diye gaye timezone mein, YYYY-MM-DD (IST default). */
+export function todayIn(timeZone = "Asia/Kolkata", now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
 const MAX_OFFSET_DAYS = 366; // ek saal aage-peeche tak hi
 
 function parseIso(iso: string): number | null {
