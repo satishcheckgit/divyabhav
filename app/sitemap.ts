@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/", 1),
     entry("/panchang/aaj", 0.95),
     entry("/panchang", 0.8),
+    entry("/vrat-tyohar", 0.85),
     entry("/rashifal", 0.9),
     entry("/puja", 0.9),
     entry("/kundli", 0.8),

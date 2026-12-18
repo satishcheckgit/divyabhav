@@ -524,3 +524,77 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .fest-card-sub { font-size: 13px; color: var(--muted); line-height: 1.58; }
 .fest-card-go { margin-top: auto; padding-top: 10px; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--purple); }
 [data-theme="dark"] .fest-card-go { color: #c4b5fd; }
+
+/* ── Vrat-tyohar calendar (/vrat-tyohar) ──
+   Wahi saaf card/chip bhasha jo baaki app ki hai; peela sirf
+   aaj ki tareekh par, beete din halke. */
+.vrat-month-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px 2px;
+}
+.vrat-month-btn {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  transition: transform 0.12s ease;
+}
+.vrat-month-btn:active { transform: var(--press); }
+.vrat-month-label { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.vrat-month-now { color: var(--muted); font-weight: 600; font-size: 14px; }
+.vrat-chips {
+  display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.vrat-chips::-webkit-scrollbar { display: none; }
+.vrat-chip { flex: none; min-height: 44px; padding: 0 18px; font-size: 14.5px; }
+.vrat-list { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 4px; }
+.vrat-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; min-height: 76px;
+  transition: transform 0.12s ease;
+}
+.vrat-card:active { transform: var(--press); }
+.vrat-card.past { opacity: 0.55; }
+.vrat-date {
+  flex: none; width: 52px; padding: 8px 0 7px; text-align: center;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--muted); line-height: 1.15;
+}
+.vrat-date b { display: block; font-size: 19px; color: var(--ink); }
+.vrat-date small { font-size: 12px; font-weight: 600; }
+.vrat-date.today { background: var(--yellow); border-color: var(--yellow); color: #1c1917; }
+.vrat-date.today b { color: #1c1917; }
+.vrat-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.vrat-title { font-size: 16px; font-weight: 700; line-height: 1.38; }
+.vrat-sub { font-size: 13px; line-height: 1.5; }
+.vrat-detail { font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+.vrat-left {
+  flex: none; font-size: 12.5px; font-weight: 700;
+  padding: 5px 10px; border-radius: 999px;
+  background: var(--purple-soft); color: var(--purple);
+}
+[data-theme="dark"] .vrat-left { color: #c4b5fd; }
+.vrat-left.today { background: var(--green-soft); color: var(--green); }
+.vrat-empty { text-align: center; padding: 28px 16px; font-size: 14.5px; }
+
+/* Home/Panchang se calendar ka pravesh card — additive, layout nahi hilta */
+.vrat-entry {
+  margin: 14px 16px 0; padding: 16px;
+  display: flex; align-items: center; gap: 14px;
+  background: linear-gradient(135deg, #fff8e1, #ffecb3);
+  border: 1px solid #ffe082; border-radius: var(--radius-lg); color: #1c1917;
+  transition: transform 0.12s ease;
+}
+.vrat-entry:active { transform: var(--press); }
+[data-theme="dark"] .vrat-entry { background: #2c2410; border-color: #57471a; color: var(--ink); }
+.vrat-entry-ico {
+  flex: none; width: 52px; height: 52px; border-radius: 16px;
+  display: grid; place-items: center; font-size: 27px;
+  background: rgba(255, 255, 255, 0.65);
+}
+[data-theme="dark"] .vrat-entry-ico { background: rgba(255, 255, 255, 0.08); }
+.vrat-entry-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vrat-entry-body b { font-size: 16.5px; line-height: 1.35; }
+.vrat-entry-body small { font-size: 13px; line-height: 1.5; opacity: 0.78; }
+.vrat-entry-go { flex: none; font-size: 14px; font-weight: 700; color: #b45309; }
+[data-theme="dark"] .vrat-entry-go { color: #fcd34d; }

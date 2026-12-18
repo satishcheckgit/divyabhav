@@ -25,6 +25,12 @@ import {
 } from "./daily-theme";
 import type { HomeEventTheme } from "./home-events";
 import {
+  mapVratCalendar,
+  sampleVratCalendar,
+  vratCalendarQueries,
+  type VratCalendarData,
+} from "./vrat-calendar";
+import {
   mapKundali,
   sampleKundali,
   timezoneOffsetMinutes,
@@ -143,6 +149,30 @@ export const getDailyApiTheme = cache(async (todayIso: string): Promise<HomeEven
     return dailyThemeFromApi({ vratEvents: vrat?.events, festivals: festivals?.festivals }, todayIso);
   } catch {
     return null;
+  }
+});
+
+/**
+ * Vrat-tyohar calendar — chune mahine ke vrat + tyohar ek saath.
+ * Wahi endpoint jo daily theme use karta hai; 6 ghante cache
+ * (saal-mahina-locale key), credits bachte hain. Backend band/key
+ * na ho toh namuna list, source "sample" ke saath saaf labelled.
+ */
+export const getVratTyoharMonth = cache(async (month: string): Promise<VratCalendarData> => {
+  const q = vratCalendarQueries(month);
+  const [vrat, festivals] = await Promise.all([
+    astroGet<{ events?: ApiVratEvent[] }>("/v1/vrat-calendar", q.vrat, DAILY_THEME_REVALIDATE_SEC),
+    astroGet<{ festivals?: ApiFestivalEvent[] }>("/v1/festivals", q.festivals, DAILY_THEME_REVALIDATE_SEC),
+  ]);
+  if (!vrat?.events && !festivals?.festivals) return sampleVratCalendar(month);
+  try {
+    return {
+      month,
+      items: mapVratCalendar({ vratEvents: vrat?.events, festivals: festivals?.festivals }, month),
+      source: "api",
+    };
+  } catch {
+    return sampleVratCalendar(month);
   }
 });
 

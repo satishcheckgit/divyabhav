@@ -181,6 +181,16 @@ export default function Home({
         ))}
       </Link>)}
 
+      {/* Vrat-tyohar calendar pravesh — panchang strip ke neeche, additive */}
+      {show("panchang") && (<Link href="/vrat-tyohar" className="vrat-entry" aria-label="व्रत-त्योहार कैलेंडर देखें">
+        <span className="vrat-entry-ico" aria-hidden>📅</span>
+        <span className="vrat-entry-body">
+          <b>व्रत-त्योहार कैलेंडर</b>
+          <small>एकादशी, पूर्णिमा, प्रदोष और आने वाले त्योहार</small>
+        </span>
+        <span className="vrat-entry-go">देखें ›</span>
+      </Link>)}
+
       {show("panchang-full") && (<section aria-label="आज का पंचांग">
         <div className="section">
           <div className="section-head"><h2>आज का पंचांग</h2><Link href="/panchang">पूरा पंचांग</Link></div>

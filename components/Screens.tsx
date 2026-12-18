@@ -49,6 +49,15 @@ export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangDat
         <Link href={panchang.vrat ? "/puja/durga-saptashati-path" : "/panchang/aaj"} className="coupon" style={{ borderColor: "#b45309", color: "#b45309" }}>{panchang.vrat ? "पूजा बुक करें" : "पूरा पंचांग"}</Link>
       </div>
       <PanchangDetails panchang={panchang} isToday={isToday} />
+      {/* Vrat-tyohar calendar pravesh — additive, panchang layout waisa hi */}
+      <Link href="/vrat-tyohar" className="vrat-entry" aria-label="व्रत-त्योहार कैलेंडर देखें">
+        <span className="vrat-entry-ico" aria-hidden>📅</span>
+        <span className="vrat-entry-body">
+          <b>व्रत-त्योहार कैलेंडर</b>
+          <small>इस महीने के एकादशी, पूर्णिमा, प्रदोष व त्योहार</small>
+        </span>
+        <span className="vrat-entry-go">देखें ›</span>
+      </Link>
       {panchang.source === "sample" && <p className="sample-note" style={{ padding: "0 16px" }}>नमूना पंचांग डेटा — AstroServ जुड़ते ही असली दैनिक डेटा आएगा।</p>}
     </div>
   );
