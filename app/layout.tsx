@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import {Noto_Sans_Devanagari, Poppins } from "next/font/google";
 import Link from "next/link";
 import { NavTracker } from "@/components/AppBar";
 import Booking from "@/components/Booking";
@@ -13,6 +13,13 @@ const poppins = Poppins({
   subsets: ["latin", "devanagari"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-poppins",
+  display: "swap",
+});
+
+const notoSansDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-devanagari",
   display: "swap",
 });
 
@@ -47,7 +54,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi" className={poppins.variable} suppressHydrationWarning>
+    <html lang="hi" className={`${poppins.variable} ${notoSansDevanagari.variable}`} suppressHydrationWarning>
       <body>
         <div className="shell">
           <main>{children}</main>
