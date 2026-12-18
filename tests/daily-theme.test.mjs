@@ -117,20 +117,19 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(css, /mask-composite: intersect/);
   assert.match(css, /linear-gradient\(180deg, #000 0%, #000 88%, transparent 100%\)/);
   assert.match(css, /linear-gradient\(90deg, transparent 0%, #000 16%, #000 100%\)/);
-  assert.match(css, /\.event-hero-img \{[^}]*object-fit: contain;[^}]*object-position: 100% 100%;/);
+  assert.match(css, /\.event-hero-img \{[^}]*object-fit: contain;[^}]*object-position: 94% 100%;/);
   assert.doesNotMatch(css, /\.event-hero-img \{[^}]*transform: scale/);
-  assert.match(css, /\.event-hero-text \{[^}]*max-width: 54%/);
-  // Divya hero, spacing tight: hero 224px + upar margin 2px +
-  // neeche cat-row margin 8px, media 78%, img box 150%x118% —
-  // aakriti phir bhi ~127x208px prominent, kataav nahi;
-  // 360px par hero 208px/media 76%
-  assert.match(css, /\.event-hero \{[^}]*min-height: 224px; margin-top: 2px;/);
-  assert.match(css, /\.event-hero \+ \.cat-row \{ margin-top: 8px; \}/);
+  assert.match(css, /\.event-hero-text \{[^}]*max-width: 57%/);
+  // Pehle wala balanced hero (deb6f2e): hero 200px, media 68%
+  // right inset 12px, img box normal 100%, text 57%;
+  // 360px par hero 182px/media 66% right 8px
+  assert.match(css, /\.event-hero \{[^}]*min-height: 200px;/);
+  assert.doesNotMatch(css, /\.event-hero \+ \.cat-row/);
   // Tareekh ke aage peela dash nishaan nahi
   assert.doesNotMatch(css, /\.event-hero-date::before/);
-  assert.match(css, /\.event-hero-media \{[^}]*right: 0;[^}]*width: 78%;/);
-  assert.match(css, /\.event-hero-img \{[^}]*width: 150%; height: 118%;/);
-  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 208px; \}/);
+  assert.match(css, /\.event-hero-media \{[^}]*right: 12px;[^}]*width: 68%;/);
+  assert.match(css, /\.event-hero-img \{[^}]*width: 100%; height: 100%;/);
+  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 182px; \}/);
   // Koi glow/shadow parat nahi: halo, kirnein, bindu, drop-shadow
   // sab hate — woh chaukor shadow dabba banate the. Sirf transparent
   // aakriti + text seedha theme satah par.
