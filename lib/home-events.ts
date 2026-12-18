@@ -22,7 +22,7 @@
 export type MotifId =
   | "sun-kite" | "lotus" | "trishul" | "colours" | "bow" | "mace"
   | "rakhi" | "peacock" | "modak" | "marigold" | "diya"
-  | "sun-river" | "moon-diya";
+  | "sun-river" | "moon-diya" | "christmas-tree" | "fireworks";
 
 export type EventThemeTokens = {
   gradientFrom: string;
@@ -82,6 +82,8 @@ export const HOME_EVENTS: HomeEventTheme[] = [
   { id: "diwali", title: "दीपावली", greetingLine: "धनतेरस से भाई दूज · घर-आँगन दीपों से जगमगाए", motif: "diya", theme: dark("#1e1b4b", "#312e81", "#fbbf24"), ranges: [{ startDate: "2026-11-06", endDate: "2026-11-11" }, { startDate: "2027-10-27", endDate: "2027-11-01" }], href: "/panchang" },
   { id: "chhath", title: "छठ पूजा", greetingLine: "छठी मैया की कृपा · सूर्य देव को अर्घ्य", motif: "sun-river", theme: light("#ffedd5", "#fcd34d", "#9a3412"), ranges: [{ startDate: "2026-11-13", endDate: "2026-11-16" }, { startDate: "2027-11-02", endDate: "2027-11-05" }], href: "/panchang" },
   { id: "dev-deepawali", title: "देव दीपावली · कार्तिक पूर्णिमा", greetingLine: "देवों की दीपावली · घाट दीपों से जगमगाए", motif: "moon-diya", theme: dark("#172554", "#1e3a8a", "#fcd34d"), ranges: [{ startDate: "2026-11-23", endDate: "2026-11-25" }, { startDate: "2027-11-13", endDate: "2027-11-15" }], href: "/panchang" },
+  { id: "christmas", title: "क्रिसमस", greetingLine: "शांति और प्रेम का त्योहार · घर में सुख-समृद्धि रहे", motif: "christmas-tree", theme: dark("#052e16", "#14532d", "#fbbf24"), ranges: [{ startDate: "2026-12-24", endDate: "2026-12-26" }, { startDate: "2027-12-24", endDate: "2027-12-26" }], href: "/panchang" },
+  { id: "naya-saal", title: "नया साल", greetingLine: "नए वर्ष की हार्दिक शुभकामनाएँ · नया साल मंगलमय हो", motif: "fireworks", theme: dark("#2e1065", "#4c1d95", "#f0abfc"), ranges: [{ startDate: "2026-12-31", endDate: "2027-01-02" }, { startDate: "2027-12-31", endDate: "2028-01-02" }], href: "/panchang" },
 ];
 
 function rangesOf(event: HomeEventTheme | LegacyEvent): DateRange[] {

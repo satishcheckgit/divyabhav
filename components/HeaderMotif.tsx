@@ -28,6 +28,38 @@ export default function HeaderMotif({ motif, accent }: { motif: MotifId; accent:
           ))}
           <path d="M318 8q80 34 162 6" stroke={accent} strokeWidth="3" fill="none" opacity="0.55" />
         </g>
+      ) : motif === "christmas-tree" ? (
+        <g>
+          <path d="M428 8l5 12 13 2-9 9 2 13-11-6-11 6 2-13-9-9 13-2Z" fill={accent} className="motif-flicker" />
+          <g fill="#22c55e">
+            <path d="M428 42l26 38h-52Z" opacity="0.95" />
+            <path d="M428 68l34 48h-68Z" opacity="0.85" />
+            <path d="M428 96l42 56h-84Z" opacity="0.75" />
+          </g>
+          <rect x="420" y="152" width="16" height="18" rx="3" fill="#92400e" />
+          <g fill="#ffffff">
+            <circle cx="356" cy="34" r="3" opacity="0.85" /><circle cx="390" cy="66" r="2.4" opacity="0.7" />
+            <circle cx="466" cy="58" r="2.6" opacity="0.8" /><circle cx="452" cy="104" r="2.2" opacity="0.65" />
+            <circle cx="340" cy="104" r="2.4" opacity="0.6" /><circle cx="428" cy="92" r="4" fill="#ef4444" />
+            <circle cx="410" cy="124" r="4" fill={accent} /><circle cx="448" cy="130" r="4" fill="#ef4444" />
+          </g>
+        </g>
+      ) : motif === "fireworks" ? (
+        <g stroke={accent} strokeWidth="4" strokeLinecap="round" opacity="0.9">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <line key={deg} x1={428 + 14 * Math.cos((deg * Math.PI) / 180)} y1={58 + 14 * Math.sin((deg * Math.PI) / 180)} x2={428 + 36 * Math.cos((deg * Math.PI) / 180)} y2={58 + 36 * Math.sin((deg * Math.PI) / 180)} className="motif-flicker" />
+          ))}
+          <circle cx="428" cy="58" r="6" fill={accent} stroke="none" />
+          <g fill="#ffffff" stroke="none">
+            <circle cx="352" cy="36" r="3" opacity="0.85" /><circle cx="382" cy="108" r="2.4" opacity="0.65" />
+            <circle cx="466" cy="116" r="2.8" opacity="0.75" /><circle cx="340" cy="140" r="2.2" opacity="0.55" />
+          </g>
+          <g stroke="#fbbf24" strokeWidth="3">
+            {[30, 90, 150, 210, 270, 330].map((deg) => (
+              <line key={deg} x1={368 + 8 * Math.cos((deg * Math.PI) / 180)} y1={128 + 8 * Math.sin((deg * Math.PI) / 180)} x2={368 + 20 * Math.cos((deg * Math.PI) / 180)} y2={128 + 20 * Math.sin((deg * Math.PI) / 180)} opacity="0.8" />
+            ))}
+          </g>
+        </g>
       ) : motif === "peacock" ? (
         <g fill="none" stroke={accent} strokeWidth="4" opacity="0.85">
           <path d="M420 150C400 90 420 40 452 14" />
