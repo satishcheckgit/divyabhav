@@ -133,7 +133,7 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
       <div className="card kundli-chart">
         <div className="field" style={{ marginTop: 0 }}><label htmlFor={`${idPrefix}-name`}>नाम</label>
           <input id={`${idPrefix}-name`} value={name} onChange={(e) => setName(e.target.value)} placeholder="आपका नाम" autoComplete="name" /></div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div className="kundli-datetime-grid">
           <div className="field"><label htmlFor={`${idPrefix}-dob`}>जन्म तिथि</label>
             <input id={`${idPrefix}-dob`} type="date" value={dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDob(e.target.value)} /></div>
           <div className="field"><label htmlFor={`${idPrefix}-tob`}>जन्म समय</label>
