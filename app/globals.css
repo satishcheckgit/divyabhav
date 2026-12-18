@@ -152,13 +152,10 @@ button, .pressable { transition: transform 0.12s ease; }
     linear-gradient(100deg,
       color-mix(in srgb, var(--header-from, var(--yellow)) 66%, transparent),
       color-mix(in srgb, var(--header-to, var(--yellow)) 46%, transparent));
-  border: 1px solid color-mix(in srgb, var(--header-text, #1c1917) 13%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--header-text, #1c1917) 10%, transparent),
-    inset 0 -18px 32px -18px color-mix(in srgb, var(--header-to, var(--yellow)) 55%, transparent),
-    0 6px 18px -8px rgba(28,25,23,0.35);
+  /* Koi border/shadow nahi — hero theme satah mein hi ghula rahe */
+  border: none;
+  box-shadow: none;
 }
-[data-theme="dark"] .event-hero { box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 8px 22px -10px rgba(0,0,0,0.65); }
 .event-hero:focus-visible { outline: 2px solid var(--header-accent, #b45309); outline-offset: 2px; }
 /* Scrim: baayein theme rang ghana, dahine ghulta hua — tasveer ka
    baayein hissa aur text ke peeche ki satah ek ho jati hai */
@@ -209,7 +206,7 @@ button, .pressable { transition: transform 0.12s ease; }
     mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 24%, #000 52%);
   }
 }
-.event-hero-motif { font-size: 64px; line-height: 1; opacity: 0.92; filter: drop-shadow(0 6px 14px rgba(28,25,23,0.28)); }
+.event-hero-motif { font-size: 64px; line-height: 1; opacity: 0.92; }
 /* Chhoti screen: text ko jagah, bhagwan ji phir bhi dahine saaf */
 @media (max-width: 360px) {
   .event-hero, .event-hero-text { min-height: 140px; }

@@ -117,6 +117,9 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(css, /linear-gradient\(180deg, transparent 0%, #000 15%, #000 85%, transparent 100%\)/);
   assert.match(css, /\.event-hero::after/);
   assert.match(css, /\.event-hero-text \{[^}]*max-width: 63%/);
+  // Hero par koi border/shadow nahi (dark mode mein bhi nahi)
+  assert.match(css, /\.event-hero \{[^}]*border: none;[^}]*box-shadow: none;/);
+  assert.doesNotMatch(css, /\[data-theme="dark"\] \.event-hero \{[^}]*box-shadow/);
   assert.match(css, /@media \(max-width: 360px\)/);
   const astro = readFileSync(new URL("../lib/astroserv.ts", import.meta.url), "utf8");
   assert.match(astro, /\/v1\/vrat-calendar/);
