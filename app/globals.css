@@ -419,23 +419,30 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .appbar + .crumb { padding-top: 10px; }
 
 /* ── Tyohar theme extension (Blinkit-style, additive) ──
-   Neela: page background wash · Hara: animation patti ·
-   Laal: reusable tyohar section. Aam din .home-page bilkul safed,
-   koi strip/section nahi, layout jaisa tha waisa. */
+   Theme sirf upar wale block tak: header + category tabs +
+   animation patti + install bar + tyohar section. Block ke neeche
+   ka page hamesha aam safed (dark mein aam dark) rehta hai.
+   Aam din wrapper par theme nahi — layout jaisa tha waisa. */
 .home-page { background: var(--bg); }
-.home-page[data-event-theme] {
-  background: linear-gradient(180deg, var(--page-from), var(--page-to) 520px, var(--page-from));
+.home-themed-block[data-event-theme] {
+  background: linear-gradient(180deg, var(--page-from), var(--page-to));
   color: var(--page-text);
-  padding-bottom: 10px;
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 12px 28px rgba(28, 25, 23, 0.18);
+  padding-bottom: 8px;
+  overflow: clip;
   transition: background 0.4s ease;
 }
-/* Page par seedha likha text theme rang par AA; card ke andar ka
-   text card ki safed satah par pehle jaisa hi rehta hai. */
-.home-page[data-event-theme] .section-head h2 { color: var(--page-text); }
-.home-page[data-event-theme] .section-head a,
-.home-page[data-event-theme] .link-btn { color: var(--page-accent); }
-.home-page[data-event-theme] .section > .muted,
-.home-page[data-event-theme] .sample-note { color: var(--page-muted); }
+/* Block ke andar header bina gol kinare — ek hi satah lage,
+   gol kinara sirf block ke aakhir mein aata hai. */
+.home-themed-block[data-event-theme] .header { border-radius: 0; }
+/* Block par seedha likha text theme rang par AA; card ke andar ka
+   text card ki safed satah par pehle jaisa hi rehta hai. Ye niyam
+   sirf block ke andar hain, neeche ke sections par nahi lagte. */
+.home-themed-block[data-event-theme] .section-head h2 { color: var(--page-text); }
+.home-themed-block[data-event-theme] .section-head a,
+.home-themed-block[data-event-theme] .link-btn { color: var(--page-accent); }
+.home-themed-block[data-event-theme] .section > .muted { color: var(--page-muted); }
 
 /* Hara gola: category tabs ke neeche animation patti */
 .fest-strip {

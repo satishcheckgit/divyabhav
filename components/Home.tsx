@@ -82,17 +82,22 @@ export default function Home({
 
 
   return (
-    <div
-      className="home-page"
-      data-event-theme={eventTheme?.id}
-      style={eventTheme ? ({
-        "--page-from": eventTheme.theme.pageFrom,
-        "--page-to": eventTheme.theme.pageTo,
-        "--page-text": eventTheme.theme.pageText,
-        "--page-muted": eventTheme.theme.pageMuted,
-        "--page-accent": eventTheme.theme.pageAccent,
-      } as React.CSSProperties) : undefined}
-    >
+    <div className="home-page">
+      {/* Tyohar theme sirf is upar wale block tak — header, category
+          tabs, animation patti, install bar aur tyohar section.
+          Iske neeche ka page hamesha aam safed/normal rehta hai.
+          Aam din wrapper par koi theme nahi, layout jaisa tha waisa. */}
+      <div
+        className="home-themed-block"
+        data-event-theme={eventTheme?.id}
+        style={eventTheme ? ({
+          "--page-from": eventTheme.theme.pageFrom,
+          "--page-to": eventTheme.theme.pageTo,
+          "--page-text": eventTheme.theme.pageText,
+          "--page-muted": eventTheme.theme.pageMuted,
+          "--page-accent": eventTheme.theme.pageAccent,
+        } as React.CSSProperties) : undefined}
+      >
       <header
         className="header"
         data-event-theme={eventTheme?.id}
@@ -148,6 +153,7 @@ export default function Home({
 
       {/* Reusable tyohar section — config cards, aam din kuch nahi */}
       <FestivalSection event={eventTheme} />
+      </div>
 
       <div ref={contentRef} id="home-cat-panel" role="tabpanel" aria-label={cat.label} key={catId} className="home-cat-panel">
       {show("banner") && (<section className="banner" aria-label="लाइव दर्शन">

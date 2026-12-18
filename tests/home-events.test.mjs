@@ -120,3 +120,20 @@ test("extension: page text/muted/accent page wash par AA contrast", () => {
     }
   }
 });
+
+// Theme sirf upar wale block tak: header/install/tyohar section block ke
+// andar, category panel (baaki page) block ke bahar. Poore page par
+// wash wala purana niyam wapas na aaye.
+test("theme extent: wash sirf themed block par, poora page nahi", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const home = await readFile(new URL("../components/Home.tsx", import.meta.url), "utf8");
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const block = home.indexOf('className="home-themed-block"');
+  const fest = home.indexOf("<FestivalSection");
+  const panel = home.indexOf('id="home-cat-panel"');
+  assert.ok(block > -1 && fest > block, "tyohar section block ke andar ho");
+  assert.ok(panel > fest, "category panel block ke baad (bahar) ho");
+  assert.ok(!home.includes('className="home-page"\n      data-event-theme'), "home-page par theme na lage");
+  assert.ok(css.includes(".home-themed-block[data-event-theme]"), "wash block par lage");
+  assert.ok(!css.includes(".home-page[data-event-theme]"), "poore page ka wash nahi");
+});

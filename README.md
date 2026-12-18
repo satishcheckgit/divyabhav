@@ -159,16 +159,18 @@ default hai. Sheher khoj AstroServ ke `/v1/geo/cities` se aati hai (key server
 par hi rehti hai); backend band ho toh built-in bade shehron ki list se picker
 chal jata hai.
 
-## Dynamic tyohar theme (Blinkit-style, poora page)
+## Dynamic tyohar theme (Blinkit-style, upar wala block)
 
-Blinkit ki tarah tyohar par poora Home badal jata hai, teen paraton mein —
+Blinkit ki tarah tyohar par Home ka upar wala block badal jata hai, teen paraton mein —
 Navratri par gehra laal-sunehra, Diwali par gehri neeli raat aur diye ki
 chamak, Shivratri par neela-bhasm, Janmashtami par morpankh teal, Holi par
 pastel rang. Aam din header peela aur page safed, bilkul jaisa tha waisa.
 Greeting, city, category tabs apni jagah rehte hain.
 
-1. **Page background:** header ka rang poore page tak phailta hai, safed
-   card uspar tairte dikhte hain.
+1. **Themed block:** header ka rang sirf upar wale block tak rehta hai —
+   header, category tabs, animation patti, install bar aur tyohar
+   section. Block gol kinare par khatm hota hai, uske neeche ka page
+   aam safed rehta hai.
 2. **Animation patti:** category tabs ke neeche halki SVG patti —
    Diwali par diye ki ladi, Navratri par genda mala, Christmas par ped-taara.
 3. **Tyohar section:** har tyohar ke 4 reusable cards (puja, aarti,

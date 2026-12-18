@@ -77,7 +77,7 @@ const dark = (gradientFrom: string, gradientTo: string, accent: string, pageAcce
   gradientFrom, gradientTo, accent,
   text: "#ffffff", muted: "rgba(255,255,255,0.88)",
   iconBg: "rgba(255,255,255,0.18)", underline: "#ffffff",
-  // Page wash header rang se hi gehra rehta hai, safed card uspar tairte hain
+  // Themed block ka rang header se hi gehra rehta hai, safed card uspar tairte hain
   pageFrom: gradientTo, pageTo: gradientFrom,
   pageText: "#ffffff", pageMuted: "rgba(255,255,255,0.88)", pageAccent,
 });
@@ -86,7 +86,7 @@ const light = (gradientFrom: string, gradientTo: string, accent: string, pageAcc
   gradientFrom, gradientTo, accent,
   text: "#1c1917", muted: "rgba(28,25,23,0.78)",
   iconBg: "rgba(255,255,255,0.55)", underline: "#1c1917",
-  // Halke theme mein page wash naram tint, text gehra — AA contrast
+  // Halke theme mein block naram tint, text gehra — AA contrast
   pageFrom: gradientFrom, pageTo: gradientFrom,
   pageText: "#1c1917", pageMuted: "rgba(28,25,23,0.78)", pageAccent,
 });
