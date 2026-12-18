@@ -25,14 +25,17 @@ export type BellPartial = {
 };
 
 /**
- * Ghanti ka mool swar (prime, Hz). 659 Hz (E5) — haath ki pooja-ghanti
- * jaisa garam, bhara hua swar; isse uncha jaate hi awaaz electronic
- * chime jaisi patli ho jaati hai.
+ * Ghanti ka mool swar (prime, Hz). 698 Hz (F5) — haath ki pooja-ghanti
+ * jaisa bhara hua swar, par zara uncha taaki awaaz sharp lage; isse
+ * zyada uncha jaate hi awaaz electronic chime jaisi patli ho jaati hai.
  */
-export const BELL_FUNDAMENTAL_HZ = 659.25;
+export const BELL_FUNDAMENTAL_HZ = 698.46;
 
-/** Master tezzi — saaf sunai de, kaan ko chubhe nahi */
-export const BELL_MASTER_GAIN = 0.5;
+/** Master tezzi — loud aur saaf, compressor phatne se rokta hai */
+export const BELL_MASTER_GAIN = 0.75;
+
+/** Upar ki chamak ki seema (Hz) — unchi taaki ghanti sharp khanke */
+export const BELL_LOWPASS_HZ = 9000;
 
 /**
  * Kansya ghanti ke partials. Neeche wale (hum/prime) sabse lambi goonj
@@ -44,12 +47,12 @@ export const BELL_PARTIALS: readonly BellPartial[] = [
   { ratio: 1.0, gain: 0.66, decay: 5.0, beatCents: 4 }, // prime — mool swar
   { ratio: 1.19, gain: 0.3, decay: 3.2, beatCents: 5 }, // tierce — ghanti ka "rang"
   { ratio: 1.5, gain: 0.2, decay: 2.6 }, // quint
-  { ratio: 2.0, gain: 0.48, decay: 3.8, beatCents: 3 }, // nominal — prahaar ka swar
-  { ratio: 2.74, gain: 0.2, decay: 1.6 },
-  { ratio: 3.36, gain: 0.15, decay: 1.1 },
-  { ratio: 4.07, gain: 0.1, decay: 0.75 },
-  { ratio: 5.43, gain: 0.055, decay: 0.45 },
-  { ratio: 6.79, gain: 0.03, decay: 0.3 },
+  { ratio: 2.0, gain: 0.56, decay: 3.8, beatCents: 3 }, // nominal — prahaar ka swar, sharp pehchaan
+  { ratio: 2.74, gain: 0.26, decay: 1.6 },
+  { ratio: 3.36, gain: 0.2, decay: 1.1 },
+  { ratio: 4.07, gain: 0.14, decay: 0.75 },
+  { ratio: 5.43, gain: 0.08, decay: 0.45 },
+  { ratio: 6.79, gain: 0.045, decay: 0.3 },
 ];
 
 export type BellNote = {
@@ -127,8 +130,8 @@ function playStrike(ctx: AudioContext, destination: AudioNode, startAt: number):
   const source = ctx.createBufferSource();
   source.buffer = getNoiseBuffer(ctx);
   const bands = [
-    { frequency: 2900, q: 0.8, gain: 0.16, decay: 0.055 },
-    { frequency: 860, q: 2.2, gain: 0.12, decay: 0.04 },
+    { frequency: 3400, q: 0.8, gain: 0.24, decay: 0.055 },
+    { frequency: 920, q: 2.2, gain: 0.16, decay: 0.04 },
   ];
   for (const band of bands) {
     const filter = ctx.createBiquadFilter();
@@ -165,16 +168,17 @@ export function playBell(): void {
     // Har prahaar haath ka hai — tezzi mein halka sa farq, taaki baar-baar
     // bajane par awaaz ek hi recording jaisi na lage.
     master.gain.value = BELL_MASTER_GAIN * (0.94 + Math.random() * 0.1);
-    // Garmaahat: sabse unchi kirchiri chamak kaat do, ghanti bhari lagegi.
+    // Chamak ki seema: unchi kirchirahat kate, par sharp khanak bani rahe.
     const warmth = ctx.createBiquadFilter();
     warmth.type = "lowpass";
-    warmth.frequency.value = 6500;
+    warmth.frequency.value = BELL_LOWPASS_HZ;
     warmth.Q.value = 0.4;
-    // Baar-baar tez tap par awaaz phate nahi, isliye halke compressor se guzaro.
+    // Loud awaaz phate nahi, isliye compressor zara sakht rakha hai —
+    // prahaar ki unchai dabti hai, goonj poori sunai deti hai.
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -18;
+    compressor.threshold.value = -14;
     compressor.knee.value = 24;
-    compressor.ratio.value = 4;
+    compressor.ratio.value = 6;
     compressor.attack.value = 0.003;
     compressor.release.value = 0.25;
     master.connect(warmth);

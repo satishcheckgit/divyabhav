@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   BELL_FUNDAMENTAL_HZ,
+  BELL_LOWPASS_HZ,
   BELL_MASTER_GAIN,
   BELL_PARTIALS,
   bellSchedule,
@@ -12,8 +13,8 @@ import {
 
 const byRatio = (ratio) => BELL_PARTIALS.find((p) => p.ratio === ratio);
 
-test("mool swar garam hai — unchi electronic chime nahi", () => {
-  assert.ok(BELL_FUNDAMENTAL_HZ >= 620 && BELL_FUNDAMENTAL_HZ <= 700);
+test("mool swar sharp hai par electronic chime nahi", () => {
+  assert.ok(BELL_FUNDAMENTAL_HZ >= 680 && BELL_FUNDAMENTAL_HZ <= 720);
 });
 
 test("kansya ghanti ke partials: hum, prime, tierce, quint, nominal sab hain", () => {
@@ -69,8 +70,13 @@ test("bellSchedule: kampan jodi ke saath sahi aavritti, ek saath prahaar", () =>
   assert.equal(humNotes[0].detuneCents, 0);
 });
 
-test("master gain saaf sunai dene layak hai, phatne layak nahi", () => {
-  assert.ok(BELL_MASTER_GAIN >= 0.3 && BELL_MASTER_GAIN <= 0.8);
+test("master gain loud hai, phatne layak nahi; chamak sharp hai", () => {
+  assert.ok(BELL_MASTER_GAIN >= 0.65 && BELL_MASTER_GAIN <= 0.85);
+  assert.ok(BELL_LOWPASS_HZ >= 8500 && BELL_LOWPASS_HZ <= 10000, "lowpass uncha, khanak sharp");
+  // Nominal aur upar wale partials mein chamak ka zor ho
+  assert.ok(byRatio(2.0).gain >= 0.52, "nominal zor se baje");
+  assert.ok(byRatio(2.74).gain >= 0.24);
+  assert.ok(byRatio(4.07).gain >= 0.12);
 });
 
 test("prahaar ki thok, garmaahat aur sur ka baithna code mein hai", () => {
