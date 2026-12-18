@@ -39,6 +39,7 @@ body {
   /*font-family: var(--font-poppins), "Poppins", system-ui, sans-serif;*/
   font-family: var(--font-noto-devanagari), var(--font-poppins), system-ui, sans-serif;
 
+
   background: #f3efe6;
   color: var(--ink);
   font-size: 15px;
