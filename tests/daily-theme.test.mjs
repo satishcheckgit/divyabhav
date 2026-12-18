@@ -127,11 +127,13 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(css, /\.event-hero-media \{[^}]*right: 0;[^}]*width: 78%;/);
   assert.match(css, /\.event-hero-img \{[^}]*width: 142%; height: 112%;/);
   assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 228px; \}/);
-  // Sunehri goonj + divya bindu, Saraswati par naram
-  assert.match(css, /\.event-hero-media::before \{[^}]*radial-gradient\(46% 42% at 72% 40%, rgba\(255, 214, 120, 0\.52\)/);
-  assert.match(css, /\.event-hero-media::after \{[^}]*radial-gradient\(2px 2px at 58% 22%/);
-  assert.match(css, /\.event-hero\[data-hero-deity="saraswati"\] \.event-hero-media::before \{ opacity: 0\.55; \}/);
-  assert.match(css, /\.event-hero-img \{[^}]*drop-shadow\(0 0 18px rgba\(255, 190, 80, 0\.45\)\)/);
+  // Koi glow/shadow parat nahi: halo, kirnein, bindu, drop-shadow
+  // sab hate — woh chaukor shadow dabba banate the. Sirf transparent
+  // aakriti + text seedha theme satah par.
+  assert.doesNotMatch(css, /\.event-hero-media::before/);
+  assert.doesNotMatch(css, /\.event-hero-media::after/);
+  assert.doesNotMatch(css, /\.event-hero-img \{[^}]*drop-shadow/);
+  assert.doesNotMatch(css, /\.event-hero-media:has\(\.event-hero-motif\) \{[^}]*radial-gradient/);
   // Ek lagatar gradient: themed block mein header pardarshi (seam nahi),
   // animation patti bina band/border ke theme par ghuli
   assert.match(css, /\.home-themed-block\[data-event-theme\] \.header \{[^}]*background: transparent;/);

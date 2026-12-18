@@ -170,32 +170,6 @@ button, .pressable { transition: transform 0.12s ease; }
   position: absolute; top: 0; right: 0; bottom: 0; z-index: 0;
   width: 78%; display: grid; place-items: center; overflow: hidden; pointer-events: none;
 }
-/* Sunehri divya goonj: bhagwan ji ke peeche naram halo + halki
-   kirnein, theme rang mein ghuli hui — koi dabba/kinara nahi */
-.event-hero-media::before {
-  content: ""; position: absolute; inset: -12% -18% -6% 4%; z-index: 0;
-  background:
-    radial-gradient(46% 42% at 72% 40%, rgba(255, 214, 120, 0.52), rgba(255, 170, 60, 0.20) 46%, transparent 72%),
-    radial-gradient(70% 62% at 74% 52%, color-mix(in srgb, var(--header-accent, #f59e0b) 30%, transparent), transparent 74%),
-    conic-gradient(from 210deg at 72% 42%, transparent 0deg, rgba(255, 224, 150, 0.10) 12deg, transparent 26deg, rgba(255, 224, 150, 0.08) 48deg, transparent 64deg, rgba(255, 224, 150, 0.10) 92deg, transparent 112deg, rgba(255, 224, 150, 0.07) 140deg, transparent 168deg, rgba(255, 224, 150, 0.09) 205deg, transparent 232deg, rgba(255, 224, 150, 0.07) 268deg, transparent 300deg, rgba(255, 224, 150, 0.09) 332deg, transparent 360deg);
-  filter: blur(1px);
-}
-/* Halke divya bindu — bahut kam, saaf-suthre */
-.event-hero-media::after {
-  content: ""; position: absolute; inset: 0; z-index: 0; opacity: 0.55;
-  background:
-    radial-gradient(2px 2px at 58% 22%, rgba(255, 232, 170, 0.95), transparent 100%),
-    radial-gradient(1.6px 1.6px at 88% 18%, rgba(255, 232, 170, 0.85), transparent 100%),
-    radial-gradient(1.8px 1.8px at 94% 58%, rgba(255, 220, 150, 0.8), transparent 100%),
-    radial-gradient(1.4px 1.4px at 64% 74%, rgba(255, 232, 170, 0.75), transparent 100%),
-    radial-gradient(1.5px 1.5px at 80% 84%, rgba(255, 220, 150, 0.7), transparent 100%);
-}
-/* Halka Saraswati theme: goonj aur naram, safed par tez na lage */
-.event-hero[data-hero-deity="saraswati"] .event-hero-media::before { opacity: 0.55; }
-.event-hero[data-hero-deity="saraswati"] .event-hero-media::after { opacity: 0.3; }
-.event-hero-media:has(.event-hero-motif) {
-  background: radial-gradient(58% 58% at 66% 50%, color-mix(in srgb, var(--header-accent, #f59e0b) 26%, transparent), transparent 72%);
-}
 .event-hero-img {
   /* Canvas 800x1000 mein aakriti dahine ~60% chaudi aur ~79%
      unchi hai; img box hero se bada (142% x 112%) rakhne se
@@ -205,7 +179,6 @@ button, .pressable { transition: transform 0.12s ease; }
   position: absolute; right: 2px; bottom: -8px; z-index: 1;
   width: 142%; height: 112%;
   object-fit: contain; object-position: 100% 100%;
-  filter: saturate(1.08) drop-shadow(0 0 18px rgba(255, 190, 80, 0.45)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.28));
   /* Mask sirf sabse neeche kinare (aakriti ke aadhar ke neeche)
      aur baayein khaali hisse mein halka — chehra/shareer poora
      opaque aur saaf, upar/dahine koi fade nahi */
