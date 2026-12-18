@@ -1,10 +1,10 @@
 import Home from "@/components/Home";
 import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
-import { getTodayPanchang, getTodayRashifal } from "@/lib/astroserv";
+import { getDailyApiTheme, getTodayPanchang, getTodayRashifal } from "@/lib/astroserv";
 import { getDefaultCity } from "@/lib/city-server";
 import { getGreeting, istParts } from "@/lib/greeting";
-import { resolveEventTheme } from "@/lib/home-events";
+import { resolveDailyTheme } from "@/lib/daily-theme";
 
 export const metadata = pageMeta({
   title: "दिव्य भक्ति — पूजा बुक करें, पंचांग, राशिफल व लाइव आरती",
@@ -18,9 +18,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const [panchang, rashis] = await Promise.all([getTodayPanchang(await getDefaultCity()), getTodayRashifal()]);
   const now = new Date();
   const todayIso = istParts(now).dateIso;
-  // Tyohar theme server par IST tareekh se; /?theme=navratri preview ke liye.
+  // Daily theme kram: preview ?theme= > backend API ka aaj ka
+  // vrat/tyohar > static 16 tyohar > aam peela header.
   const themePreview = (await searchParams).theme;
-  const eventTheme = resolveEventTheme(todayIso, themePreview);
+  const apiTheme = themePreview ? null : await getDailyApiTheme(todayIso);
+  const eventTheme = resolveDailyTheme({ todayIso, previewId: themePreview, apiTheme });
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({

@@ -1,36 +1,60 @@
+"use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import type { HomeEventTheme } from "@/lib/home-events";
+import { heroAltFor, heroImageFor } from "@/lib/daily-theme";
 
 /**
- * Tyohar banner — sirf active/preview theme par greeting ke neeche
- * dikhta hai. Aam din kuch render nahi hota, gap bhi nahi banta.
- * Config mein tasveer ho toh woh, warna saaf text banner.
+ * Tyohar hero — Shri Mandir style: baayein bada Hindi title,
+ * tareekh aur greeting line; dahine bhagwan ji ki tasveer jo
+ * theme rang mein ghuli hui hai. Tasveer file abhi na ho (404)
+ * toh tooti image nahi dikhti — sajawati motif wala hissa aa
+ * jata hai. Aam din kuch render nahi hota, gap bhi nahi banta.
  */
-export default function EventBanner({ event }: { event: HomeEventTheme | null }) {
-  if (!event) return null;
+const DEITY_EMOJI: Record<string, string> = {
+  vishnu: "🪷", shiv: "🔱", ganesh: "🐘", durga: "🌺", lakshmi: "🪔",
+  krishna: "🪈", ram: "🏹", hanuman: "🚩", surya: "☀️",
+  saraswati: "🪷", chandra: "🌙", kartikeya: "🦚",
+  "generic-vrat": "🛕", christmas: "🎄", "naya-saal": "🎆",
+};
 
-  const inner = event.image ? (
+export default function EventBanner({ event }: { event: HomeEventTheme | null }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const src = event ? heroImageFor(event) : "";
+  useEffect(() => { setImgFailed(false); }, [src]);
+  if (!event) return null;
+  const emoji = DEITY_EMOJI[event.deity ?? ""] ?? "🛕";
+
+  const inner = (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- config-driven public image */}
-      <img src={event.image} alt={event.imageAlt ?? event.title} className="event-banner-img" loading="lazy" />
-      <span className="event-banner-text">
+      <span className="event-hero-text">
         <b>{event.title}</b>
-        <span>{event.greetingLine}</span>
+        {event.dateLabel && <span className="event-hero-date">— {event.dateLabel} —</span>}
+        <span className="event-hero-line">{event.greetingLine}</span>
+      </span>
+      <span key={src} className="event-hero-media" aria-hidden={imgFailed || undefined}>
+        {!imgFailed ? (
+          // eslint-disable-next-line @next/next/no-img-element -- config-driven public image, onError fallback chahiye
+          <img
+            src={src}
+            alt={heroAltFor(event)}
+            className="event-hero-img"
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+          />
+        ) : (
+          <span className="event-hero-motif">{emoji}</span>
+        )}
       </span>
     </>
-  ) : (
-    <span className="event-banner-plain">
-      <b>{event.title}</b>
-      <span>{event.greetingLine}</span>
-    </span>
   );
 
-  const className = `event-banner${event.image ? "" : " event-banner--plain"}`;
+  const className = "event-banner event-hero";
   return event.href ? (
-    <Link href={event.href} className={className} aria-label={`${event.title} — पंचांग देखें`}>
+    <Link href={event.href} className={className} aria-label={`${event.title} — पंचांग देखें`} data-hero-deity={event.deity ?? event.id}>
       {inner}
     </Link>
   ) : (
-    <div className={className}>{inner}</div>
+    <div className={className} data-hero-deity={event.deity ?? event.id}>{inner}</div>
   );
 }

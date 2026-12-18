@@ -183,6 +183,17 @@ Greeting, city, category tabs apni jagah rehte hain.
   `http://localhost:3000/?theme=navratri`, `/?theme=diwali`,
   `/?theme=mahashivratri`, `/?theme=holi` aadi (id config mein hai).
   Galat id par aam peela header hi aayega.
+- **Daily vrat theme (backend API se):** har din AstroServ ke
+  `/v1/vrat-calendar` + `/v1/festivals` (scope `vrat`, 6 ghante cache)
+  se aaj ka vrat/tyohar aata hai — Ekadashi par Vishnu, Pradosh par
+  Shiv, Chaturthi par Ganesh, Purnima par Chandra theme apne aap
+  lagta hai (`lib/daily-theme.ts` mapping). Kram: preview > API >
+  static 16 tyohar > aam peela header. Backend band/key na ho toh
+  static theme, woh bhi na ho toh aam din — Home kabhi tootta nahi.
+- **Deity hero:** theme par baayein bada title + tareekh + greeting
+  line, dahine bhagwan ji ki tasveer (`public/events/<deity>.webp`).
+  Tasveer file na ho toh motif sajawat dikhti hai, tooti image nahi.
+  Kaun si files chahiye aur spec: `public/events/README.md`.
 
 ## Sample hai vs asli hai — imaandari se
 

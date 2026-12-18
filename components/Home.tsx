@@ -45,8 +45,13 @@ export default function Home({
       const now = new Date();
       setGreeting(getGreeting(now));
       const iso = istParts(now).dateIso;
-      setTodayIso(iso);
-      setEventTheme(resolveEventTheme(iso, themePreview));
+      // Server wala API/static theme din bhar waisa hi rahe; sirf
+      // tareekh badle (aadhi raat) toh static theme par jao — naya
+      // API theme agle page load par server se aayega.
+      setTodayIso((prev) => {
+        if (iso !== prev) setEventTheme(resolveEventTheme(iso, themePreview));
+        return iso;
+      });
     };
     tick();
     const t = setInterval(tick, 60_000);

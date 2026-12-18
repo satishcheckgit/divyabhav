@@ -68,6 +68,12 @@ export type HomeEventTheme = {
   image?: string;
   imageAlt?: string;
   href?: string;
+  /** Bhagwan pehchan — hero tasveer /events/<deity>.webp (lib/daily-theme.ts) */
+  deity?: string;
+  /** Hero ki tareekh line, e.g. "20 दिसंबर 2026" */
+  dateLabel?: string;
+  /** Theme kahan se aaya: static config, backend API, ya preview */
+  source?: "static" | "api" | "preview";
 };
 
 /** Purana banner shape — activeEvent dono shape samajhta hai. */

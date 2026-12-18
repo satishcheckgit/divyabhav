@@ -134,6 +134,20 @@ button, .pressable { transition: transform 0.12s ease; }
 .event-banner-plain b { font-size: 17px; font-weight: 700; line-height: 1.35; }
 .event-banner-plain span { font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--header-muted, rgba(28,25,23,0.72)); }
 .event-banner-text span { font-size: 13px; font-weight: 500; line-height: 1.55; opacity: 0.92; }
+/* Deity hero — baayein bada title/tareekh/line, dahine bhagwan ji
+   ki tasveer theme rang mein ghuli hui (gradient mask). Tasveer na
+   ho toh motif emoji wala sajawati hissa, tooti image kabhi nahi.
+   Text hamesha header theme rang par — AA contrast tokens se. */
+.event-hero { display: flex; align-items: stretch; min-height: 132px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32); }
+.event-hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 16px 4px 16px 16px; color: var(--header-text, #1c1917); }
+.event-hero-text b { font-size: 21px; font-weight: 700; line-height: 1.32; letter-spacing: -0.01em; }
+.event-hero-date { font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--header-accent, #b45309); }
+.event-hero-line { font-size: 13px; font-weight: 500; line-height: 1.55; color: var(--header-muted, rgba(28,25,23,0.72)); }
+.event-hero-media { flex: none; width: 42%; max-width: 168px; position: relative; display: grid; place-items: center; overflow: hidden; }
+.event-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 26%); }
+.event-hero-motif { font-size: 64px; line-height: 1; opacity: 0.92; filter: drop-shadow(0 6px 14px rgba(28,25,23,0.28)); }
 .cat-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 52px; min-height: 44px; font-size: 13px; font-weight: 600; padding-bottom: 8px; border-bottom: 2.5px solid transparent; background: none; border-top: none; border-left: none; border-right: none; cursor: pointer; color: inherit; font-family: inherit; transition: border-color 0.18s ease, transform 0.12s ease; }
 .cat-item:active { transform: scale(0.97); }
 .home-cat-panel { animation: cat-in 0.22s ease; }

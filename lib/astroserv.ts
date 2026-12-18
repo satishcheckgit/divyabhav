@@ -18,6 +18,13 @@ import {
 } from "./astro-map";
 import { todayIn } from "./panchang-date";
 import {
+  dailyThemeFromApi,
+  dailyThemeQueries,
+  type ApiFestivalEvent,
+  type ApiVratEvent,
+} from "./daily-theme";
+import type { HomeEventTheme } from "./home-events";
+import {
   mapKundali,
   sampleKundali,
   timezoneOffsetMinutes,
@@ -114,6 +121,30 @@ export async function searchCities(query: string): Promise<City[] | null> {
   const cities = data.cities.map(toCity).filter((c): c is City => c !== null);
   return cities.length ? cities : null;
 }
+
+/* ── Daily vrat/tyohar theme ─────────────────────────────────
+ * GET /v1/vrat-calendar + /v1/festivals (scope: vrat, 1-1 credit).
+ * Mahina bhar ka data ek call mein aata hai; 6 ghante cache se
+ * credits bhi bachte hain aur theme din bhar sthir rehta hai.
+ * Backend band/key na ho toh null — caller static theme par girta
+ * hai, Home kabhi tootta nahi. City lat/lon in endpoints mein
+ * nahi jaata (backend apna ref city use karta hai).
+ */
+const DAILY_THEME_REVALIDATE_SEC = 6 * 60 * 60;
+
+export const getDailyApiTheme = cache(async (todayIso: string): Promise<HomeEventTheme | null> => {
+  const q = dailyThemeQueries(todayIso);
+  const [vrat, festivals] = await Promise.all([
+    astroGet<{ events?: ApiVratEvent[] }>("/v1/vrat-calendar", q.vrat, DAILY_THEME_REVALIDATE_SEC),
+    astroGet<{ festivals?: ApiFestivalEvent[] }>("/v1/festivals", q.festivals, DAILY_THEME_REVALIDATE_SEC),
+  ]);
+  if (!vrat?.events && !festivals?.festivals) return null;
+  try {
+    return dailyThemeFromApi({ vratEvents: vrat?.events, festivals: festivals?.festivals }, todayIso);
+  } catch {
+    return null;
+  }
+});
 
 /** Aaj ka asli rashifal (12 rashi, Hindi) ya sample fallback */
 export const getTodayRashifal = cache(async (): Promise<Rashi[]> => {
