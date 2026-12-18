@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { TRACKS, type Puja } from "./data";
-import { CITY_COOKIE, DEFAULT_CITY, serializeCityCookie, type City } from "./city";
+import { CITY_COOKIE, DEFAULT_CITY, parseCityCookie, serializeCityCookie, type City } from "./city";
 
 export type Booking = {
   id: string;
@@ -141,6 +141,22 @@ export const useStore = create<State>()(
         city: s.city,
         userName: s.userName,
       }) as State,
+      // Cookie (server panchang) aur persisted city (header) hamesha ek:
+      // localStorage saaf ho toh cookie wala city header mein aaye;
+      // cookie saaf ho toh persisted city se cookie dobara ban jaye.
+      onRehydrateStorage: () => (state) => {
+        if (!state || typeof document === "undefined") return;
+        const raw = document.cookie
+          .split("; ")
+          .find((c) => c.startsWith(`${CITY_COOKIE}=`))
+          ?.slice(CITY_COOKIE.length + 1);
+        if (raw) {
+          const cookieCity = parseCityCookie(raw);
+          if (cookieCity.id !== state.city.id) state.city = cookieCity;
+        } else {
+          document.cookie = `${CITY_COOKIE}=${serializeCityCookie(state.city)}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+        }
+      },
     }
   )
 );

@@ -28,9 +28,12 @@ if (typeof window !== "undefined") {
   throw new Error("lib/astroserv.ts server-only hai — client component se import mat karo");
 }
 
-const BASE_URL = (process.env.ASTROSERV_API_URL || "http://127.0.0.1:4010").replace(/\/$/, "");
+// Hosted backend default hai; local astroserv chalana ho toh
+// .env.local mein ASTROSERV_API_URL=http://127.0.0.1:4010 daal do.
+const BASE_URL = (process.env.ASTROSERV_API_URL || "https://api.divyabhav.tech").trim().replace(/\/+$/, "");
 const API_KEY = process.env.ASTROSERV_API_KEY || "";
-const TIMEOUT_MS = 4000;
+// Hosted backend ki latency ~1s+ hai (2026-12-18 naapa), isliye 8s.
+const TIMEOUT_MS = 8000;
 // Panchang/rashifal din mein ek baar badalta hai; 30 min cache se
 // AstroServ credits bhi bachte hain (har call 1 credit).
 const REVALIDATE_SEC = 1800;
@@ -165,7 +168,7 @@ export const getTodayRashifal = cache(async (): Promise<Rashi[]> => {
  * Personal janm data hai — cache bilkul nahi (no-store), retry bhi nahi
  * (retry = dobara credits). Backend na mile toh namuna + saaf soochna.
  */
-const KUNDLI_TIMEOUT_MS = 10000;
+const KUNDLI_TIMEOUT_MS = 15000;
 
 export async function fetchKundali(input: KundliInput): Promise<KundliResult> {
   const fallback = (notice: string) => sampleKundali(input, notice);

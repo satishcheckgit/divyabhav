@@ -39,18 +39,15 @@ use copy kar lo, dobara nahi dikhegi (hashed store hoti hai). Dhyaan do: har pan
 call par 1 credit kat-ta hai, lekin PWA 30 minute cache karta hai, isliye credits bahut
 dheere khatm honge. Phir bhi internal account mein credits bharpoor rakho.
 
-**Step 2 — Backend chalao** (astroserv folder mein, port 4010):
-
-```bash
-npm run dev
-# check: http://127.0.0.1:4010/docs khulna chahiye
-```
+**Step 2 — Backend live hai:** AstroServ ab `https://api.divyabhav.tech` par hosted hai,
+alag se chalane ki zaroorat nahi. (Local astroserv par kaam karna ho toh astroserv folder
+mein `npm run dev` chalao, port 4010, aur neeche URL ki jagah `http://127.0.0.1:4010` daalo.)
 
 **Step 3 — PWA mein key daalo:** is project ke root mein `.env.local` file banao
 (`.env.example` dekho):
 
 ```bash
-ASTROSERV_API_URL=http://127.0.0.1:4010
+ASTROSERV_API_URL=https://api.divyabhav.tech
 ASTROSERV_API_KEY=<seed se mili key yahan>
 ```
 
@@ -70,7 +67,7 @@ Seed key ko saare scopes milte hain (`panchang, vrat, kundali, numerology, geo`)
 phir bhi city search fallback list par chale toh pehle seedha backend parakh lo:
 
 ```bash
-curl -H "x-api-key: <tumhari-key>" "http://127.0.0.1:4010/v1/geo/cities?q=luck&country=IN&limit=5"
+curl -H "x-api-key: <tumhari-key>" "https://api.divyabhav.tech/v1/geo/cities?q=hisar&country=IN&limit=5"
 ```
 
 - Sheher aa gaye → key theek hai; PWA ka `npm run dev` band karke dobara chalao
@@ -80,7 +77,7 @@ curl -H "x-api-key: <tumhari-key>" "http://127.0.0.1:4010/v1/geo/cities?q=luck&c
   tumhara@email.com 100000`), nayi key `.env.local` mein daalo, PWA restart karo.
 - `invalid_api_key` / connection fail → key galat copy hui hai ya backend band hai.
 
-> Vercel deploy par `ASTROSERV_API_URL` mein hosted backend ka HTTPS URL aur
+> Vercel deploy par `ASTROSERV_API_URL=https://api.divyabhav.tech` aur
 > `ASTROSERV_API_KEY` Vercel ke Environment Variables mein daalna hoga
 > (`NEXT_PUBLIC_` bilkul mat lagana, warna key browser mein chali jayegi).
 
