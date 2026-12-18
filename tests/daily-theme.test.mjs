@@ -117,14 +117,21 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(css, /mask-composite: intersect/);
   assert.match(css, /linear-gradient\(180deg, #000 0%, #000 88%, transparent 100%\)/);
   assert.match(css, /linear-gradient\(90deg, transparent 0%, #000 16%, #000 100%\)/);
-  assert.match(css, /\.event-hero-img \{[^}]*object-fit: contain;[^}]*object-position: 94% 100%;/);
+  assert.match(css, /\.event-hero-img \{[^}]*object-fit: contain;[^}]*object-position: 100% 100%;/);
   assert.doesNotMatch(css, /\.event-hero-img \{[^}]*transform: scale/);
-  assert.match(css, /\.event-hero-text \{[^}]*max-width: 57%/);
-  // Tasveer thodi badi (hero 172->200px) + halki baayein
-  // (media 68%, dahine se 12px andar); 360px par 182px/66%
-  assert.match(css, /\.event-hero \{[^}]*min-height: 200px;/);
-  assert.match(css, /\.event-hero-media \{[^}]*right: 12px;[^}]*width: 68%;/);
-  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 182px; \}/);
+  assert.match(css, /\.event-hero-text \{[^}]*max-width: 54%/);
+  // Divya hero: canvas mein aakriti dahine ~60% hai, isliye hero
+  // 244px, media 78%, img box 142%x112% — 390px par aakriti
+  // ~130x215px, 360px par hero 228px/media 76%
+  assert.match(css, /\.event-hero \{[^}]*min-height: 244px;/);
+  assert.match(css, /\.event-hero-media \{[^}]*right: 0;[^}]*width: 78%;/);
+  assert.match(css, /\.event-hero-img \{[^}]*width: 142%; height: 112%;/);
+  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 228px; \}/);
+  // Sunehri goonj + divya bindu, Saraswati par naram
+  assert.match(css, /\.event-hero-media::before \{[^}]*radial-gradient\(46% 42% at 72% 40%, rgba\(255, 214, 120, 0\.52\)/);
+  assert.match(css, /\.event-hero-media::after \{[^}]*radial-gradient\(2px 2px at 58% 22%/);
+  assert.match(css, /\.event-hero\[data-hero-deity="saraswati"\] \.event-hero-media::before \{ opacity: 0\.55; \}/);
+  assert.match(css, /\.event-hero-img \{[^}]*drop-shadow\(0 0 18px rgba\(255, 190, 80, 0\.45\)\)/);
   // Ek lagatar gradient: themed block mein header pardarshi (seam nahi),
   // animation patti bina band/border ke theme par ghuli
   assert.match(css, /\.home-themed-block\[data-event-theme\] \.header \{[^}]*background: transparent;/);
