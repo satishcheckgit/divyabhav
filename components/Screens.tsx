@@ -8,6 +8,9 @@ import { useStore } from "@/lib/store";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
 import { KundliForm, PanchangDetails } from "./TabSections";
+import type { Greeting } from "@/lib/greeting";
+import type { HomeEventTheme } from "@/lib/home-events";
+import type { VratCalendarItem } from "@/lib/vrat-calendar";
 
 /* ── Panchang tab ── */
 export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangData }) {
@@ -148,13 +151,127 @@ export function PujaScreen() {
   );
 }
 
-/* ── Profile tab ── */
-export function ProfileScreen() {
-  const { bookings, dark, toggleDark, jaapRounds, bellCount, showToast, city, setCityPickerOpen } = useStore();
+/* ── Profile tab ──
+ * Umda profile: themed header, meri kundli, aaj ka rashifal,
+ * bhakti yatra stats, aane wala vrat, booking + settings.
+ * Booking/settings/city/dark-mode bandobast pehle jaisa hi hai. */
+export function ProfileScreen({
+  rashis = RASHIS,
+  greeting,
+  eventTheme = null,
+  nextVrat = null,
+  todayIso,
+}: {
+  rashis?: Rashi[];
+  greeting?: Greeting;
+  eventTheme?: HomeEventTheme | null;
+  nextVrat?: VratCalendarItem | null;
+  todayIso?: string;
+}) {
+  const { bookings, dark, toggleDark, jaapRounds, jaap, bellCount, showToast, city, setCityPickerOpen, userName, setUserName, profileKundli, myRashiSlug, setMyRashiSlug } = useStore();
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState(userName);
+  const myRashi = rashis.find((r) => r.slug === myRashiSlug) ?? null;
+  const t = eventTheme?.theme;
+  const headerStyle = t
+    ? { background: `linear-gradient(160deg, ${t.gradientFrom}, ${t.gradientTo})`, color: t.text }
+    : undefined;
+  const mutedStyle = t ? { color: t.muted } : undefined;
+  const daysLeft = nextVrat && todayIso
+    ? Math.round((Date.parse(nextVrat.date) - Date.parse(todayIso)) / 86400000)
+    : null;
+  const vratBadge = daysLeft === 0 ? "आज" : daysLeft === 1 ? "कल" : daysLeft !== null ? `${daysLeft} दिन बाद` : "";
+  const saveName = () => {
+    const name = nameDraft.trim();
+    if (name) setUserName(name);
+    setEditingName(false);
+  };
   return (
     <>
-      <div className="page-head"><h1>प्रोफ़ाइल</h1><p>नमस्ते, सत्य 🙏</p></div>
+      <div className="profile-head" style={headerStyle} data-profile-theme={eventTheme?.id ?? "normal"}>
+        <div className="profile-avatar" aria-hidden>{(userName.trim() || "भ").slice(0, 1)}</div>
+        <div className="profile-head-text">
+          {editingName ? (
+            <form className="profile-name-form" onSubmit={(e) => { e.preventDefault(); saveName(); }}>
+              <input value={nameDraft} onChange={(e) => setNameDraft(e.target.value)} aria-label="आपका नाम" autoFocus maxLength={40} />
+              <button type="submit" className="btn btn-purple">सहेजें</button>
+            </form>
+          ) : (
+            <h1>{greeting ? `${greeting.salutation}, ` : "नमस्ते, "}{userName} 🙏
+              <button className="profile-edit" onClick={() => { setNameDraft(userName); setEditingName(true); }} aria-label="नाम बदलें">✏️</button>
+            </h1>
+          )}
+          <p style={mutedStyle}>{greeting ? greeting.abhivadan : "ॐ नमः शिवाय"}</p>
+          <p style={mutedStyle}>📍 {city.nameHi}{city.state ? `, ${city.state}` : ""}{myRashi ? ` · ${myRashi.emoji} ${myRashi.name} राशि` : ""}</p>
+          {eventTheme ? <p className="profile-theme-line" style={mutedStyle}>{eventTheme.title} · {eventTheme.greetingLine}</p> : null}
+        </div>
+      </div>
       <Install />
+
+      <section aria-label="मेरी कुंडली">
+        <div className="section"><div className="section-head"><h2>मेरी कुंडली</h2><Link href="/kundli">कुंडली देखें</Link></div></div>
+        {profileKundli ? (
+          <Link href="/kundli" className="card profile-info-card">
+            <span className="profile-info-ico" aria-hidden>🔮</span>
+            <span>
+              <b>लग्न {profileKundli.lagna || "—"} · चंद्र राशि {profileKundli.moonSign || "—"}</b>
+              <span className="muted small">जन्म नक्षत्र {profileKundli.nakshatra || "—"} · {profileKundli.birthDate} · {profileKundli.place}{profileKundli.source === "sample" ? " · नमूना" : ""}</span>
+            </span>
+            <span className="end" aria-hidden>›</span>
+          </Link>
+        ) : (
+          <div className="card profile-info-card">
+            <span className="profile-info-ico" aria-hidden>🔮</span>
+            <span><b>अपनी जन्म कुंडली बनाएँ</b><span className="muted small">एक बार बनाएँ, लग्न-राशि-नक्षत्र यहाँ दिखेगा</span></span>
+            <Link href="/kundli" className="btn btn-purple end">बनाएँ</Link>
+          </div>
+        )}
+      </section>
+
+      <section aria-label="आज का मेरा राशिफल">
+        <div className="section"><div className="section-head"><h2>आज का मेरा राशिफल</h2><Link href="/rashifal">सभी राशियाँ</Link></div></div>
+        {myRashi ? (
+          <Link href={`/rashifal/${myRashi.slug}`} className="card profile-info-card">
+            <span className="profile-info-ico" aria-hidden>{myRashi.emoji}</span>
+            <span><b>{myRashi.name} राशि{myRashi.source === "sample" ? " · नमूना" : ""}</b><span className="muted small">{myRashi.prediction}</span></span>
+            <span className="end" aria-hidden>›</span>
+          </Link>
+        ) : (
+          <div className="card profile-rashi-picker">
+            <p><b>अपनी राशि चुनें</b> <span className="muted small">— रोज़ का राशिफल यहाँ दिखेगा</span></p>
+            <div className="profile-rashi-grid">
+              {rashis.map((r) => (
+                <button key={r.slug} onClick={() => setMyRashiSlug(r.slug)} aria-label={`${r.name} राशि चुनें`}>
+                  <span aria-hidden>{r.emoji}</span>{r.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section aria-label="मेरी भक्ति यात्रा">
+        <div className="section"><div className="section-head"><h2>मेरी भक्ति यात्रा</h2></div></div>
+        <div className="profile-stats">
+          <div className="card profile-stat"><span aria-hidden>🔔</span><b>{bellCount}</b><span className="muted small">बजाई घंटी</span></div>
+          <div className="card profile-stat"><span aria-hidden>📿</span><b>{jaapRounds}</b><span className="muted small">पूर्ण माला{jaap ? ` · ${jaap}/108` : ""}</span></div>
+          <div className="card profile-stat"><span aria-hidden>🪔</span><b>{bookings.length}</b><span className="muted small">पूजा बुकिंग</span></div>
+          <Link href="/vrat-tyohar" className="card profile-stat"><span aria-hidden>📅</span><b>व्रत</b><span className="muted small">कैलेंडर देखें</span></Link>
+        </div>
+      </section>
+
+      <section aria-label="आने वाला व्रत">
+        <div className="section"><div className="section-head"><h2>आने वाला व्रत-त्योहार</h2><Link href="/vrat-tyohar">कैलेंडर</Link></div></div>
+        <Link href="/vrat-tyohar" className="card profile-info-card">
+          <span className="profile-info-ico" aria-hidden>{nextVrat?.emoji ?? "📅"}</span>
+          <span>
+            <b>{nextVrat ? nextVrat.title : "व्रत-त्योहार कैलेंडर"}</b>
+            <span className="muted small">{nextVrat ? `${nextVrat.date}${vratBadge ? ` · ${vratBadge}` : ""}` : "आने वाले व्रत और त्योहार देखें"}</span>
+          </span>
+          <span className="end" aria-hidden>›</span>
+        </Link>
+      </section>
+
       <section aria-label="मेरी बुकिंग">
         <div className="section"><div className="section-head"><h2>मेरी पूजा बुकिंग</h2><Link href="/puja">नई पूजा</Link></div></div>
         {bookings.length === 0 ? (
@@ -178,14 +295,6 @@ export function ProfileScreen() {
             ))}
           </div>
         )}
-      </section>
-
-      <section aria-label="मेरी भक्ति">
-        <div className="section"><div className="section-head"><h2>मेरी भक्ति</h2></div></div>
-        <div className="card list-card">
-          <div className="list-row">📿 पूर्ण माला (108 जाप)<span className="end"><b style={{ color: "var(--ink)" }}>{jaapRounds}</b></span></div>
-          <div className="list-row">🔔 बजाई गई घंटी<span className="end"><b style={{ color: "var(--ink)" }}>{bellCount}</b></span></div>
-        </div>
       </section>
 
       <section aria-label="सेटिंग्स">

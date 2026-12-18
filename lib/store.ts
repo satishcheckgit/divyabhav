@@ -4,6 +4,12 @@ import { TRACKS, type Puja } from "./data";
 import { CITY_COOKIE, DEFAULT_CITY, parseCityCookie, serializeCityCookie, type City } from "./city";
 import { playBell } from "./bell";
 
+export type ProfileKundli = {
+  name: string; birthDate: string; birthTime: string; place: string;
+  lagna: string; moonSign: string; nakshatra: string;
+  source: "astroserv" | "sample";
+};
+
 export type Booking = {
   id: string;
   pujaSlug: string;
@@ -55,6 +61,10 @@ type State = {
   // profile/login judne par yahi field asal naam se bhar jayega
   userName: string;
   setUserName: (name: string) => void;
+  profileKundli: ProfileKundli | null;
+  setProfileKundli: (k: ProfileKundli) => void;
+  myRashiSlug: string | null;
+  setMyRashiSlug: (slug: string) => void;
   // toast
   toast: string | null;
   showToast: (msg: string) => void;
@@ -124,6 +134,10 @@ export const useStore = create<State>()(
 
       userName: "सत्य",
       setUserName: (userName) => set({ userName }),
+      profileKundli: null,
+      setProfileKundli: (profileKundli) => set({ profileKundli }),
+      myRashiSlug: null,
+      setMyRashiSlug: (myRashiSlug) => set({ myRashiSlug }),
 
       toast: null,
       showToast: (msg) => {
@@ -143,6 +157,8 @@ export const useStore = create<State>()(
         bellCount: s.bellCount,
         city: s.city,
         userName: s.userName,
+        profileKundli: s.profileKundli,
+        myRashiSlug: s.myRashiSlug,
       }) as State,
       // Cookie (server panchang) aur persisted city (header) hamesha ek:
       // localStorage saaf ho toh cookie wala city header mein aaye;

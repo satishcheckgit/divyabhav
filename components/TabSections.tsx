@@ -9,6 +9,7 @@ import type { City } from "@/lib/city";
 import type { KundliResult } from "@/lib/kundli-map";
 import { useStore } from "@/lib/store";
 import NorthKundliChart from "./NorthKundliChart";
+import { RASHIS } from "@/lib/data";
 
 /* ── Panchang ki poori jaankari: info-grid + चौघड़िया ── */
 export function PanchangDetails({ panchang, isToday = true }: { panchang: PanchangData; isToday?: boolean }) {
@@ -48,6 +49,8 @@ export function PanchangDetails({ panchang, isToday = true }: { panchang: Pancha
 export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
   const defaultCity = useStore((s) => s.city);
   const showToast = useStore((s) => s.showToast);
+  const setProfileKundli = useStore((s) => s.setProfileKundli);
+  const setMyRashiSlug = useStore((s) => s.setMyRashiSlug);
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
   const [tob, setTob] = useState("");
@@ -109,6 +112,9 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
         return;
       }
       setResult(data);
+      setProfileKundli({ name: name.trim(), birthDate: dob, birthTime: tob, place: city.nameHi, lagna: data.lagna, moonSign: data.moonSign, nakshatra: data.nakshatra, source: data.source });
+      const rashi = RASHIS.find((r) => r.name === data.moonSign);
+      if (rashi) setMyRashiSlug(rashi.slug);
       showToast(data.source === "astroserv" ? "🔮 कुंडली तैयार है" : "🔮 नमूना कुंडली तैयार है");
     } catch {
       setError("संपर्क नहीं हो पाया, थोड़ी देर बाद फिर प्रयास करें।");
