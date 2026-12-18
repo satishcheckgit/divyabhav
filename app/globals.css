@@ -314,11 +314,14 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .offer b { color: var(--green); font-size: 16.5px; }
 .coupon { border: 1.5px dashed var(--green); color: var(--green); font-weight: 700; padding: 10px 14px; border-radius: 12px; letter-spacing: 0.04em; }
 .week-strip { display: flex; gap: 8px; padding: 12px 16px 0; }
-.week-day { flex: 1; text-align: center; padding: 10px 0; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; color: var(--muted); min-height: 44px; }
+.week-day { position: relative; flex: 1; text-align: center; padding: 10px 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; color: var(--muted); min-height: 44px; }
 .week-day b { display: block; font-size: 17px; color: var(--ink); }
-.week-day.today { background: var(--yellow); border-color: var(--yellow); color: #1c1917; }
-.week-day.today b { color: #1c1917; }
+/* Chuna hua din — sirf yahi peela bhara hota hai, ek samay par ek hi. */
+.week-day.selected { background: var(--yellow); border-color: var(--yellow); color: #1c1917; font-weight: 600; }
+.week-day.selected b { color: #1c1917; }
+/* Aaj — chuna ho ya na ho, baingani ring + neeche bindu; bharav nahi. */
 .week-day.is-today { box-shadow: inset 0 0 0 2px var(--purple-bright); }
+.week-day.is-today::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--purple-bright); transform: translateX(-50%); }
 .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 16px 0; }
 .info-cell { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: var(--surface); }
 .info-cell .k { font-size: 13px; color: var(--muted); }

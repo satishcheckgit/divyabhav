@@ -2,7 +2,7 @@
 // satishcheckgit/astroserv src/astro/panchang.ts + transits.ts se).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mapPanchang, mapRashifal, compactRange, weekStrip } from "../lib/astro-map.ts";
+import { mapPanchang, mapRashifal, compactRange, weekStrip, weekDayStates } from "../lib/astro-map.ts";
 
 const panchangFixture = {
   date: "2026-12-17", locale: "hi",
@@ -50,6 +50,31 @@ test("weekStrip: Somvaar se shuru, today marked", () => {
   assert.equal(w[0].day, "सोम");
   assert.equal(w[3].date, 17);
   assert.equal(w[3].today, true);
+});
+
+test("weekDayStates: 17 chuna, aaj 18 — sirf 17 selected, 18 sirf is-today", () => {
+  const states = weekDayStates(weekStrip("2026-12-17", "2026-12-18"));
+  assert.equal(states.filter((s) => s.selected).length, 1);
+  assert.equal(states[3].selected, true); // 17
+  assert.match(states[3].className, /\bselected\b/);
+  assert.equal(states[4].selected, false); // 18 = aaj, chuna nahi
+  assert.equal(states[4].isToday, true);
+  assert.doesNotMatch(states[4].className, /\bselected\b/);
+  assert.match(states[4].className, /\bis-today\b/);
+});
+
+test("weekDayStates: 19 chuna toh sirf 19 selected; aaj chuna toh dono class", () => {
+  const states = weekDayStates(weekStrip("2026-12-19", "2026-12-18"));
+  assert.deepEqual(states.map((s) => s.selected), [false, false, false, false, false, true, false]);
+  const todayStates = weekDayStates(weekStrip("2026-12-18", "2026-12-18"));
+  assert.equal(todayStates.filter((s) => s.selected).length, 1);
+  assert.match(todayStates[4].className, /\bselected\b/);
+  assert.match(todayStates[4].className, /\bis-today\b/);
+});
+
+test("weekDayStates: selected flag kahin na ho toh aaj selected (purana data)", () => {
+  const states = weekDayStates([{ day: "गुरु", date: 17 }, { day: "शुक्र", date: 18, today: true }]);
+  assert.deepEqual(states.map((s) => s.selected), [false, true]);
 });
 
 test("compactRange alag meridiem rakhta hai", () => {

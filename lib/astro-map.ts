@@ -106,6 +106,31 @@ export function weekStrip(selectedIso: string, todayIso: string = selectedIso): 
   });
 }
 
+export interface WeekDayState {
+  selected: boolean;
+  isToday: boolean;
+  className: string;
+}
+
+/**
+ * Week strip ke visual state — ek samay par sirf EK din selected (peela bhara).
+ * `selected` flag hi chuna din hai; aaj (today) selected se alag hai — aaj
+ * chuna na ho toh sirf ring/dot dikhta hai, peela bharav nahi. Kisi din par
+ * selected flag na ho (purana static data) toh aaj hi selected maana jata hai.
+ */
+export function weekDayStates(week: PanchangData["week"]): WeekDayState[] {
+  const hasSelected = week.some((d) => d.selected === true);
+  return week.map((d) => {
+    const selected = hasSelected ? d.selected === true : d.today === true;
+    const isToday = d.today === true;
+    return {
+      selected,
+      isToday,
+      className: `week-day${selected ? " selected" : ""}${isToday ? " is-today" : ""}`,
+    };
+  });
+}
+
 export function mapPanchang(r: AstroPanchangResponse, todayIso: string = r.date): PanchangData {
   const dateLabel = `${r.weekday.name}, ${new Intl.DateTimeFormat("hi-IN", {
     timeZone: "Asia/Kolkata",

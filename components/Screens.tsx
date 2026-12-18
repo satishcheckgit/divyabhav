@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PANCHANG, PUJAS, PUJA_CATEGORIES, RASHIS, TEMPLES, inr, type PanchangData, type Rashi } from "@/lib/data";
+import { weekDayStates } from "@/lib/astro-map";
 import { useStore } from "@/lib/store";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
@@ -17,6 +18,7 @@ export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangDat
   useEffect(() => {
     panchang.week.forEach((d) => { if (d.iso && !d.selected) router.prefetch(`/panchang?date=${d.iso}`); });
   }, [panchang.week, router]);
+  const dayStates = weekDayStates(panchang.week);
   const goDay = (iso?: string) => {
     if (!iso || pending) return;
     startTransition(() => router.push(`/panchang?date=${iso}`));
@@ -28,13 +30,14 @@ export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangDat
         <p>{panchang.dateLabel} · {panchang.place}</p>
       </div>
       <div className="week-strip" role="tablist" aria-label="सप्ताह">
-        {panchang.week.map((d) => {
-          const selected = d.selected ?? d.today ?? false;
+        {panchang.week.map((d, i) => {
+          const state = dayStates[i];
           return (
             <button key={d.iso ?? `${d.day}-${d.date}`}
-              className={`week-day${selected ? " today" : ""}${d.today && !selected ? " is-today" : ""}`}
-              onClick={() => goDay(d.iso)} aria-pressed={selected}
-              aria-label={`${d.day} ${d.date}${d.today ? " (आज)" : ""}`}>
+              className={state.className}
+              onClick={() => goDay(d.iso)} aria-pressed={state.selected}
+              aria-current={state.isToday ? "date" : undefined}
+              aria-label={`${d.day} ${d.date}${state.isToday ? " (आज)" : ""}`}>
               {d.day}<b>{d.date}</b>
             </button>
           );
