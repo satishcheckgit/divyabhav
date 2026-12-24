@@ -3,6 +3,8 @@ import { persist } from "zustand/middleware";
 import { TRACKS, type Puja } from "./data";
 import { CITY_COOKIE, DEFAULT_CITY, parseCityCookie, serializeCityCookie, type City } from "./city";
 import { playBell } from "./bell";
+import { istParts } from "./greeting";
+import { recordActivityDate } from "./profile-dynamic";
 
 export type ProfileKundli = {
   name: string; birthDate: string; birthTime: string; place: string;
@@ -52,6 +54,9 @@ type State = {
   toggleReminder: () => void;
   bellCount: number;
   ringBell: () => void;
+  // bhakti streak: ghanti/jaap wale IST din (persisted, additive —
+  // purane users ke paas ye field na ho toh khaali list se shuru)
+  activityDates: string[];
   // city (persisted + cookie, taaki server panchang usi city ka laaye)
   city: City;
   setCity: (c: City) => void;
@@ -100,10 +105,11 @@ export const useStore = create<State>()(
       jaapRounds: 0,
       incJaap: () => {
         const j = get().jaap + 1;
+        const activityDates = recordActivityDate(get().activityDates, istParts(new Date()).dateIso);
         if (j >= 108) {
-          set({ jaap: 0, jaapRounds: get().jaapRounds + 1 });
+          set({ jaap: 0, jaapRounds: get().jaapRounds + 1, activityDates });
           get().showToast("🙏 108 जाप पूर्ण! एक माला पूरी हुई");
-        } else set({ jaap: j });
+        } else set({ jaap: j, activityDates });
       },
       resetJaap: () => set({ jaap: 0 }),
       dark: false,
@@ -115,10 +121,14 @@ export const useStore = create<State>()(
         get().showToast(r ? "🔔 वैष्णो देवी आरती का रिमाइंडर लगा दिया" : "रिमाइंडर हटा दिया");
       },
       bellCount: 0,
+      activityDates: [],
       ringBell: () => {
         // Asli ghanti ki awaaz — tap ke andar hi bajti hai (autoplay niyam).
         playBell();
-        set({ bellCount: get().bellCount + 1 });
+        set({
+          bellCount: get().bellCount + 1,
+          activityDates: recordActivityDate(get().activityDates, istParts(new Date()).dateIso),
+        });
         get().showToast("🔔 घंटी बजी — ॐ नमः शिवाय");
       },
 
@@ -155,6 +165,7 @@ export const useStore = create<State>()(
         dark: s.dark,
         reminder: s.reminder,
         bellCount: s.bellCount,
+        activityDates: s.activityDates,
         city: s.city,
         userName: s.userName,
         profileKundli: s.profileKundli,

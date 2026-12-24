@@ -11,6 +11,9 @@ import { KundliForm, PanchangDetails } from "./TabSections";
 import type { Greeting } from "@/lib/greeting";
 import type { HomeEventTheme } from "@/lib/home-events";
 import type { VratCalendarItem } from "@/lib/vrat-calendar";
+import { heroAltFor, heroImageFor, hindiDateLabel } from "@/lib/daily-theme";
+import { bhaktiStreak, profileBadges, profileRecommendations, shubhAnkRang } from "@/lib/profile-dynamic";
+import { istParts } from "@/lib/greeting";
 
 /* ── Panchang tab ── */
 export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangData }) {
@@ -168,7 +171,7 @@ export function ProfileScreen({
   nextVrat?: VratCalendarItem | null;
   todayIso?: string;
 }) {
-  const { bookings, dark, toggleDark, jaapRounds, jaap, bellCount, showToast, city, setCityPickerOpen, userName, setUserName, profileKundli, myRashiSlug, setMyRashiSlug } = useStore();
+  const { bookings, dark, toggleDark, jaapRounds, jaap, bellCount, activityDates, showToast, city, setCityPickerOpen, userName, setUserName, profileKundli, myRashiSlug, setMyRashiSlug } = useStore();
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(userName);
   const myRashi = rashis.find((r) => r.slug === myRashiSlug) ?? null;
@@ -181,6 +184,14 @@ export function ProfileScreen({
     ? Math.round((Date.parse(nextVrat.date) - Date.parse(todayIso)) / 86400000)
     : null;
   const vratBadge = daysLeft === 0 ? "आज" : daysLeft === 1 ? "कल" : daysLeft !== null ? `${daysLeft} दिन बाद` : "";
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const today = todayIso ?? istParts(new Date()).dateIso;
+  const { streak, activeToday } = bhaktiStreak(activityDates, today);
+  const jaapRemaining = jaap === 0 ? 108 : 108 - jaap;
+  const ringC = 2 * Math.PI * 30;
+  const shubh = myRashi ? shubhAnkRang({ rashiSlug: myRashi.slug, todayIso: today, source: myRashi.source, luckyNumber: myRashi.luckyNumber, luckyColor: myRashi.luckyColor }) : null;
+  const recommendations = profileRecommendations(istParts(new Date()).weekday, eventTheme?.deity);
+  const badges = profileBadges({ jaapRounds, bellCount, streak, bookings: bookings.length });
   const saveName = () => {
     const name = nameDraft.trim();
     if (name) setUserName(name);
@@ -203,10 +214,51 @@ export function ProfileScreen({
           )}
           <p style={mutedStyle}>{greeting ? greeting.abhivadan : "ॐ नमः शिवाय"}</p>
           <p style={mutedStyle}>📍 {city.nameHi}{city.state ? `, ${city.state}` : ""}{myRashi ? ` · ${myRashi.emoji} ${myRashi.name} राशि` : ""}</p>
-          {eventTheme ? <p className="profile-theme-line" style={mutedStyle}>{eventTheme.title} · {eventTheme.greetingLine}</p> : null}
+          {eventTheme ? <p className="profile-today-pill">आज · {eventTheme.title}</p> : null}
         </div>
+        {eventTheme && !heroImgFailed ? (
+          // eslint-disable-next-line @next/next/no-img-element -- theme ki transparent tasveer, 404 par chhup jati hai
+          <img src={heroImageFor(eventTheme)} alt={heroAltFor(eventTheme)} className="profile-head-deity" loading="lazy" onError={() => setHeroImgFailed(true)} />
+        ) : null}
       </div>
       <div className="profile-install"><Install /></div>
+
+      <div className="profile-dynamic-row">
+        <div className="card profile-streak" aria-label={`भक्ति streak ${streak} दिन`}>
+          <span className="profile-streak-flame" aria-hidden>🔥</span>
+          <span className="profile-streak-text">
+            <b>{streak > 0 ? `${streak} दिन` : "आज से शुरुआत"}</b>
+            <span className="profile-streak-label">लगातार भक्ति</span>
+            <span className="muted small">{activeToday ? "रोज़ भक्ति जारी है, ऐसे ही बने रहो" : streak > 0 ? "आज घंटी या जाप से streak जारी रखें" : "आज घंटी बजाएँ या जाप शुरू करें"}</span>
+          </span>
+        </div>
+        <Link href="/?cat=jaap" className="card profile-jaap-ring-card" aria-label={`आज का जाप ${jaap} बटा 108, जाप जारी रखें`}>
+          <span className="profile-jaap-ring" role="progressbar" aria-valuenow={jaap} aria-valuemin={0} aria-valuemax={108} aria-label="जाप गिनती">
+            <svg viewBox="0 0 72 72" aria-hidden>
+              <circle cx="36" cy="36" r="30" className="profile-jaap-ring-track" />
+              <circle cx="36" cy="36" r="30" className="profile-jaap-ring-bar" strokeDasharray={ringC} strokeDashoffset={ringC * (1 - jaap / 108)} />
+            </svg>
+            <span className="profile-jaap-ring-num"><b>{jaap}</b><small>/108</small></span>
+          </span>
+          <span className="profile-jaap-ring-text">
+            <b>आज का जाप</b>
+            <span className="profile-jaap-cta">{jaap === 0 && jaapRounds > 0 ? "नई माला शुरू करें" : "माला जारी रखें"}</span>
+            <span className="muted small">{jaapRemaining} बाकी</span>
+          </span>
+        </Link>
+      </div>
+
+      <section className="profile-section" aria-label="आने वाला व्रत">
+        <div className="section"><div className="section-head"><h2>आने वाला व्रत-त्योहार</h2><Link href="/vrat-tyohar">कैलेंडर</Link></div></div>
+        <Link href="/vrat-tyohar" className="card profile-info-card profile-next-vrat">
+          <span className="profile-info-ico" aria-hidden>{nextVrat?.emoji ?? "📅"}</span>
+          <span className="profile-info-text">
+            <b>{nextVrat ? `अगला व्रत · ${nextVrat.title}` : "व्रत-त्योहार कैलेंडर"}</b>
+            <span className="muted small">{nextVrat ? `${hindiDateLabel(nextVrat.date)}${nextVrat.detail ? ` · ${nextVrat.detail}` : " · पूजा की तैयारी करें"}` : "आने वाले व्रत और त्योहार देखें"}</span>
+          </span>
+          {vratBadge ? <span className="profile-vrat-badge">{vratBadge}</span> : <span className="end" aria-hidden>›</span>}
+        </Link>
+      </section>
 
       <section className="profile-section" aria-label="मेरी कुंडली">
         <div className="section"><div className="section-head"><h2>मेरी कुंडली</h2><Link href="/kundli">कुंडली देखें</Link></div></div>
@@ -233,7 +285,7 @@ export function ProfileScreen({
         {myRashi ? (
           <Link href={`/rashifal/${myRashi.slug}`} className="card profile-info-card">
             <span className="profile-info-ico" aria-hidden>{myRashi.emoji}</span>
-            <span className="profile-info-text"><b>{myRashi.name} राशि{myRashi.source === "sample" ? " · नमूना" : ""}</b><span className="muted small">{myRashi.prediction}</span></span>
+            <span className="profile-info-text"><b>{myRashi.name} राशि{myRashi.source === "sample" ? " · नमूना" : ""}</b><span className="muted small">{myRashi.prediction}</span>{shubh ? <span className="profile-shubh">शुभ अंक {shubh.ank}, शुभ रंग {shubh.rang}</span> : null}</span>
             <span className="end" aria-hidden>›</span>
           </Link>
         ) : (
@@ -250,6 +302,32 @@ export function ProfileScreen({
         )}
       </section>
 
+      <section className="profile-section" aria-label="तुम्हारे लिए आज">
+        <div className="section"><div className="section-head"><h2>तुम्हारे लिए आज</h2></div></div>
+        <div className="profile-reco-grid">
+          {recommendations.map((r) => (
+            <Link key={r.kind} href={r.href} className="card profile-reco" aria-label={`${r.kind} — ${r.title}`}>
+              <span className="profile-reco-ico" style={{ background: r.tint }} aria-hidden>{r.initial}</span>
+              <span className="muted small">{r.kind}</span>
+              <b>{r.title}</b>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="profile-section" aria-label="मेरी उपलब्धियाँ">
+        <div className="section"><div className="section-head"><h2>मेरी उपलब्धियाँ</h2></div></div>
+        <div className="profile-badges">
+          {badges.map((b) => (
+            <div key={b.id} className={`profile-badge${b.unlocked ? " unlocked" : " locked"}`} aria-label={`${b.label} — ${b.unlocked ? "मिल गई" : `अभी बाकी, ${b.progress}`}`}>
+              <span className="profile-badge-circle" aria-hidden>{b.unlocked ? b.symbol : "🔒"}</span>
+              <b>{b.label}</b>
+              <span className="muted small">{b.unlocked ? "मिल गई" : b.progress}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="profile-section" aria-label="मेरी भक्ति यात्रा">
         <div className="section"><div className="section-head"><h2>मेरी भक्ति यात्रा</h2></div></div>
         <div className="profile-stats">
@@ -258,18 +336,6 @@ export function ProfileScreen({
           <div className="card profile-stat"><span aria-hidden>🪔</span><b>{bookings.length}</b><span className="muted small">पूजा बुकिंग</span></div>
           <Link href="/vrat-tyohar" className="card profile-stat"><span aria-hidden>📅</span><b>व्रत</b><span className="muted small">कैलेंडर देखें</span></Link>
         </div>
-      </section>
-
-      <section className="profile-section" aria-label="आने वाला व्रत">
-        <div className="section"><div className="section-head"><h2>आने वाला व्रत-त्योहार</h2><Link href="/vrat-tyohar">कैलेंडर</Link></div></div>
-        <Link href="/vrat-tyohar" className="card profile-info-card">
-          <span className="profile-info-ico" aria-hidden>{nextVrat?.emoji ?? "📅"}</span>
-          <span className="profile-info-text">
-            <b>{nextVrat ? nextVrat.title : "व्रत-त्योहार कैलेंडर"}</b>
-            <span className="muted small">{nextVrat ? `${nextVrat.date}${vratBadge ? ` · ${vratBadge}` : ""}` : "आने वाले व्रत और त्योहार देखें"}</span>
-          </span>
-          <span className="end" aria-hidden>›</span>
-        </Link>
       </section>
 
       <section className="profile-section" aria-label="मेरी बुकिंग">
