@@ -3,7 +3,6 @@
 // login sthiti, sync sthiti, logout aur khata mitana.
 // NEXT_PUBLIC_GOOGLE_CLIENT_ID na ho toh login band rehta hai aur
 // guest app pehle jaisa chalta hai — card sirf soochna deta hai.
-import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { deleteAccount, logout, retrySync } from "@/lib/app-sync-client";
@@ -164,10 +163,6 @@ export default function AuthCard() {
             )}
           </>
         )}
-        <p className="auth-privacy-line muted small">
-          आपका डेटा कैसे सुरक्षित रहता है —{" "}
-          <Link href="/privacy">गोपनीयता नीति</Link> पढ़ें।
-        </p>
       </div>
     </section>
   );

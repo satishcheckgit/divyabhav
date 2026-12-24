@@ -164,12 +164,14 @@ export function ProfileScreen({
   greeting,
   eventTheme = null,
   nextVrat = null,
+  nextVrats,
   todayIso,
 }: {
   rashis?: Rashi[];
   greeting?: Greeting;
   eventTheme?: HomeEventTheme | null;
   nextVrat?: VratCalendarItem | null;
+  nextVrats?: VratCalendarItem[];
   todayIso?: string;
 }) {
   const { bookings, dark, toggleDark, jaapRounds, jaap, bellCount, activityDates, showToast, city, setCityPickerOpen, userName, setUserName, profileKundli, myRashiSlug, setMyRashiSlug } = useStore();
@@ -181,10 +183,12 @@ export function ProfileScreen({
     ? { background: `linear-gradient(160deg, ${t.gradientFrom}, ${t.gradientTo})`, color: t.text }
     : undefined;
   const mutedStyle = t ? { color: t.muted } : undefined;
-  const daysLeft = nextVrat && todayIso
-    ? Math.round((Date.parse(nextVrat.date) - Date.parse(todayIso)) / 86400000)
-    : null;
-  const vratBadge = daysLeft === 0 ? "आज" : daysLeft === 1 ? "कल" : daysLeft !== null ? `${daysLeft} दिन बाद` : "";
+  const upcomingVrats = (nextVrats?.length ? nextVrats : nextVrat ? [nextVrat] : []).slice(0, 4);
+  const vratBadgeFor = (item: VratCalendarItem) => {
+    if (!todayIso) return "";
+    const daysLeft = Math.round((Date.parse(item.date) - Date.parse(todayIso)) / 86400000);
+    return daysLeft === 0 ? "आज" : daysLeft === 1 ? "कल" : daysLeft > 1 ? `${daysLeft} दिन बाद` : "";
+  };
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const today = todayIso ?? istParts(new Date()).dateIso;
   const { streak, activeToday } = bhaktiStreak(activityDates, today);
@@ -213,8 +217,8 @@ export function ProfileScreen({
               <button className="profile-edit" onClick={() => { setNameDraft(userName); setEditingName(true); }} aria-label="नाम बदलें">✏️</button>
             </h1>
           )}
-          <p style={mutedStyle}>{greeting ? greeting.abhivadan : "ॐ नमः शिवाय"}</p>
-          <p style={mutedStyle}>📍 {city.nameHi}{city.state ? `, ${city.state}` : ""}{myRashi ? ` · ${myRashi.emoji} ${myRashi.name} राशि` : ""}</p>
+          <p className="profile-head-mantra" style={mutedStyle}>{greeting ? greeting.abhivadan : "ॐ नमः शिवाय"}</p>
+          <p className="profile-head-city" style={mutedStyle}>📍 {city.nameHi}{city.state ? `, ${city.state}` : ""}{myRashi ? ` · ${myRashi.emoji} ${myRashi.name} राशि` : ""}</p>
           {eventTheme ? <p className="profile-today-pill">आज · {eventTheme.title}</p> : null}
         </div>
         {eventTheme && !heroImgFailed ? (
@@ -252,14 +256,32 @@ export function ProfileScreen({
 
       <section className="profile-section" aria-label="आने वाला व्रत">
         <div className="section"><div className="section-head"><h2>आने वाला व्रत-त्योहार</h2><Link href="/vrat-tyohar">कैलेंडर</Link></div></div>
-        <Link href="/vrat-tyohar" className="card profile-info-card profile-next-vrat">
-          <span className="profile-info-ico" aria-hidden>{nextVrat?.emoji ?? "📅"}</span>
-          <span className="profile-info-text">
-            <b>{nextVrat ? `अगला व्रत · ${nextVrat.title}` : "व्रत-त्योहार कैलेंडर"}</b>
-            <span className="muted small">{nextVrat ? `${hindiDateLabel(nextVrat.date)}${nextVrat.detail ? ` · ${nextVrat.detail}` : " · पूजा की तैयारी करें"}` : "आने वाले व्रत और त्योहार देखें"}</span>
-          </span>
-          {vratBadge ? <span className="profile-vrat-badge">{vratBadge}</span> : <span className="end" aria-hidden>›</span>}
-        </Link>
+        {upcomingVrats.length ? (
+          <div className="profile-vrat-swipe" role="list" aria-label="आगामी व्रत-त्योहार, बाएँ खिसकाकर देखें">
+            {upcomingVrats.map((item, index) => {
+              const badge = vratBadgeFor(item);
+              return (
+                <Link key={`${item.date}-${item.title}`} href="/vrat-tyohar" role="listitem" className="card profile-info-card profile-next-vrat profile-vrat-card">
+                  <span className="profile-info-ico" aria-hidden>{item.emoji ?? "📅"}</span>
+                  <span className="profile-info-text">
+                    <b>{index === 0 ? `अगला व्रत · ${item.title}` : item.title}</b>
+                    <span className="muted small">{hindiDateLabel(item.date)}{item.detail ? ` · ${item.detail}` : " · पूजा की तैयारी करें"}</span>
+                  </span>
+                  {badge ? <span className="profile-vrat-badge">{badge}</span> : <span className="end" aria-hidden>›</span>}
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <Link href="/vrat-tyohar" className="card profile-info-card profile-next-vrat">
+            <span className="profile-info-ico" aria-hidden>📅</span>
+            <span className="profile-info-text">
+              <b>व्रत-त्योहार कैलेंडर</b>
+              <span className="muted small">आने वाले व्रत और त्योहार देखें</span>
+            </span>
+            <span className="end" aria-hidden>›</span>
+          </Link>
+        )}
       </section>
 
       <section className="profile-section" aria-label="मेरी कुंडली">

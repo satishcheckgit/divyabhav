@@ -34,7 +34,7 @@ test("profile responsive: btn-purple width:100% flex row mein overflow na kare",
   // Jad: .btn-purple { width:100% } — profile flex rows mein natural chaudi
   assert.match(css, /\.profile-name-form \.btn, \.profile-info-card \.btn \{ width: auto; flex: none;/);
   assert.match(css, /\.profile-info-text \{ flex: 1 1 auto; min-width: 0;/);
-  assert.match(css, /\.profile-head-text \{ flex: 1 1 auto; min-width: 0; \}/);
+  assert.match(css, /\.profile-head-text \{ flex: 1 1 auto; min-width: 0;/);
   // Grid bachche kabhi card se bahar na niklein
   assert.match(css, /repeat\(4, minmax\(0, 1fr\)\)/);
   assert.match(css, /repeat\(2, minmax\(0, 1fr\)\)/);

@@ -19,13 +19,21 @@ export default async function Page() {
     getVratTyoharMonth(shiftMonth(month, 1)),
   ]);
   const eventTheme = resolveDailyTheme({ todayIso, apiTheme });
-  const nextVrat = [...thisMonth.items, ...nextMonth.items]
+  const seen = new Set<string>();
+  const nextVrats = [...thisMonth.items, ...nextMonth.items]
     .filter((i) => i.date >= todayIso)
-    .sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .filter((i) => {
+      const key = `${i.date}|${i.title.trim()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 4);
   return (
     <>
       <AppBar title="प्रोफ़ाइल" fallbackHref="/" />
-      <ProfileScreen rashis={rashis} greeting={getGreeting(now)} eventTheme={eventTheme} nextVrat={nextVrat} todayIso={todayIso} />
+      <ProfileScreen rashis={rashis} greeting={getGreeting(now)} eventTheme={eventTheme} nextVrats={nextVrats} todayIso={todayIso} />
     </>
   );
 }
