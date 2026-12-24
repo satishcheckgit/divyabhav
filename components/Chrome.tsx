@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 
@@ -20,7 +20,33 @@ const TABS = [
  */
 export function TabBar() {
   const path = usePathname();
+  const router = useRouter();
   const [hidden, setHidden] = useState(false);
+  // Optimistic active tab: dabate hi rang badle, page peeche se aaye —
+  // native app jaisi turant pratikriya, intezaar ka ehsaas khatm.
+  const [pending, setPending] = useState<string | null>(null);
+
+  // Idle samay mein saare main tab pehle se taiyaar (prefetch) —
+  // dabane par page cache se turant khulta hai, server ka intezaar nahi.
+  useEffect(() => {
+    let cancelled = false;
+    const prefetchAll = () => {
+      if (cancelled) return;
+      for (const t of TABS) router.prefetch(t.href);
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const ric = w.requestIdleCallback?.bind(window);
+    const id = ric ? ric(prefetchAll, { timeout: 2000 }) : window.setTimeout(prefetchAll, 600);
+    return () => {
+      cancelled = true;
+      if (ric && w.cancelIdleCallback) w.cancelIdleCallback(id);
+      else window.clearTimeout(id);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const navRef = useRef<HTMLElement>(null);
   const focusedRef = useRef(false);
   const [focused, setFocused] = useState(false);
@@ -30,7 +56,7 @@ export function TabBar() {
   sheetOpenRef.current = sheetOpen;
 
   // Route badle toh nav hamesha dikhe
-  useEffect(() => { setHidden(false); }, [path]);
+  useEffect(() => { setHidden(false); setPending(null); }, [path]);
 
   // Mini-player coordination ke liye html par state
   useEffect(() => {
@@ -90,9 +116,6 @@ export function TabBar() {
   }, []);
 
   const effectiveHidden = (hidden || sheetOpen) && !focused;
-  const activeIndex = TABS.findIndex((t) =>
-    t.href === "/" ? path === "/" : path.startsWith(t.href)
-  );
 
   return (
     <nav
@@ -103,19 +126,11 @@ export function TabBar() {
       onFocus={() => { focusedRef.current = true; setFocused(true); setHidden(false); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { focusedRef.current = false; setFocused(false); } }}
     >
-      <div className="tabbar-track" aria-hidden>
-        <div
-          className={`tabbar-indicator${activeIndex < 0 ? " is-hidden" : ""}`}
-          style={{
-            width: `${100 / TABS.length}%`,
-            transform: `translate3d(${Math.max(0, activeIndex) * 100}%, 0, 0)`,
-          }}
-        />
-      </div>
-      {TABS.map((t, i) => {
-        const active = i === activeIndex;
+      {TABS.map((t) => {
+        const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
+        const shownActive = pending ? pending === t.href : active;
         return (
-          <Link key={t.href} href={t.href} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined}>
+          <Link key={t.href} href={t.href} prefetch={true} onClick={() => { if (!active) setPending(t.href); }} className={`tab${shownActive ? " active" : ""}`} aria-current={active ? "page" : undefined}>
             <span className="ico" aria-hidden>{t.ico}</span>
             {t.label}
           </Link>
@@ -148,8 +163,7 @@ export function ThemeSync() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    const eventColor = document.documentElement.dataset.eventThemeColor;
-    if (meta) meta.setAttribute("content", eventColor || (dark ? "#141110" : "#f8cb46"));
+    if (meta) meta.setAttribute("content", dark ? "#141110" : "#f8cb46");
   }, [dark]);
   return null;
 }

@@ -121,7 +121,7 @@ export async function searchCities(query: string): Promise<City[] | null> {
   const data = await astroGet<{ cities?: unknown[] }>(
     "/v1/geo/cities",
     { ...(query.trim() ? { q: query.trim() } : {}), country: "IN", limit: "20" },
-    false
+    24 * 60 * 60
   );
   if (!data?.cities) return null;
   const cities = data.cities.map(toCity).filter((c): c is City => c !== null);

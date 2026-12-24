@@ -1,4 +1,3 @@
-import type { Viewport } from "next";
 import Home from "@/components/Home";
 import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
@@ -15,27 +14,22 @@ export const metadata = pageMeta({
   keywords: ["भक्ति ऐप", "ऑनलाइन पूजा बुकिंग", "आज का पंचांग", "आज का राशिफल", "लाइव आरती", "हनुमान चालीसा", "कुंडली"],
 });
 
-export async function generateViewport({ searchParams }: { searchParams: Promise<{ theme?: string }> }): Promise<Viewport> {
-  const todayIso = istParts(new Date()).dateIso;
-  const themePreview = (await searchParams).theme;
-  const apiTheme = themePreview ? null : await getDailyApiTheme(todayIso);
-  const eventTheme = resolveDailyTheme({ todayIso, previewId: themePreview, apiTheme });
-  return {
-    width: "device-width",
-    initialScale: 1,
-    viewportFit: "cover",
-    themeColor: eventTheme?.theme.pageFrom || eventTheme?.theme.gradientFrom || "#f8cb46",
-  };
-}
-
 export default async function Page({ searchParams }: { searchParams: Promise<{ theme?: string }> }) {
-  const [panchang, rashis] = await Promise.all([getTodayPanchang(await getDefaultCity()), getTodayRashifal()]);
   const now = new Date();
   const todayIso = istParts(now).dateIso;
   // Daily theme kram: preview ?theme= > backend API ka aaj ka
   // vrat/tyohar > static 16 tyohar > aam peela header.
-  const themePreview = (await searchParams).theme;
-  const apiTheme = themePreview ? null : await getDailyApiTheme(todayIso);
+  // Teeno data call ek saath (parallel) — pehle theme call panchang
+  // ke baad sequential thi, Home khulne mein bekaar der lagti thi.
+  const [city, themePreview] = await Promise.all([
+    getDefaultCity(),
+    searchParams.then((s) => s.theme),
+  ]);
+  const [panchang, rashis, apiTheme] = await Promise.all([
+    getTodayPanchang(city),
+    getTodayRashifal(),
+    themePreview ? Promise.resolve(null) : getDailyApiTheme(todayIso),
+  ]);
   const eventTheme = resolveDailyTheme({ todayIso, previewId: themePreview, apiTheme });
   return (
     <>
