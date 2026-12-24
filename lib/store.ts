@@ -14,6 +14,12 @@ import {
   normalizeGuestKundli, normalizePendingKundliSave, normalizeSavedKundlis,
   type GuestKundliCache, type PendingKundliSave, type SavedKundli,
 } from "./kundli-save";
+import {
+  DEFAULT_PUSH_PREFS, normalizePushPrefs, pushPromptSnoozeUntil,
+  type PushPrefs,
+} from "./push-client";
+
+export type { PushPrefs };
 
 export type { GuestKundliCache, PendingKundliSave, SavedKundli };
 
@@ -108,6 +114,15 @@ type State = {
   loginPrompt: LoginPromptState;
   dismissLoginPrompt: (trigger: LoginPromptTrigger) => void;
   markWelcomeSeen: () => void;
+  // web-push सूचना (additive, persisted): पसंद, permission sheet
+  // का snooze (मना करे तो 7 दिन चुप), और server से जुड़ा होने
+  // का निशान. पुराने saved store में ये न हों तो सुरक्षित default.
+  pushPrefs: PushPrefs;
+  setPushPrefs: (prefs: PushPrefs) => void;
+  pushPromptSnoozeUntil: number;
+  snoozePushPrompt: () => void;
+  pushSubscribed: boolean;
+  setPushSubscribed: (subscribed: boolean) => void;
   setSyncStatus: (status: SyncStatus, at?: number) => void;
   // toast
   toast: string | null;
@@ -203,6 +218,13 @@ export const useStore = create<State>()(
       dismissLoginPrompt: (trigger) =>
         set({ loginPrompt: dismissLoginPrompt(get().loginPrompt, trigger, Date.now()) }),
       markWelcomeSeen: () => set({ loginPrompt: markWelcomeSeen(get().loginPrompt) }),
+      pushPrefs: { ...DEFAULT_PUSH_PREFS },
+      setPushPrefs: (pushPrefs) => set({ pushPrefs: normalizePushPrefs(pushPrefs) }),
+      pushPromptSnoozeUntil: 0,
+      snoozePushPrompt: () =>
+        set({ pushPromptSnoozeUntil: pushPromptSnoozeUntil(Date.now()) }),
+      pushSubscribed: false,
+      setPushSubscribed: (pushSubscribed) => set({ pushSubscribed }),
       setSyncStatus: (syncStatus, at) =>
         set(at !== undefined ? { syncStatus, lastSyncedAt: at } : { syncStatus }),
 
@@ -234,6 +256,9 @@ export const useStore = create<State>()(
         // asal jaanch har baar /api/app-auth/me se hoti hai.
         authUser: s.authUser,
         loginPrompt: s.loginPrompt,
+        pushPrefs: s.pushPrefs,
+        pushPromptSnoozeUntil: s.pushPromptSnoozeUntil,
+        pushSubscribed: s.pushSubscribed,
         lastSyncedAt: s.lastSyncedAt,
       }) as State,
       // Cookie (server panchang) aur persisted city (header) hamesha ek:
@@ -247,6 +272,13 @@ export const useStore = create<State>()(
         state.guestKundli = normalizeGuestKundli(state.guestKundli);
         state.savedKundlis = normalizeSavedKundlis(state.savedKundlis);
         state.pendingKundliSave = normalizePendingKundliSave(state.pendingKundliSave);
+        state.pushPrefs = normalizePushPrefs(state.pushPrefs);
+        state.pushPromptSnoozeUntil =
+          typeof state.pushPromptSnoozeUntil === "number" &&
+          Number.isFinite(state.pushPromptSnoozeUntil)
+            ? Math.max(0, state.pushPromptSnoozeUntil)
+            : 0;
+        state.pushSubscribed = state.pushSubscribed === true;
         if (typeof document === "undefined") return;
         const raw = document.cookie
           .split("; ")

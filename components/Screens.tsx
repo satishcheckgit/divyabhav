@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PANCHANG, PUJAS, PUJA_CATEGORIES, RASHIS, TEMPLES, inr, type PanchangData, type Rashi } from "@/lib/data";
 import { weekDayStates } from "@/lib/astro-map";
@@ -16,6 +16,11 @@ import type { VratCalendarItem } from "@/lib/vrat-calendar";
 import { heroAltFor, heroImageFor, hindiDateLabel } from "@/lib/daily-theme";
 import { bhaktiStreak, profileBadges, profileRecommendations, shubhAnkRang } from "@/lib/profile-dynamic";
 import { istParts } from "@/lib/greeting";
+import {
+  anyPushPrefOn, getExistingPushSubscription, getPushPermission, getPushSupport,
+  subscribeToPush, updatePushPrefs, withPushPref,
+  type PushPermission, type PushPrefKey, type PushSupport,
+} from "@/lib/push-client";
 
 /* ── Panchang tab ── */
 export function PanchangScreen({ panchang = PANCHANG }: { panchang?: PanchangData }) {
@@ -154,6 +159,153 @@ export function PujaScreen() {
         </div>
       </section>
     </>
+  );
+}
+
+/* ── सूचना settings (web-push) ──
+ * तीन switch, sample जैसी शक्ल: सुबह पंचांग / व्रत याद / संध्या
+ * आरती. चालू करने पर अनुमति + subscription; बंद करने पर सिर्फ़
+ * prefs बंद जाते हैं (subscription रहता है, सूचना नहीं आती).
+ * iOS/unsupported/denied पर साफ़ मार्गदर्शन, कुछ टूटता नहीं. */
+const PUSH_ROWS: { key: PushPrefKey; label: string; sub: string }[] = [
+  { key: "panchang", label: "सुबह का पंचांग", sub: "रोज़ सुबह 7:00 बजे" },
+  { key: "vrat", label: "व्रत-त्योहार याद", sub: "एक दिन पहले शाम 7:00 बजे" },
+  { key: "aarti", label: "संध्या आरती", sub: "रोज़ शाम 6:30 बजे" },
+];
+
+function PushSettingsCard() {
+  const pushPrefs = useStore((s) => s.pushPrefs);
+  const setPushPrefs = useStore((s) => s.setPushPrefs);
+  const pushSubscribed = useStore((s) => s.pushSubscribed);
+  const setPushSubscribed = useStore((s) => s.setPushSubscribed);
+  const city = useStore((s) => s.city);
+  const showToast = useStore((s) => s.showToast);
+  const [support, setSupport] = useState<PushSupport>("supported");
+  const [permission, setPermission] = useState<PushPermission>("default");
+  const [busyKey, setBusyKey] = useState<PushPrefKey | null>(null);
+  const [message, setMessage] = useState("");
+  const healedRef = useRef(false);
+
+  // असली हालत browser से मिलाओ; अनुमति मिली हो और पसंद चालू हो
+  // तो subscription server से चुपचाप फिर जोड़ दो (सेवा बाद में
+  // चालू हुई हो / login के बाद खाता जुड़ना हो — दोनों ठीक हो जाते हैं).
+  useEffect(() => {
+    const sup = getPushSupport();
+    const perm = getPushPermission();
+    setSupport(sup);
+    setPermission(perm);
+    if (sup !== "supported" || healedRef.current) return;
+    healedRef.current = true;
+    (async () => {
+      const existing = await getExistingPushSubscription();
+      if (perm === "granted" && anyPushPrefOn(useStore.getState().pushPrefs)) {
+        const result = await subscribeToPush({
+          prefs: useStore.getState().pushPrefs,
+          city: useStore.getState().city,
+        });
+        setPushSubscribed(result.ok);
+      } else {
+        setPushSubscribed(!!existing && perm === "granted");
+      }
+    })().catch(() => { /* हालत न मिले तो switch वैसे ही रहेंगे */ });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const guidance =
+    support === "ios-not-installed"
+      ? "iPhone पर सूचना के लिए ऐप को होम स्क्रीन पर जोड़ें: Safari में साझा (Share) बटन दबाकर ‘होम स्क्रीन पर जोड़ें’ चुनें, फिर वहाँ से ऐप खोलकर यहाँ सूचना चालू करें।"
+      : support === "unsupported"
+        ? "इस ब्राउज़र में सूचना समर्थित नहीं है — Chrome में ऐप खोलकर या होम स्क्रीन पर जोड़कर प्रयास करें।"
+        : permission === "denied"
+          ? "सूचना की अनुमति बंद है — फोन/ब्राउज़र की सेटिंग में इस साइट के लिए सूचना अनुमति चालू करें, फिर यहाँ से चालू करें।"
+          : "";
+
+  const toggle = async (key: PushPrefKey) => {
+    if (busyKey) return;
+    const turningOn = !pushPrefs[key];
+    const nextPrefs = withPushPref(pushPrefs, key, turningOn);
+    setMessage("");
+
+    if (turningOn) {
+      if (support !== "supported" || permission === "denied") {
+        setMessage(guidance);
+        return;
+      }
+      setBusyKey(key);
+      const result = await subscribeToPush({ prefs: nextPrefs, city });
+      setBusyKey(null);
+      setPermission(getPushPermission());
+      if (result.ok) {
+        setPushPrefs(nextPrefs);
+        setPushSubscribed(true);
+        showToast("🔔 सूचना चालू हो गई");
+      } else if (result.reason === "not-configured") {
+        // पसंद सहेज लो — सेवा जुड़ते ही ऊपर वाला heal जोड़ देगा.
+        setPushPrefs(nextPrefs);
+        setPushSubscribed(false);
+        setMessage(result.message);
+      } else {
+        setMessage(result.message);
+      }
+      return;
+    }
+
+    // बंद करना: पसंद तुरंत सहेजो, server को भी बताओ.
+    // सब बंद हों तब भी subscription रहता है, prefs बंद जाते हैं.
+    setPushPrefs(nextPrefs);
+    setBusyKey(key);
+    const result = await updatePushPrefs({ prefs: nextPrefs, city });
+    setBusyKey(null);
+    if (result.ok) {
+      showToast(anyPushPrefOn(nextPrefs) ? "सूचना पसंद सहेज ली" : "सभी सूचनाएँ बंद कर दीं");
+    } else {
+      setMessage(
+        "पसंद इस फोन में सहेज ली, पर सर्वर से संपर्क नहीं हुआ — इंटरनेट ठीक होने पर switch फिर छूकर प्रयास करें।"
+      );
+    }
+  };
+
+  return (
+    <section className="profile-section" aria-label="सूचना" id="suchna-settings">
+      <div className="section"><div className="section-head"><h2>सूचना</h2></div></div>
+      <p className="push-settings-sub">जो सूचना चाहें, वही चालू रखें</p>
+      <div className="card list-card push-settings-card">
+        {PUSH_ROWS.map((row) => {
+          const on = pushPrefs[row.key];
+          return (
+            <div className="list-row push-settings-row" key={row.key}>
+              <span className="push-settings-text">
+                <b>{row.label}</b>
+                <span className="muted small">{row.sub}</span>
+              </span>
+              <span className="end">
+                <button
+                  className={`switch${on ? " on" : ""}`}
+                  onClick={() => toggle(row.key)}
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={`${row.label} सूचना`}
+                  aria-busy={busyKey === row.key}
+                  disabled={busyKey !== null}
+                />
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {guidance ? <p className="push-guidance" role="note">{guidance}</p> : null}
+      {message && message !== guidance ? (
+        <p className="push-guidance" role="status">{message}</p>
+      ) : null}
+      {anyPushPrefOn(pushPrefs) && !pushSubscribed && permission === "granted" && !message ? (
+        <p className="push-guidance" role="note">
+          आपकी पसंद सहेजी है — सूचना सेवा चालू होते ही सूचना शुरू हो जाएगी।
+        </p>
+      ) : null}
+      <p className="push-settings-note">
+        बिना आपकी अनुमति कोई सूचना नहीं जाएगी। कभी भी यहाँ से बंद कर सकते हैं।
+      </p>
+    </section>
   );
 }
 
@@ -371,6 +523,8 @@ export function ProfileScreen({
         )}
       </section>
 
+      <PushSettingsCard />
+
       <section className="profile-section" aria-label="सेटिंग्स">
         <div className="section"><div className="section-head"><h2>सेटिंग्स</h2></div></div>
         <div className="card list-card profile-settings">
@@ -381,7 +535,6 @@ export function ProfileScreen({
           </div>
           <button className="list-row" onClick={() => setCityPickerOpen(true)}>📍 मेरा शहर<span className="end">{city.nameHi} ›</span></button>
           <button className="list-row" onClick={() => showToast("भाषा: हिंदी (English जल्द आएगी)")}>🌐 भाषा<span className="end">हिंदी ›</span></button>
-          <button className="list-row" onClick={() => showToast("🔔 आरती रिमाइंडर सेटिंग जल्द आएगी")}>🔔 सूचनाएँ<span className="end">›</span></button>
           <Link href="/panchang/aaj" className="list-row">📅 आज का पंचांग<span className="end">›</span></Link>
           <Link href="/rashifal" className="list-row">✨ आज का राशिफल<span className="end">›</span></Link>
           <Link href="/privacy" className="list-row">🔒 गोपनीयता नीति<span className="end">›</span></Link>

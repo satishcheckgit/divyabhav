@@ -7,6 +7,7 @@ import CityPicker from "@/components/CityPicker";
 import { AuthSync, ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
 import Player from "@/components/Player";
 import LoginPrompt from "@/components/LoginPrompt";
+import PushPrompt from "@/components/PushPrompt";
 import { SITE } from "@/lib/data";
 import "./globals.css";
 
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeSync />
         <AuthSync />
         <LoginPrompt />
+        <PushPrompt />
         <ServiceWorkerRegister />
       </body>
     </html>

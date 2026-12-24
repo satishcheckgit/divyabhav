@@ -1219,3 +1219,55 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .saved-kundli-sheet { animation: none; }
 }
+
+/* ── Web-push: permission sheet + profile सूचना settings ──
+   Sample जैसी शक्ल (पीला दीया dabba, हरे tick/switch, बैंगनी
+   button); हर flex बच्चा min-width:0 — 320–430px कुछ cut नहीं. */
+.push-sheet-diya {
+  width: 64px; height: 64px; margin: 2px auto 12px; border-radius: 18px;
+  display: grid; place-items: center; font-size: 34px;
+  background: var(--yellow);
+}
+.push-benefits { max-width: 320px; gap: 14px; margin-top: 18px; }
+.push-benefits li { align-items: center; }
+.push-benefit-text { flex: 1 1 auto; min-width: 0; }
+.push-benefit-text b { display: block; font-size: 16.5px; line-height: 1.35; overflow-wrap: break-word; }
+.push-benefit-text small {
+  display: block; margin-top: 1px; color: var(--muted);
+  font-size: 13.5px; line-height: 1.45; overflow-wrap: break-word;
+}
+.push-enable-btn { margin-top: 20px; min-height: 54px; font-size: 17px; }
+.push-enable-btn:disabled { opacity: 0.65; }
+.push-sheet-note {
+  margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.push-settings-sub {
+  margin: -2px 16px 10px; color: var(--muted); font-size: 14.5px;
+  line-height: 1.5; overflow-wrap: break-word;
+}
+.push-settings-row { min-width: 0; }
+.push-settings-text { flex: 1 1 auto; min-width: 0; }
+.push-settings-text b { display: block; font-size: 16px; line-height: 1.4; overflow-wrap: break-word; }
+.push-settings-text .muted { display: block; margin-top: 2px; line-height: 1.45; overflow-wrap: break-word; }
+.push-settings-row .end { flex: none; }
+.push-settings-row .switch:disabled { opacity: 0.55; }
+.push-guidance {
+  margin: 10px 16px 0; padding: 12px 14px; border-radius: var(--radius);
+  background: var(--purple-soft); color: var(--ink);
+  font-size: 14px; line-height: 1.6; overflow-wrap: break-word;
+}
+.push-settings-note {
+  margin: 10px 16px 0; padding: 12px 14px; border-radius: var(--radius);
+  border: 1px solid var(--yellow-deep);
+  background: color-mix(in srgb, var(--yellow) 16%, var(--surface));
+  font-size: 14px; line-height: 1.6; overflow-wrap: break-word;
+}
+@media (max-width: 360px) {
+  .push-sheet-diya { width: 56px; height: 56px; font-size: 30px; }
+  .push-benefit-text b { font-size: 15.5px; }
+  .push-settings-row { padding-left: 12px; padding-right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .push-sheet { animation: none; }
+}

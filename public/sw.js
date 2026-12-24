@@ -3,7 +3,7 @@
    cache/offline fallback; static assets & audio cache-first. */
 /* Version badhane se purani cache saaf hoti hai — CSS/JS badle toh
    ye bhi badhao, warna purani shell/style atki reh sakti hai. */
-const VERSION = "divya-bhav-v7";
+const VERSION = "divya-bhav-v8";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
@@ -74,5 +74,92 @@ self.addEventListener("fetch", (event) => {
       }).catch(() => hit);
       return hit || network;
     })
+  );
+});
+
+// ── Web-push सूचना ──────────────────────────────────────────
+// AstroServ JSON भेजता है: { title, body, url, icon, badge, tag }
+// कुछ गायब/गड़बड़ हो तो Hindi default — सूचना फिर भी दिखे,
+// खाली push पर browser की चेतावनी न आए.
+function pushPayload(event) {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    try {
+      const text = event.data ? event.data.text() : "";
+      if (text) data = { body: text };
+    } catch {
+      data = {};
+    }
+  }
+  if (!data || typeof data !== "object") data = {};
+  const str = (v, max) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : "";
+  // Click पर सिर्फ़ अपने ही origin का path खुले — बाहर का url नहीं.
+  let url = "/";
+  const rawUrl = str(data.url, 512);
+  if (rawUrl.startsWith("/") && !rawUrl.startsWith("//")) {
+    url = rawUrl;
+  } else if (rawUrl) {
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.origin === self.location.origin) {
+        url = parsed.pathname + parsed.search + parsed.hash;
+      }
+    } catch {
+      url = "/";
+    }
+  }
+  return {
+    title: str(data.title, 120) || "दिव्य भाव",
+    body: str(data.body, 300) || "आज का पंचांग और भक्ति सूचना देखें।",
+    url,
+    icon: str(data.icon, 512) || "/icons/icon-192.png",
+    badge: str(data.badge, 512) || "/icons/icon-192.png",
+    tag: str(data.tag, 80) || "divya-bhav",
+  };
+}
+
+self.addEventListener("push", (event) => {
+  const payload = pushPayload(event);
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: payload.icon,
+      badge: payload.badge,
+      tag: payload.tag,
+      lang: "hi",
+      data: { url: payload.url },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url =
+    (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then(async (clients) => {
+        // ऐप पहले से खुला हो तो वही tab सामने लाकर सही page पर ले जाएँ.
+        for (const client of clients) {
+          try {
+            if (new URL(client.url).origin !== self.location.origin) continue;
+          } catch {
+            continue;
+          }
+          if ("navigate" in client) {
+            try {
+              await client.navigate(url);
+            } catch {
+              /* navigate न हो तो सिर्फ़ focus ही सही */
+            }
+          }
+          return client.focus();
+        }
+        return self.clients.openWindow(url);
+      })
   );
 });
