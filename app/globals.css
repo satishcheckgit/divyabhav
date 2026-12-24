@@ -415,7 +415,8 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.25); }
 .switch.on { background: var(--green); }
 .switch.on::after { transform: translateX(22px); }
-.kundli-chart { margin: 0 16px; padding: 16px; }
+.kundli-chart { margin: 0 16px; padding: 14px 16px; }
+.kundli-chart .field { margin-top: 12px; }
 /* North Indian diamond chart — design tokens par, cute aur saaf */
 .north-chart-wrap { margin: 14px auto 0; max-width: 400px; }
 .north-chart-caption { text-align: center; font-size: 15px; font-weight: 600; margin-bottom: 10px; }
@@ -439,9 +440,10 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .crumb { font-size: 13.5px; color: var(--muted); padding: 14px 16px 0; }
 .crumb a { color: var(--purple); font-weight: 600; }
 [data-theme="dark"] .crumb a { color: #c4b5fd; }
-.footer { padding: 28px 16px 8px; color: var(--muted); font-size: 13.5px; }
-.footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
-.footer a { min-height: 32px; display: inline-flex; align-items: center; font-weight: 600; }
+.footer { padding: 24px 16px 10px; color: var(--muted); font-size: 13.5px; text-align: center; }
+.footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; margin-bottom: 10px; }
+.footer a { min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; white-space: nowrap; }
+.footer p { margin: 0 auto; max-width: 420px; line-height: 1.65; }
 
 /* toast + install */
 .toast {
@@ -1140,7 +1142,7 @@ img { max-width: 100%; }
   font-weight: 700; color: var(--purple); white-space: nowrap;
 }
 [data-theme="dark"] .kundli-time-summary { color: #c4b5fd; }
-.kundli-part-row { display: flex; gap: 8px; margin-top: 10px; min-width: 0; }
+.kundli-part-row { display: flex; gap: 8px; margin-top: 8px; min-width: 0; }
 .kundli-part-chip {
   flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px;
   border: 1.5px solid var(--line); border-radius: 999px;
@@ -1150,11 +1152,6 @@ img { max-width: 100%; }
 }
 .kundli-part-chip.active { background: var(--purple); border-color: var(--purple); color: #fff; }
 .kundli-field-error { margin-top: 8px; font-size: 13.5px; font-weight: 600; line-height: 1.5; color: var(--red, #b91c1c); }
-.kundli-ready {
-  margin-top: 12px; padding: 12px 14px; border-radius: var(--radius);
-  background: var(--green-soft);
-  color: var(--green, #15803d); font-weight: 700; font-size: 14.5px; line-height: 1.5;
-}
 @media (max-width: 360px) {
   .kundli-date-row { gap: 8px; }
   .kundli-time-row { gap: 6px; }

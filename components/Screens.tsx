@@ -77,8 +77,10 @@ export function KundliScreen({ rashis = RASHIS }: { rashis?: Rashi[] }) {
 
   return (
     <>
-      <div className="page-head"><h1>कुंडली व राशिफल</h1><p>आज का राशिफल और अपनी जन्म कुंडली बनाएँ</p></div>
-      <div className="rashi-scroll" style={{ paddingTop: 12 }}>
+      <div className="page-head"><h1>कुंडली व राशिफल</h1><p>अपनी जन्म कुंडली बनाएँ और आज का राशिफल देखें</p></div>
+      <KundliForm />
+      <div className="section"><div className="section-head"><h2>आज का राशिफल</h2></div></div>
+      <div className="rashi-scroll" style={{ paddingTop: 8 }}>
         {rashis.map((r) => (
           <button key={r.slug} className="rashi-chip" onClick={() => setRashi(r)} aria-pressed={rashi.slug === r.slug}
             style={rashi.slug === r.slug ? { background: "var(--purple-soft)", borderColor: "var(--purple-bright)", color: "var(--purple)" } : undefined}>
@@ -112,7 +114,6 @@ export function KundliScreen({ rashis = RASHIS }: { rashis?: Rashi[] }) {
         <Link href={`/rashifal/${rashi.slug}`} className="link-btn">पूरा {rashi.name} राशिफल पढ़ें →</Link>
       </article>
 
-      <KundliForm />
     </>
   );
 }

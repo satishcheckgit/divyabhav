@@ -77,7 +77,6 @@ test("prefill ulta hisaab: saved tareekh/samay dabbon mein, gol ghum kar wahi", 
 test("form bandobast: dabbe, chips, prefill, purana payload, responsive CSS", () => {
   const tab = read("components/TabSections.tsx");
   for (const label of ["दिन", "महीना", "साल", "घंटा", "मिनट", "जैसे 15/08/1995",
-    "एक बार भरें, अगली बार यही याद रहेगा", "सब तैयार है",
     'inputMode: "numeric"', "Backspace", "profileKundli",
     "birthDate: dob", "birthTime: tob", 'role="radiogroup"', "aria-invalid"]) {
     assert.ok(tab.includes(label), label);
@@ -89,4 +88,15 @@ test("form bandobast: dabbe, chips, prefill, purana payload, responsive CSS", ()
   assert.match(css, /\.kundli-part-chip \{[^}]*min-width: 0[^}]*min-height: 44px/s);
   assert.match(css, /\.kundli-part-chip\.active \{[^}]*var\(--purple\)/s);
   assert.match(css, /\.kundli-part-chip \{ font-size: 14px;/);
+});
+
+test("kram: kundli pehle rashifal neeche, note hataye, footer santulit", () => {
+  const screens = read("components/Screens.tsx");
+  assert.ok(screens.indexOf("<KundliForm />") < screens.indexOf("आज का राशिफल</h2>"));
+  const tab = read("components/TabSections.tsx");
+  assert.ok(!tab.includes("एक बार भरें") && !tab.includes("सब तैयार है"));
+  const css = read("app/globals.css");
+  assert.match(css, /\.footer nav \{[^}]*justify-content: center/s);
+  assert.match(css, /\.footer a \{[^}]*min-height: 40px/s);
+  assert.match(css, /\.kundli-chart \.field \{ margin-top: 12px; \}/);
 });

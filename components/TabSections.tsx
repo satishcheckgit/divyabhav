@@ -113,7 +113,6 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
   const dateError = !dateResult.ok && (attempted || dateComplete) ? dateResult.error : "";
   const timeError = !timeResult.ok && (attempted || timeComplete) ? timeResult.error : "";
   const summary = timeSummary(timeParts);
-  const allReady = dateResult.ok && timeResult.ok;
 
   // Dabba bharte hi agle par — din 4–9 / mahina 2–9 / ghanta 2–9 /
   // minute 6–9 par dusra ank aa hi nahi sakta, isliye turant aage.
@@ -380,14 +379,10 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
               : `स्थान न चुनें तो आपका डिफ़ॉल्ट शहर (${defaultCity.nameHi}) लगेगा।`}
           </p>
         </div>
-        <p className="small muted" style={{ marginTop: 8 }}>एक बार भरें, अगली बार यही याद रहेगा।</p>
-        {allReady && !result && (
-          <p className="kundli-ready" role="status">सब तैयार है — बटन दबाकर कुंडली बनाएँ</p>
-        )}
         {error && <p className="small" role="alert" style={{ color: "var(--danger, #b91c1c)", marginTop: 10 }}>{error}</p>}
         <button
           className="btn btn-purple"
-          style={{ marginTop: 18, minHeight: 54, opacity: loading ? 0.7 : 1 }}
+          style={{ marginTop: 14, minHeight: 54, opacity: loading ? 0.7 : 1 }}
           onClick={generate}
           disabled={loading}
           aria-busy={loading}
