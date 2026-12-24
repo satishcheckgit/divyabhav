@@ -143,7 +143,9 @@ export default function Home({
           "--header-underline": eventTheme.theme.underline,
         } as React.CSSProperties) : undefined}
       >
-        {eventTheme && <HeaderMotif motif={eventTheme.motif} accent={eventTheme.theme.accent} />}
+        {/* Hero tasveer ke peeche wahi motif dohra lagta hai (Christmas ped ke peeche ped) —
+            wallpaper pattern wale theme par motif nahi */}
+        {eventTheme && eventTheme.theme.wallpaper.pattern !== "snow" && <HeaderMotif motif={eventTheme.motif} accent={eventTheme.theme.accent} />}
         <div className="header-top">
           <div>
             <h1>{greetingTitle(greeting, userName)}</h1>

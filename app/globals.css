@@ -308,8 +308,8 @@ button, .pressable { transition: transform 0.12s ease; }
 .tabbar {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
   width: min(480px, 100%); z-index: 40;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  /* Thos satah: peeche ka card/text nav ke aksharon se takraye nahi */
+  background: var(--surface);
   border-top: 1px solid var(--line);
   display: flex; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
@@ -534,7 +534,7 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
   color: var(--page-text);
   border-radius: 0 0 28px 28px;
   box-shadow: 0 12px 28px rgba(28, 25, 23, 0.18);
-  padding-bottom: 12px;
+  padding-bottom: 20px;
   overflow: clip;
   transition: background 0.4s ease;
 }
@@ -608,7 +608,7 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
   /* Upar-neeche padding card ki parchhai katne se bachati hai;
      snap se scroll har card ke kinare par saaf rukta hai */
   margin-top: -2px;
-  padding: 10px 16px 10px;
+  padding: 10px 16px 16px;
   scroll-snap-type: x proximity; scroll-padding-left: 16px;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
@@ -630,8 +630,8 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
   font-size: 27px; margin-bottom: 6px;
   background: color-mix(in srgb, var(--page-accent, #f59e0b) 16%, var(--surface));
 }
-.fest-card-title { font-size: 16px; font-weight: 700; line-height: 1.38; }
-.fest-card-sub { font-size: 13px; color: var(--muted); line-height: 1.58; }
+.fest-card-title { font-size: 16px; font-weight: 700; line-height: 1.38; overflow-wrap: break-word; }
+.fest-card-sub { font-size: 13px; color: var(--muted); line-height: 1.58; overflow-wrap: break-word; }
 .fest-card-go { margin-top: auto; padding-top: 10px; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--purple); }
 [data-theme="dark"] .fest-card-go { color: #c4b5fd; }
 
@@ -653,31 +653,45 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .home-themed-block[data-event-theme] > .header,
 .home-themed-block[data-event-theme] > .install-bar,
 .home-themed-block[data-event-theme] > .fest-section { position: relative; z-index: 1; }
-/* Baayein saathi aakriti (Santa): hero ke neeche-baayein, chhoti,
-   bina dabbe/shadow/glow ke — dead space bhare, text na dhake */
+/* Baayein saathi aakriti (Santa): sample jaisa — text ke NEECHE
+   baayein, ped daayein. Hero uncha rakha hai taaki Santa ki
+   unchai greeting line tak pahunche hi nahi (pehle 176px hero
+   mein Santa text par chadh gaya tha). Ped bhi header/avatar
+   ke neeche se shuru hota hai, upar nahi ghusta. */
+.event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 264px; }
+.event-hero.has-left-art .event-hero-img { top: 8px; height: 244px; }
 .event-hero-left-art {
-  position: absolute; left: 6px; bottom: -4px; z-index: 1;
-  width: clamp(56px, 18vw, 74px); height: auto;
+  position: absolute; left: 12px; bottom: 2px; z-index: 1;
+  width: clamp(76px, 24vw, 96px); height: auto;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 90%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 90%, transparent 100%);
 }
 @media (max-width: 360px) {
-  .event-hero-left-art { width: 58px; left: 4px; }
+  .event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 248px; }
+  .event-hero.has-left-art .event-hero-img { height: 228px; }
+  .event-hero-left-art { width: 80px; left: 8px; }
+}
+@media (max-width: 330px) {
+  .event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 232px; }
+  .event-hero.has-left-art .event-hero-img { height: 212px; }
+  .event-hero-left-art { width: 72px; left: 6px; }
 }
 /* विशेष card theme ke rang mein ghule hue — safed dabbe nahi.
    Page-text ki halki parat: gehre theme par safed-jhalak, halke
    theme par gehri-jhalak; text page rangon par AA rehta hai. */
+/* Sample jaisi thos themed satah: wallpaper ke gehre rang mein
+   page-text ghula — dhula hua pardarshi dabba nahi, safed icon
+   gola aur saaf padhne wala text */
 .home-themed-block[data-event-theme] .fest-card {
-  background: color-mix(in srgb, var(--page-text) 11%, transparent);
-  border-color: color-mix(in srgb, var(--page-text) 16%, transparent);
+  background: color-mix(in srgb, var(--page-text) 15%, var(--wallpaper-to, var(--page-to)));
+  border-color: color-mix(in srgb, var(--page-text) 24%, transparent);
   color: var(--page-text);
   box-shadow: none;
 }
 .home-themed-block[data-event-theme] .fest-card-sub { color: var(--page-muted); }
 .home-themed-block[data-event-theme] .fest-card-go { color: var(--page-accent); }
 .home-themed-block[data-event-theme] .fest-card-ico {
-  background: color-mix(in srgb, var(--page-text) 14%, transparent);
+  background: #ffffff;
+  border-radius: 50%;
 }
 @media (prefers-reduced-motion: reduce) {
   .theme-snow { animation: none; }

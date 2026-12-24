@@ -74,7 +74,7 @@ export default function EventBanner({ event }: { event: HomeEventTheme | null })
     </>
   );
 
-  const className = "event-banner event-hero";
+  const className = `event-banner event-hero${event.leftArt && !leftFailed ? " has-left-art" : ""}`;
   return event.href ? (
     <Link href={event.href} className={className} aria-label={`${event.title} — पंचांग देखें`} data-hero-deity={event.deity ?? event.id}>
       {inner}

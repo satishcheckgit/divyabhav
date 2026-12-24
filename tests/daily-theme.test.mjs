@@ -147,7 +147,7 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(strip, /export default function FestivalStrip/);
   assert.match(css, /\.home-themed-block\[data-event-theme\] \.install-bar \{[^}]*margin-top: 8px;/);
   assert.match(css, /\.fest-section \.section \{ padding: 12px 16px 0; \}/);
-  assert.match(css, /\.fest-cards \{[^}]*margin-top: -2px;[^}]*padding: 10px 16px 10px;/);
+  assert.match(css, /\.fest-cards \{[^}]*margin-top: -2px;[^}]*padding: 10px 16px 16px;/);
   // Koi glow/shadow parat nahi: halo, kirnein, bindu, drop-shadow
   // sab hate — woh chaukor shadow dabba banate the. Sirf transparent
   // aakriti + text seedha theme satah par.

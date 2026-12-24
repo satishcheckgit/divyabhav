@@ -37,6 +37,21 @@ test("wallpaper parat layout nahi hilati, hero par dabba/shadow nahi", () => {
 });
 
 test("विशेष card theme rang mein ghule, gol kinara block par hi", () => {
-  assert.match(css, /\.home-themed-block\[data-event-theme\] \.fest-card \{[^}]*color-mix\(in srgb, var\(--page-text\) 11%/);
+  assert.match(css, /\.home-themed-block\[data-event-theme\] \.fest-card \{[^}]*color-mix\(in srgb, var\(--page-text\) 15%, var\(--wallpaper-to/);
   assert.match(css, /\.home-themed-block\[data-event-theme\] \{[^}]*border-radius: 0 0 28px 28px;/);
+});
+
+test("Santa text ke neeche, motif ped ke peeche nahi, nav thos", () => {
+  // Hero uncha: Santa (96px chauda ~127px uncha) greeting line ke neeche rahe
+  assert.match(css, /\.event-hero\.has-left-art, \.event-hero\.has-left-art \.event-hero-text \{ min-height: 264px; \}/);
+  assert.match(css, /\.event-hero-left-art \{[^}]*bottom: 2px;/);
+  assert.match(banner, /has-left-art/);
+  // Snow wallpaper par header motif nahi — ped ke peeche ped nahi
+  assert.match(home, /wallpaper\.pattern !== "snow" && <HeaderMotif/);
+  // Bottom nav thos satah, peeche ka text nahi ghusta
+  assert.match(css, /\.tabbar \{[^}]*background: var\(--surface\);/);
+  assert.doesNotMatch(css, /\.tabbar \{[^}]*backdrop-filter/);
+  // विशेष card icon safed gola, text overflow surakshit
+  assert.match(css, /\.home-themed-block\[data-event-theme\] \.fest-card-ico \{[^}]*background: #ffffff;/);
+  assert.match(css, /\.fest-card-title \{[^}]*overflow-wrap: break-word;/);
 });
