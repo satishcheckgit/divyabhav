@@ -3,11 +3,11 @@
    cache/offline fallback; static assets & audio cache-first. */
 /* Version badhane se purani cache saaf hoti hai — CSS/JS badle toh
    ye bhi badhao, warna purani shell/style atki reh sakti hai. */
-const VERSION = "divya-bhakti-v4";
+const VERSION = "divya-bhakti-v5";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
-  "/", "/panchang", "/panchang/aaj", "/puja", "/kundli", "/rashifal", "/offline",
+  "/", "/panchang", "/panchang/aaj", "/puja", "/kundli", "/rashifal", "/privacy", "/offline",
   "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png",

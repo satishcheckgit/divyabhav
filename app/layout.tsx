@@ -4,7 +4,7 @@ import Link from "next/link";
 import { NavTracker } from "@/components/AppBar";
 import Booking from "@/components/Booking";
 import CityPicker from "@/components/CityPicker";
-import { ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
+import { AuthSync, ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
 import Player from "@/components/Player";
 import { SITE } from "@/lib/data";
 import "./globals.css";
@@ -59,6 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/bhajan/hanuman-chalisa">हनुमान चालीसा</Link>
               <Link href="/puja">पूजा बुक करें</Link>
               <Link href="/kundli">कुंडली</Link>
+              <Link href="/privacy">गोपनीयता नीति</Link>
             </nav>
             <p>🪔 {SITE.name} · {SITE.tagline}। पंचांग व राशिफल नमूना सामग्री है; पूजा बुकिंग डेमो है।</p>
           </footer>
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CityPicker />
         <Toast />
         <ThemeSync />
+        <AuthSync />
         <ServiceWorkerRegister />
       </body>
     </html>

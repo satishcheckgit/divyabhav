@@ -112,7 +112,7 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
         return;
       }
       setResult(data);
-      setProfileKundli({ name: name.trim(), birthDate: dob, birthTime: tob, place: city.nameHi, lagna: data.lagna, moonSign: data.moonSign, nakshatra: data.nakshatra, source: data.source });
+      setProfileKundli({ name: name.trim(), birthDate: dob, birthTime: tob, place: city.nameHi, lagna: data.lagna, moonSign: data.moonSign, nakshatra: data.nakshatra, source: data.source, lat: city.lat, lon: city.lon, timezone: city.timezone });
       const rashi = RASHIS.find((r) => r.name === data.moonSign);
       if (rashi) setMyRashiSlug(rashi.slug);
       showToast(data.source === "astroserv" ? "🔮 कुंडली तैयार है" : "🔮 नमूना कुंडली तैयार है");
