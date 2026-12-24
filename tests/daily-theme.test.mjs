@@ -120,16 +120,25 @@ test("hero: tasveer na ho toh motif fallback code mein hai, tooti img nahi", () 
   assert.match(css, /\.event-hero-img \{[^}]*object-fit: contain;[^}]*object-position: 94% 100%;/);
   assert.doesNotMatch(css, /\.event-hero-img \{[^}]*transform: scale/);
   assert.match(css, /\.event-hero-text \{[^}]*max-width: 54%/);
-  // Crop ki hui tasveer ke liye bada hero: 228px, media 75%
-  // right inset 8px, img box normal 100%, text 54%;
-  // 360px par hero 208px/media 73% right 6px
-  assert.match(css, /\.event-hero \{[^}]*min-height: 228px;/);
+  // Dead-space tight: hero container 176px, par crop wali tasveer
+  // ka box purana 228px hi (52px upar shift) — aakriti chhoti nahi,
+  // sirf khaali band kata. Media 75% right inset 8px, text 54%
+  // upar chipka; 360px par container 156px, img box 208px.
+  assert.match(css, /\.event-hero \{[^}]*min-height: 176px;[^}]*overflow: visible;/);
+  assert.match(css, /\.event-hero-text \{[^}]*justify-content: flex-start;[^}]*padding: 10px 0 8px 18px;/);
   assert.doesNotMatch(css, /\.event-hero \+ \.cat-row/);
   // Tareekh ke aage peela dash nishaan nahi
   assert.doesNotMatch(css, /\.event-hero-date::before/);
-  assert.match(css, /\.event-hero-media \{[^}]*right: 8px;[^}]*width: 75%;/);
-  assert.match(css, /\.event-hero-img \{[^}]*width: 100%; height: 100%;/);
-  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 208px; \}/);
+  assert.match(css, /\.event-hero-media \{[^}]*right: 8px;[^}]*width: 75%;[^}]*overflow: visible;/);
+  assert.match(css, /\.event-hero-img \{[^}]*top: -52px; width: 100%; height: 228px;/);
+  assert.match(css, /\.event-hero, \.event-hero-text \{ min-height: 156px; \}/);
+  assert.match(css, /\.event-hero-img \{ height: 208px; \}/);
+  // Tabs/patti/section hero ke paas — dead band nahi
+  assert.match(css, /\.event-banner \{[^}]*margin-top: 4px;/);
+  assert.match(css, /\.event-banner \+ \.cat-row \{ margin-top: 6px; \}/);
+  assert.match(css, /\.fest-strip \{[^}]*margin-top: 6px;/);
+  assert.match(css, /\.fest-section \.section \{ padding: 12px 16px 0; \}/);
+  assert.match(css, /\.fest-cards \{[^}]*margin-top: -2px;[^}]*padding: 10px 16px 10px;/);
   // Koi glow/shadow parat nahi: halo, kirnein, bindu, drop-shadow
   // sab hate — woh chaukor shadow dabba banate the. Sirf transparent
   // aakriti + text seedha theme satah par.
