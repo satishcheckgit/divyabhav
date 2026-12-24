@@ -148,7 +148,8 @@ export function ThemeSync() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#141110" : "#f8cb46");
+    const eventColor = document.documentElement.dataset.eventThemeColor;
+    if (meta) meta.setAttribute("content", eventColor || (dark ? "#141110" : "#f8cb46"));
   }, [dark]);
   return null;
 }

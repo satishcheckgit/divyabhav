@@ -41,7 +41,7 @@ export default function Home({
   /** /?theme=navratri preview id (Satya ke test ke liye) */
   themePreview?: string;
 }) {
-  const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, city, setCityPickerOpen, userName } = useStore();
+  const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, city, setCityPickerOpen, userName, dark } = useStore();
   // Greeting: server wala pehle, phir client har minute taaza karta hai
   // (subah→dopahar badle toh bina reload sahi abhivadan dikhe).
   const [greeting, setGreeting] = useState<Greeting>(() => serverGreeting ?? getGreeting());
@@ -49,6 +49,29 @@ export default function Home({
   const [eventTheme, setEventTheme] = useState<HomeEventTheme | null>(
     () => serverEventTheme ?? resolveEventTheme(serverTodayIso ?? istParts(new Date()).dateIso, themePreview),
   );
+  // Active festival theme ke hisaab se iOS/Android status bar + Safari chrome rang sync karo
+  useEffect(() => {
+    const applyThemeColor = (hex: string) => {
+      const existing = document.querySelectorAll('meta[name="theme-color"]');
+      existing.forEach((el) => el.remove());
+      const m = document.createElement("meta");
+      m.name = "theme-color";
+      m.content = hex;
+      document.head.appendChild(m);
+    };
+    const color = eventTheme?.theme.pageFrom || eventTheme?.theme.gradientFrom || "";
+    if (color) {
+      document.documentElement.dataset.eventThemeColor = color;
+      applyThemeColor(color);
+    } else {
+      delete document.documentElement.dataset.eventThemeColor;
+      applyThemeColor(dark ? "#141110" : "#f8cb46");
+    }
+    return () => {
+      delete document.documentElement.dataset.eventThemeColor;
+      applyThemeColor(useStore.getState().dark ? "#141110" : "#f8cb46");
+    };
+  }, [eventTheme, dark]);
   useEffect(() => {
     const tick = () => {
       const now = new Date();
