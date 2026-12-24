@@ -103,7 +103,7 @@ export function TabBar() {
       {TABS.map((t) => {
         const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (
-          <Link key={t.href} href={t.href} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined}>
+          <Link key={t.href} href={t.href} prefetch={false} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined}>
             <span className="ico" aria-hidden>{t.ico}</span>
             {t.label}
           </Link>

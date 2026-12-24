@@ -9,7 +9,7 @@ test("bottom nav purana design, click glitch nahi", () => {
   // Aggressive prefetch/optimistic active se design badla aur click atka —
   // saada Link hi rahe, har tap seedha navigate kare.
   assert.doesNotMatch(chrome, /prefetch=\{true\}|router\.prefetch|setPending/);
-  assert.match(chrome, /<Link key=\{t\.href\} href=\{t\.href\} className=/);
+  assert.match(chrome, /<Link key=\{t\.href\} href=\{t\.href\} prefetch=\{false\} className=/);
   assert.doesNotMatch(read("app/globals.css"), /\.tab:active \{ transform: scale/);
 });
 
@@ -20,8 +20,9 @@ test("loading skeletons har main tab par", () => {
   assert.match(read("app/globals.css"), /prefers-reduced-motion: reduce\) \{ \.skel/);
 });
 
-test("router cache staleTimes + home parallel data", () => {
-  assert.match(read("next.config.mjs"), /staleTimes: \{ dynamic: 60, static: 180 \}/);
+test("stale router cache nahi + home parallel data", () => {
+  assert.doesNotMatch(read("next.config.mjs"), /staleTimes/);
+  assert.match(read("components/Chrome.tsx"), /prefetch=\{false\}/);
   const home = read("app/page.tsx");
   assert.match(home, /Promise\.all\(\[\s*getTodayPanchang\(city\),\s*getTodayRashifal\(\),\s*themePreview/);
 });
