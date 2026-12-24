@@ -69,7 +69,7 @@ button, .pressable { transition: transform 0.12s ease; }
 .header {
   background: linear-gradient(160deg, var(--header-from, var(--yellow)), var(--header-to, var(--yellow)));
   color: var(--header-text, #1c1917);
-  padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+  padding: calc(24px + env(safe-area-inset-top)) 16px 14px;
   border-radius: 0 0 24px 24px;
   position: relative; overflow: hidden;
   transition: background 0.4s ease, color 0.4s ease;
