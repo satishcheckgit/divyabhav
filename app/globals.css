@@ -516,7 +516,7 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 
 /* ── Tyohar theme extension (Blinkit-style, additive) ──
    Theme sirf upar wale block tak: header + category tabs +
-   animation patti + install bar + tyohar section. Block ke neeche
+   install bar + tyohar section (animation patti abhi band hai). Block ke neeche
    ka page hamesha aam safed (dark mein aam dark) rehta hai.
    Aam din wrapper par theme nahi — layout jaisa tha waisa. */
 .home-page { background: var(--bg); }
@@ -553,6 +553,9 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
    jaisa cream hi rehta hai. Button page-text par page-from rang
    mein — dono theme prakar par ulta contrast. */
 .home-themed-block[data-event-theme] .install-bar {
+  /* Animation patti band hone ke baad tabs ke neeche dead band na
+     bane — install card upar chipka (aam din margin 16px waisa hi) */
+  margin-top: 8px;
   background: color-mix(in srgb, var(--page-text) 10%, transparent);
   border-color: color-mix(in srgb, var(--page-text) 18%, transparent);
   color: var(--page-text);
@@ -568,7 +571,9 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
   color: var(--page-from);
 }
 
-/* Hara gola: category tabs ke neeche animation patti */
+/* Category tabs ke neeche animation patti — 2026-12-24 se UI mein
+   band hai (Home.tsx SHOW_FESTIVAL_STRIP), future ke liye CSS
+   surakshit rakhi hai, delete mat karna */
 .fest-strip {
   position: relative; z-index: 1;
   margin-top: 6px; height: 48px; border-radius: 14px; overflow: hidden;

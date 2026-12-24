@@ -2,7 +2,10 @@ import type { MotifId } from "@/lib/home-events";
 
 /**
  * Tyohar animation patti — category tabs ke neeche, sirf active/preview
- * theme par. Blinkit ki Santa-sleigh patti jaisi, par halki: inline SVG
+ * theme par. NOTE: Satya ke kehne par 2026-12-24 se UI mein band hai
+ * (Home.tsx ka SHOW_FESTIVAL_STRIP = false); future mein kisi aur
+ * cheez ke liye use hogi, isliye implementation surakshit rakhi hai —
+ * delete mat karna. Blinkit ki Santa-sleigh patti jaisi, par halki: inline SVG
  * aakritiyan transform se dheere sarakti hain, koi GIF nahi, jank nahi.
  * Sajawat hai, isliye aria-hidden; reduced-motion par sthir (global rule).
  */

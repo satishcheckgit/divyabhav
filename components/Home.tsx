@@ -14,6 +14,15 @@ import Install from "./Install";
 import PujaCard from "./PujaCard";
 import { KundliForm, PanchangDetails } from "./TabSections";
 
+/**
+ * Tyohar animation patti (category tabs ke neeche wale gole/motif)
+ * Satya ke kehne par 2026-12-24 se UI mein BAND hai — "future mein
+ * kisi aur cheez ke liye use karenge". Component (FestivalStrip.tsx)
+ * aur uski CSS (.fest-strip) jaan-bujh kar surakshit rakhi hai;
+ * dobara chalu karna ho toh sirf is flag ko true kar do.
+ */
+const SHOW_FESTIVAL_STRIP = false;
+
 export default function Home({
   panchang = PANCHANG,
   rashis = RASHIS,
@@ -89,7 +98,8 @@ export default function Home({
   return (
     <div className="home-page">
       {/* Tyohar theme sirf is upar wale block tak — header, category
-          tabs, animation patti, install bar aur tyohar section.
+          tabs, install bar aur tyohar section (animation patti abhi
+          band hai, SHOW_FESTIVAL_STRIP dekho).
           Iske neeche ka page hamesha aam safed/normal rehta hai.
           Aam din wrapper par koi theme nahi, layout jaisa tha waisa. */}
       <div
@@ -150,8 +160,9 @@ export default function Home({
             </button>
           ))}
         </nav>
-        {/* Tyohar animation patti — sirf active/preview theme par */}
-        {eventTheme && <FestivalStrip motif={eventTheme.motif} accent={eventTheme.theme.accent} />}
+        {/* Tyohar animation patti — abhi band (SHOW_FESTIVAL_STRIP),
+            future ke liye code surakshit hai */}
+        {SHOW_FESTIVAL_STRIP && eventTheme && <FestivalStrip motif={eventTheme.motif} accent={eventTheme.theme.accent} />}
       </header>
 
 
