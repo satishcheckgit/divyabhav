@@ -13,7 +13,9 @@ import {
   ALL_PUSH_PREFS_ON,
   decidePushPrompt,
   getPushPermission,
+  anyPushPrefOn,
   getPushSupport,
+  isStandaloneApp,
   subscribeToPush,
   type PushPermission,
   type PushSupport,
@@ -43,6 +45,8 @@ export default function PushPrompt() {
   const setPushPrefs = useStore((s) => s.setPushPrefs);
   const setPushSubscribed = useStore((s) => s.setPushSubscribed);
   const city = useStore((s) => s.city);
+  const pushPrefs = useStore((s) => s.pushPrefs);
+  const pushSubscribed = useStore((s) => s.pushSubscribed);
   const showToast = useStore((s) => s.showToast);
   const sheetOpen = useStore(
     (s) => s.playerOpen || !!s.bookingPuja || s.cityPickerOpen
@@ -52,6 +56,7 @@ export default function PushPrompt() {
   const [closed, setClosed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [support, setSupport] = useState<PushSupport>("unsupported");
+  const [standalone, setStandalone] = useState(true);
   const [permission, setPermission] = useState<PushPermission>("unsupported");
   const sheetRef = useRef<HTMLDivElement>(null);
   // इस session में login sheet दिख चुकी हो तो push sheet नहीं —
@@ -64,12 +69,27 @@ export default function PushPrompt() {
     return () => clearTimeout(t);
   }, []);
 
+  // App khulne par subscription taaza karo: anumati mili ho aur
+  // koi switch chalu ho toh wahi endpoint server par upsert ho
+  // jaata hai — login ke baad khate se jud jaata hai, purani/
+  // ghumti pehchan bhi theek ho jaati hai. Chup-chaap, ek baar.
+  const refreshedRef = useRef(false);
+  useEffect(() => {
+    if (refreshedRef.current) return;
+    if (authStatus === "unknown") return;
+    if (!pushSubscribed || !anyPushPrefOn(pushPrefs)) return;
+    if (getPushPermission() !== "granted") return;
+    refreshedRef.current = true;
+    void subscribeToPush({ prefs: pushPrefs, city }).catch(() => undefined);
+  }, [authStatus, pushSubscribed, pushPrefs, city]);
+
   // Home पर हर बार ताज़ा हालत (profile से अनुमति मिली हो तो
   // पुरानी "default" हालत पर sheet फिर न दिखे).
   useEffect(() => {
     if (pathname !== "/") return;
     setSupport(getPushSupport());
     setPermission(getPushPermission());
+    setStandalone(isStandaloneApp());
   }, [pathname]);
 
   const streak = bhaktiStreak(activityDates, istParts(new Date()).dateIso).streak;
@@ -198,6 +218,8 @@ export default function PushPrompt() {
         </button>
         <p className="push-sheet-note">
           बिना आपकी अनुमति कोई सूचना नहीं जाएगी। कभी भी प्रोफ़ाइल से बंद कर सकते हैं।
+          {!standalone &&
+            " सूचना समय पर मिले, इसके लिए ऐप को होम स्क्रीन पर जोड़कर वहाँ से चालू करना सबसे अच्छा रहेगा — ब्राउज़र से भी चालू कर सकते हैं।"}
         </p>
       </div>
     </>

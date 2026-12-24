@@ -3,7 +3,7 @@
    cache/offline fallback; static assets & audio cache-first. */
 /* Version badhane se purani cache saaf hoti hai — CSS/JS badle toh
    ye bhi badhao, warna purani shell/style atki reh sakti hai. */
-const VERSION = "divya-bhav-v8";
+const VERSION = "divya-bhav-v9";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [
@@ -118,20 +118,33 @@ function pushPayload(event) {
     icon: str(data.icon, 512) || "/icons/icon-192.png",
     badge: str(data.badge, 512) || "/icons/icon-192.png",
     tag: str(data.tag, 80) || "divya-bhav",
+    image: /^https:\/\//.test(str(data.image, 512)) ? str(data.image, 512) : "",
   };
 }
 
 self.addEventListener("push", (event) => {
   const payload = pushPayload(event);
+  const options = {
+    body: payload.body,
+    icon: payload.icon,
+    badge: payload.badge,
+    tag: payload.tag,
+    lang: "hi",
+    renotify: true,
+    data: { url: payload.url },
+  };
+  if (payload.image) options.image = payload.image;
   event.waitUntil(
-    self.registration.showNotification(payload.title, {
-      body: payload.body,
-      icon: payload.icon,
-      badge: payload.badge,
-      tag: payload.tag,
-      lang: "hi",
-      data: { url: payload.url },
-    })
+    self.registration.showNotification(payload.title, options).catch(() =>
+      // Tasveer/icon atke toh saada sandesh phir bhi dikhe —
+      // khaali push par browser ki chetaavni na aaye.
+      self.registration.showNotification(payload.title, {
+        body: payload.body,
+        tag: payload.tag,
+        lang: "hi",
+        data: { url: payload.url },
+      })
+    )
   );
 });
 

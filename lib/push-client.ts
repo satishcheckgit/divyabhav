@@ -189,6 +189,18 @@ export function getPushSupport(): PushSupport {
   });
 }
 
+/** Install kiya hua app (standalone) hai ya browser tab — push
+ *  delivery install wale app mein zyada pakki hoti hai, isliye
+ *  permission card wahi salah deta hai. */
+export function isStandaloneApp(): boolean {
+  if (typeof window === "undefined") return false;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    nav.standalone === true
+  );
+}
+
 export function getPushPermission(): PushPermission {
   if (typeof window === "undefined" || !("Notification" in window)) {
     return "unsupported";

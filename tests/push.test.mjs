@@ -192,10 +192,13 @@ test("backend contract: subscribe chapta, city name, prefs/unsubscribe sirf endp
 
 test("service worker: push + click handler, Hindi default, version bump", () => {
   const sw = read("public/sw.js");
-  assert.match(sw, /const VERSION = "divya-bhav-v8";/);
+  assert.match(sw, /const VERSION = "divya-bhav-v9";/);
   assert.match(sw, /addEventListener\("push"/);
   assert.match(sw, /addEventListener\("notificationclick"/);
   assert.match(sw, /showNotification/);
+  assert.match(sw, /renotify: true/);
+  assert.match(sw, /options\.image = payload\.image/);
+  assert.match(sw, /showNotification\(payload\.title, options\)\.catch/);
   assert.ok(sw.includes('"दिव्य भाव"'));
   assert.ok(sw.includes("आज का पंचांग और भक्ति सूचना देखें।"));
   assert.ok(sw.includes('"/icons/icon-192.png"'));
@@ -260,6 +263,7 @@ test("sheet + profile card + store + layout bandobast", () => {
     "शाम 6:30 बजे आरती की याद", "सूचना चालू करें", "अभी नहीं",
     'role="dialog"', "aria-modal", "Escape", "decidePushPrompt",
     "loginPromptVisible", "loginShownRef", "snoozePushPrompt",
+    "isStandaloneApp", "होम स्क्रीन पर जोड़कर", "refreshedRef",
   ]) {
     assert.ok(prompt.includes(label), label);
   }
