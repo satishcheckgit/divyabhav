@@ -6,6 +6,7 @@ import { PANCHANG, PUJAS, PUJA_CATEGORIES, RASHIS, TEMPLES, inr, type PanchangDa
 import { weekDayStates } from "@/lib/astro-map";
 import { useStore } from "@/lib/store";
 import Install from "./Install";
+import AuthCard from "./AuthCard";
 import PujaCard from "./PujaCard";
 import { KundliForm, PanchangDetails } from "./TabSections";
 import type { Greeting } from "@/lib/greeting";
@@ -222,6 +223,7 @@ export function ProfileScreen({
         ) : null}
       </div>
       <div className="profile-install"><Install /></div>
+      <AuthCard />
 
       <div className="profile-dynamic-row">
         <div className="card profile-streak" aria-label={`भक्ति streak ${streak} दिन`}>
@@ -376,6 +378,7 @@ export function ProfileScreen({
           <button className="list-row" onClick={() => showToast("🔔 आरती रिमाइंडर सेटिंग जल्द आएगी")}>🔔 सूचनाएँ<span className="end">›</span></button>
           <Link href="/panchang/aaj" className="list-row">📅 आज का पंचांग<span className="end">›</span></Link>
           <Link href="/rashifal" className="list-row">✨ आज का राशिफल<span className="end">›</span></Link>
+          <Link href="/privacy" className="list-row">🔒 गोपनीयता नीति<span className="end">›</span></Link>
         </div>
       </section>
       <p className="sample-note" style={{ padding: "0 16px" }}>दिव्य भक्ति v1.0 · नमूना संस्करण — बुकिंग इसी फ़ोन में सहेजी जाती है।</p>

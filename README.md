@@ -90,6 +90,8 @@ curl -H "x-api-key: <tumhari-key>" "https://api.divyabhav.tech/v1/geo/cities?q=h
 4. **Environment Variable** add karo:
    - `NEXT_PUBLIC_SITE_URL` = tumhara asli URL, jaise `https://divya-bhakti.vercel.app`
      (ye SEO canonical, sitemap aur share preview ke liye zaroori hai — `.env.example` dekho)
+   - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` = Google login ke liye (neeche "Google login + sync" dekho)
+   - `NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL` = `/privacy` page ka sampark email
 5. **Deploy** dabao. 1–2 minute mein site live hogi.
 6. Phone par site kholo → Android par "ऐप इंस्टॉल करें" banner aayega; iPhone par
    Safari → Share → **Add to Home Screen**.
@@ -97,6 +99,33 @@ curl -H "x-api-key: <tumhari-key>" "https://api.divyabhav.tech/v1/geo/cities?q=h
 
 Apna domain (jaise `divyabhakti.in`) baad mein Vercel → Settings → Domains se jud jayega;
 phir `NEXT_PUBLIC_SITE_URL` bhi naye domain se badal dena.
+
+## Google login + sync (Phase 2)
+
+Profile mein Google login jud gaya hai. Guest (bina login) app pehle jaisa
+local chalta hai; login karte hi naam/city/rashi/kundli/ghanti-jaap ginati
+AstroServ ke app-user API (`/v1/app/*`, Phase 1) se sync hoti hai — pehle
+login par phone ka purana data import ho jata hai, offline badlav kataar
+(queue) mein rehkar net aate hi chadh jate hain. AstroServ token browser
+JavaScript ko kabhi nahi milta: woh PWA server ki HttpOnly cookie
+(`db_session`, 30 din) mein rehta hai, saari call BFF `/api/app-auth/*` se
+jaati hain. Gopniyata policy `/privacy` par hai.
+
+**Chalu karne ke liye env (`.env.example` dekho):**
+
+```bash
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=<Google Cloud "Web" OAuth client ki ID>
+NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL=<privacy page par dikhne wala email>
+```
+
+Google Cloud Console mein OAuth client banate samay Authorized JavaScript
+origins mein `https://divyabhav.tech` aur local test ke liye
+`http://localhost:3000` daalna hai. Yahi Client ID AstroServ mein bhi
+audience ke roop mein set hona chahiye. Client ID `NEXT_PUBLIC_` hai — build/deploy ke samay set hona chahiye, badalne par redeploy zaroori hai.
+Client ID khaali rakho (ya hata do)
+toh login button band ho jayega aur guest app chalta rahega — yahi rollback hai.
+Backend par `/v1/app/*` abhi na ho toh bhi app tootta nahi, login par saaf
+Hindi sandesh aata hai.
 
 ## Kya-kya bana hai
 

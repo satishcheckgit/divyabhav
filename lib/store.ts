@@ -5,11 +5,19 @@ import { CITY_COOKIE, DEFAULT_CITY, parseCityCookie, serializeCityCookie, type C
 import { playBell } from "./bell";
 import { istParts } from "./greeting";
 import { recordActivityDate } from "./profile-dynamic";
+import type { AuthUser } from "./app-sync";
+
+export type { AuthUser };
+export type AuthStatus = "unknown" | "guest" | "logged-in";
+export type SyncStatus = "idle" | "syncing" | "synced" | "pending" | "error";
 
 export type ProfileKundli = {
   name: string; birthDate: string; birthTime: string; place: string;
   lagna: string; moonSign: string; nakshatra: string;
   source: "astroserv" | "sample";
+  // Janm sthan ke nirdeshank (login sync ke liye, additive —
+  // purane saved kundli mein na hon toh bhi chalega)
+  lat?: number; lon?: number; timezone?: string;
 };
 
 export type Booking = {
@@ -70,6 +78,14 @@ type State = {
   setProfileKundli: (k: ProfileKundli) => void;
   myRashiSlug: string | null;
   setMyRashiSlug: (slug: string) => void;
+  // login/sync (additive — guest mein authUser null, sab pehle jaisa;
+  // asal session HttpOnly cookie mein hai, ye sirf dikhane ke liye)
+  authUser: AuthUser | null;
+  authStatus: AuthStatus;
+  syncStatus: SyncStatus;
+  lastSyncedAt: number | null;
+  setAuth: (user: AuthUser | null, status: AuthStatus) => void;
+  setSyncStatus: (status: SyncStatus, at?: number) => void;
   // toast
   toast: string | null;
   showToast: (msg: string) => void;
@@ -149,6 +165,14 @@ export const useStore = create<State>()(
       myRashiSlug: null,
       setMyRashiSlug: (myRashiSlug) => set({ myRashiSlug }),
 
+      authUser: null,
+      authStatus: "unknown",
+      syncStatus: "idle",
+      lastSyncedAt: null,
+      setAuth: (authUser, authStatus) => set({ authUser, authStatus }),
+      setSyncStatus: (syncStatus, at) =>
+        set(at !== undefined ? { syncStatus, lastSyncedAt: at } : { syncStatus }),
+
       toast: null,
       showToast: (msg) => {
         set({ toast: msg });
@@ -170,6 +194,10 @@ export const useStore = create<State>()(
         userName: s.userName,
         profileKundli: s.profileKundli,
         myRashiSlug: s.myRashiSlug,
+        // Login wala naam/email turant dikhe, isliye persisted;
+        // asal jaanch har baar /api/app-auth/me se hoti hai.
+        authUser: s.authUser,
+        lastSyncedAt: s.lastSyncedAt,
       }) as State,
       // Cookie (server panchang) aur persisted city (header) hamesha ek:
       // localStorage saaf ho toh cookie wala city header mein aaye;

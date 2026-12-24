@@ -119,6 +119,18 @@ export function Toast() {
   return <div className="toast" role="status">{toast}</div>;
 }
 
+/** Login session jaanch + sync engine shuru (guest par kuch nahi hota). */
+export function AuthSync() {
+  useEffect(() => {
+    let cancelled = false;
+    import("@/lib/app-sync-client").then((m) => {
+      if (!cancelled) m.initAuthSync();
+    }).catch(() => { /* sync na chale toh guest app chalta rahe */ });
+    return () => { cancelled = true; };
+  }, []);
+  return null;
+}
+
 export function ThemeSync() {
   const dark = useStore((s) => s.dark);
   useEffect(() => {

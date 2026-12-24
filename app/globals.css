@@ -984,3 +984,47 @@ img { max-width: 100%; }
   .offer > div { flex-basis: 100%; }
   .coupon { margin-left: auto; }
 }
+
+/* ── Khata card (Google login/sync) + gopniyata page ──
+   Wahi responsive niyam: har flex bachcha min-width:0,
+   lamba email/naam kabhi card se bahar nahi, 320–430px saaf. */
+.auth-card { margin: 0 16px; padding: 16px; min-width: 0; overflow-wrap: break-word; }
+.auth-guest-text b { display: block; font-size: 16px; line-height: 1.4; }
+.auth-guest-text .muted { display: block; margin-top: 4px; line-height: 1.55; }
+.auth-google-btn { margin-top: 14px; min-height: 44px; max-width: 100%; overflow: hidden; }
+.auth-google-btn > div { max-width: 100%; }
+.auth-login-soon { margin-top: 12px; line-height: 1.55; }
+.auth-error { margin-top: 12px; color: var(--red); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.auth-user-row { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.auth-avatar {
+  flex: none; width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 22px; font-weight: 700;
+  background: var(--purple-soft); color: var(--purple);
+}
+[data-theme="dark"] .auth-avatar { color: #c4b5fd; }
+.auth-user-text { flex: 1 1 auto; min-width: 0; }
+.auth-user-text b { display: block; line-height: 1.4; overflow-wrap: break-word; }
+.auth-user-text .muted { display: block; margin-top: 2px; line-height: 1.5; }
+.auth-email { overflow-wrap: anywhere; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.auth-actions .btn { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+.auth-btn-ghost { border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+.auth-btn-danger { background: var(--red); color: #fff; }
+.auth-btn-danger-ghost { border: 1.5px solid var(--red); background: var(--surface); color: var(--red); }
+.auth-delete-confirm { margin-top: 14px; padding: 14px; border: 1.5px solid var(--red); border-radius: var(--radius); min-width: 0; }
+.auth-delete-confirm b { display: block; line-height: 1.4; }
+.auth-delete-confirm .muted { display: block; margin-top: 4px; line-height: 1.55; }
+.auth-privacy-line { margin-top: 14px; line-height: 1.55; }
+.auth-privacy-line a { color: var(--purple); font-weight: 600; }
+[data-theme="dark"] .auth-privacy-line a { color: #c4b5fd; }
+@media (max-width: 360px) {
+  .auth-card { padding: 14px; }
+  .auth-avatar { width: 46px; height: 46px; font-size: 20px; }
+  .auth-actions .btn { flex: 1 1 100%; }
+}
+.privacy-article { min-width: 0; overflow-wrap: break-word; padding-bottom: 24px; }
+.privacy-article a { color: var(--purple); font-weight: 600; }
+[data-theme="dark"] .privacy-article a { color: #c4b5fd; }
+.privacy-list { margin: 10px 0 0 20px; font-size: 16px; line-height: 1.65; }
+.privacy-list li { margin-top: 6px; overflow-wrap: break-word; }
+.privacy-contact { overflow-wrap: anywhere; }

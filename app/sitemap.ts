@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/rashifal", 0.9),
     entry("/puja", 0.9),
     entry("/kundli", 0.8),
+    entry("/privacy", 0.5, "monthly"),
     ...RASHIS.map((r) => entry(`/rashifal/${r.slug}`, 0.85)),
     ...TRACKS.map((t) => entry(`/${t.kind}/${t.slug}`, 0.85, "weekly")),
     ...PUJAS.map((p) => entry(`/puja/${p.slug}`, 0.8, "weekly")),
