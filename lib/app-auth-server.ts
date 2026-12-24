@@ -142,17 +142,86 @@ function cleanKundli(body: Record<string, unknown>): Record<string, unknown> | n
   return out;
 }
 
+/* ── Saved kundlis (parivar ki, adhiktam 5 — ginati backend ki) ──
+ * Contract: GET/POST /v1/app/kundlis, GET/DELETE/PATCH /v1/app/kundlis/:id
+ * Kundli {id,label,birth:{name?,birthDate,birthTime,birthPlace,lat,lon},
+ *         result:{poora PWA kundli result},isPrimary,createdAt,updatedAt} */
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const KUNDLI_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
+
+function cleanBirth(v: unknown): Record<string, unknown> | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const b = v as Record<string, unknown>;
+  if (typeof b.birthDate !== "string" || !DATE_RE.test(b.birthDate)) return null;
+  if (typeof b.birthTime !== "string" || !TIME_RE.test(b.birthTime)) return null;
+  if (typeof b.lat !== "number" || !Number.isFinite(b.lat) || b.lat < -66 || b.lat > 66) return null;
+  if (typeof b.lon !== "number" || !Number.isFinite(b.lon) || b.lon < -180 || b.lon > 180) return null;
+  const s = (x: unknown, max: number) => (typeof x === "string" ? x.trim().slice(0, max) : "");
+  const name = s(b.name, 80);
+  return {
+    ...(name ? { name } : {}),
+    birthDate: b.birthDate,
+    birthTime: b.birthTime,
+    birthPlace: s(b.birthPlace, 120) || "भारत",
+    lat: b.lat,
+    lon: b.lon,
+  };
+}
+
+/** Result poora jaata hai, par aakar jaanch kar — namuna khate mein nahi. */
+function cleanResult(v: unknown): Record<string, unknown> | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const r = v as Record<string, unknown>;
+  if (r.source !== "astroserv") return null;
+  if (!Array.isArray(r.houses) || r.houses.length !== 12) return null;
+  if (JSON.stringify(r).length > 32_768) return null;
+  return r;
+}
+
+function cleanKundliSave(
+  body: Record<string, unknown>,
+  partial: boolean
+): Record<string, unknown> | null {
+  const out: Record<string, unknown> = {};
+  if (body.label !== undefined) {
+    if (typeof body.label !== "string" || body.label.length > 60) return null;
+    if (body.label.trim()) out.label = body.label.trim();
+  }
+  if (body.birth !== undefined) {
+    const birth = cleanBirth(body.birth);
+    if (!birth) return null;
+    out.birth = birth;
+  } else if (!partial) return null;
+  if (body.result !== undefined) {
+    const result = cleanResult(body.result);
+    if (!result) return null;
+    out.result = result;
+  } else if (!partial) return null;
+  if (body.isPrimary !== undefined) {
+    if (typeof body.isPrimary !== "boolean") return null;
+    out.isPrimary = body.isPrimary;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 export type AppAuthAction =
   | "google" | "me" | "logout" | "deleteMe"
   | "profileGet" | "profilePatch" | "kundliPut"
-  | "activityGet" | "activityPost" | "import";
+  | "activityGet" | "activityPost" | "import"
+  | "kundlisGet" | "kundlisPost"
+  | "kundliGet" | "kundliDelete" | "kundliPatch";
+
+const READ_ACTIONS: AppAuthAction[] = [
+  "me", "profileGet", "activityGet", "kundlisGet", "kundliGet",
+];
 
 export async function handleAppAuth(
   req: NextRequest,
-  action: AppAuthAction
+  action: AppAuthAction,
+  id?: string
 ): Promise<NextResponse> {
   const token = readSessionToken(req.headers.get("cookie"));
-  const isMutation = action !== "me" && action !== "profileGet" && action !== "activityGet";
+  const isMutation = !READ_ACTIONS.includes(action);
   if (isMutation) {
     const blocked = mutationGuard(req);
     if (blocked) return blocked;
@@ -286,6 +355,44 @@ export async function handleAppAuth(
         await astroAppRequest({
           baseUrl: BASE_URL, path: `/v1/app/activity/${kind}`, method: "POST",
           token, body: { count }, context: "session",
+        }),
+        true
+      );
+    }
+
+    case "kundlisGet":
+    case "kundlisPost":
+    case "kundliGet":
+    case "kundliDelete":
+    case "kundliPatch": {
+      if (!token) return json({ error: "लॉगिन नहीं है।" }, 401);
+      const single = action === "kundliGet" || action === "kundliDelete" || action === "kundliPatch";
+      if (single && (!id || !KUNDLI_ID_RE.test(id))) {
+        return json({ error: "कुंडली नहीं मिली।" }, 404);
+      }
+      const path = single
+        ? `/v1/app/kundlis/${encodeURIComponent(id as string)}`
+        : "/v1/app/kundlis";
+      const method =
+        action === "kundlisPost" ? "POST"
+        : action === "kundliDelete" ? "DELETE"
+        : action === "kundliPatch" ? "PATCH"
+        : "GET";
+      let body: Record<string, unknown> | undefined;
+      if (action === "kundlisPost" || action === "kundliPatch") {
+        const parsed = await readJsonBody(req, 65_536);
+        if (!parsed.ok) return parsed.res;
+        const clean = cleanKundliSave(parsed.body, action === "kundliPatch");
+        if (!clean) return json({ error: "कुंडली जानकारी सही नहीं मिली।" }, 400);
+        body = clean;
+      }
+      // Backend ka Hindi sandesh + asal status aage (5 poori, na mili, aadi).
+      return upstreamJson(
+        await astroAppRequest({
+          baseUrl: BASE_URL, path, method, token, body,
+          context: "session",
+          passthroughHindiError: true,
+          notFoundError: single ? "कुंडली नहीं मिली।" : undefined,
         }),
         true
       );

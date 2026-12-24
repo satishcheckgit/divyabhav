@@ -118,6 +118,13 @@ export async function astroAppRequest(opts: {
   fetchImpl?: FetchImpl;
   timeoutMs?: number;
   context?: "google" | "session" | "generic";
+  /**
+   * Kundli-save jaise route: backend ka Hindi sandesh aur asal
+   * status user tak jaye (jaise "5 कुंडली पूरी हो गईं" 409).
+   * Sirf Devanagari wala chhota sandesh; 401 hamesha session wala.
+   */
+  passthroughHindiError?: boolean;
+  notFoundError?: string;
 }): Promise<UpstreamResult> {
   const fetchImpl = opts.fetchImpl ?? (globalThis.fetch as unknown as FetchImpl);
   const headers: Record<string, string> = { accept: "application/json" };
@@ -143,6 +150,24 @@ export async function astroAppRequest(opts: {
     data = null; // khaali/JSON-nahi jawab (jaise 204) bhi chalega
   }
   if (!res.ok) {
+    if (opts.passthroughHindiError && res.status !== 401 && res.status !== 403) {
+      const raw =
+        data && typeof data === "object" && !Array.isArray(data)
+          ? (data as Record<string, unknown>).error
+          : null;
+      if (typeof raw === "string" && raw.trim() && raw.length <= 200 &&
+          /[ऀ-ॿ]/.test(raw)) {
+        return {
+          ok: false,
+          status: Math.min(599, Math.max(400, res.status)),
+          error: raw.trim(),
+          upstreamStatus: res.status,
+        };
+      }
+      if (res.status === 404 && opts.notFoundError) {
+        return { ok: false, status: 404, error: opts.notFoundError, upstreamStatus: 404 };
+      }
+    }
     const mapped = hindiErrorFor(res.status, opts.context);
     return { ok: false, status: mapped.status, error: mapped.error, upstreamStatus: res.status };
   }

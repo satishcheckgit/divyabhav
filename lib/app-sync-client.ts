@@ -36,6 +36,7 @@ import {
   type MeData,
   type SyncQueue,
 } from "./app-sync";
+import { autoSavePendingKundli } from "./kundli-save-client";
 
 const QUEUE_KEY = "divya-bhakti-sync-queue";
 const importFlagKey = (userId: string) => `divya-bhakti-imported-${userId}`;
@@ -293,6 +294,10 @@ async function establishSession(me: MeData): Promise<void> {
   applyServerData({ user, profile, activity, isNewUser: me.isNewUser }, { applyProfile });
   establishedUserId = userId;
 
+  // Login se pehle bani kundli bina dobara banaye khate mein,
+  // aur saved list taaza (peeche, screen nahi rukti).
+  void autoSavePendingKundli();
+
   if (queue && queueHasWork(queue)) {
     setSync("pending");
     void flushQueueNow();
@@ -384,7 +389,7 @@ export function initAuthSync(): void {
   refreshTrackers();
   watchStore();
   window.addEventListener("online", () => {
-    if (establishedUserId) void flushQueueNow();
+    if (establishedUserId) { void flushQueueNow(); void autoSavePendingKundli(); }
     else void restoreSession();
   });
   document.addEventListener("visibilitychange", () => {
@@ -420,6 +425,7 @@ export async function logout(): Promise<void> {
   establishedUserId = null;
   currentUserId = null;
   queue = null;
+  useStore.getState().setSavedKundlis([]);
   useStore.getState().setAuth(null, "guest");
   setSync("idle");
   refreshTrackers();
@@ -439,6 +445,7 @@ export async function deleteAccount(): Promise<void> {
     localStorage.removeItem(QUEUE_KEY);
     if (userId) localStorage.removeItem(importFlagKey(userId));
   } catch { /* ignore */ }
+  useStore.getState().setSavedKundlis([]);
   useStore.getState().setAuth(null, "guest");
   setSync("idle");
   refreshTrackers();

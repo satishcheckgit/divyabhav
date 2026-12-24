@@ -10,6 +10,12 @@ import {
   DEFAULT_LOGIN_PROMPT_STATE, dismissLoginPrompt, markWelcomeSeen,
   normalizeLoginPromptState, type LoginPromptState, type LoginPromptTrigger,
 } from "./login-prompt";
+import {
+  normalizeGuestKundli, normalizePendingKundliSave, normalizeSavedKundlis,
+  type GuestKundliCache, type PendingKundliSave, type SavedKundli,
+} from "./kundli-save";
+
+export type { GuestKundliCache, PendingKundliSave, SavedKundli };
 
 export type { AuthUser };
 export type AuthStatus = "unknown" | "guest" | "logged-in";
@@ -80,6 +86,15 @@ type State = {
   setUserName: (name: string) => void;
   profileKundli: ProfileKundli | null;
   setProfileKundli: (k: ProfileKundli) => void;
+  // kundli save flow (additive, persisted): guest ki muft kundli
+  // poori phone par, khate ki saved list ka cache (offline dikhe),
+  // aur login hote hi chadhne wali pending kundli.
+  guestKundli: GuestKundliCache | null;
+  setGuestKundli: (k: GuestKundliCache | null) => void;
+  savedKundlis: SavedKundli[];
+  setSavedKundlis: (list: SavedKundli[]) => void;
+  pendingKundliSave: PendingKundliSave | null;
+  setPendingKundliSave: (p: PendingKundliSave | null) => void;
   myRashiSlug: string | null;
   setMyRashiSlug: (slug: string) => void;
   // login/sync (additive — guest mein authUser null, sab pehle jaisa;
@@ -170,6 +185,12 @@ export const useStore = create<State>()(
       setUserName: (userName) => set({ userName }),
       profileKundli: null,
       setProfileKundli: (profileKundli) => set({ profileKundli }),
+      guestKundli: null,
+      setGuestKundli: (guestKundli) => set({ guestKundli }),
+      savedKundlis: [],
+      setSavedKundlis: (savedKundlis) => set({ savedKundlis }),
+      pendingKundliSave: null,
+      setPendingKundliSave: (pendingKundliSave) => set({ pendingKundliSave }),
       myRashiSlug: null,
       setMyRashiSlug: (myRashiSlug) => set({ myRashiSlug }),
 
@@ -205,6 +226,9 @@ export const useStore = create<State>()(
         city: s.city,
         userName: s.userName,
         profileKundli: s.profileKundli,
+        guestKundli: s.guestKundli,
+        savedKundlis: s.savedKundlis,
+        pendingKundliSave: s.pendingKundliSave,
         myRashiSlug: s.myRashiSlug,
         // Login wala naam/email turant dikhe, isliye persisted;
         // asal jaanch har baar /api/app-auth/me se hoti hai.
@@ -218,6 +242,11 @@ export const useStore = create<State>()(
       onRehydrateStorage: () => (state) => {
         if (!state) return;
         state.loginPrompt = normalizeLoginPromptState(state.loginPrompt);
+        // Purane saved store mein ye field na hon/kharab hon toh
+        // surakshit khaali se shuru — baaki data jaise ka taisa.
+        state.guestKundli = normalizeGuestKundli(state.guestKundli);
+        state.savedKundlis = normalizeSavedKundlis(state.savedKundlis);
+        state.pendingKundliSave = normalizePendingKundliSave(state.pendingKundliSave);
         if (typeof document === "undefined") return;
         const raw = document.cookie
           .split("; ")

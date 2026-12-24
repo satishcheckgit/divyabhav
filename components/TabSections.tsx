@@ -8,8 +8,12 @@ import type { PanchangData } from "@/lib/data";
 import type { City } from "@/lib/city";
 import type { KundliResult } from "@/lib/kundli-map";
 import { useStore } from "@/lib/store";
-import NorthKundliChart from "./NorthKundliChart";
-import { KundliLoginPrompt } from "./LoginPrompt";
+import KundliResultView from "./KundliResultView";
+import { KundliGateSheet, KundliLoginPrompt } from "./LoginPrompt";
+import {
+  decideGuestKundli, guestCacheFrom, pendingFrom, type KundliBirth,
+} from "@/lib/kundli-save";
+import { saveKundliToAccount } from "@/lib/kundli-save-client";
 import { RASHIS } from "@/lib/data";
 import {
   DAY_PARTS, buildBirthDate, buildBirthTime, onlyDigits,
@@ -71,6 +75,9 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
   const [birthCity, setBirthCity] = useState<City | null>(null);
   const [suggestions, setSuggestions] = useState<City[]>([]);
   const [result, setResult] = useState<KundliResult | null>(null);
+  const [resultBirth, setResultBirth] = useState<KundliBirth | null>(null);
+  const [saveNote, setSaveNote] = useState("");
+  const [gateOpen, setGateOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -187,6 +194,15 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
     setSuggestions([]);
   };
 
+  // Result screen par lagao + profile saar taaza (pehle jaisa).
+  const showResult = (data: KundliResult, birth: KundliBirth, city: City) => {
+    setResult(data);
+    setResultBirth(birth);
+    setProfileKundli({ name: birth.name ?? "", birthDate: birth.birthDate, birthTime: birth.birthTime, place: birth.birthPlace, lagna: data.lagna, moonSign: data.moonSign, nakshatra: data.nakshatra, source: data.source, lat: city.lat, lon: city.lon, timezone: city.timezone });
+    const rashi = RASHIS.find((r) => r.name === data.moonSign);
+    if (rashi) setMyRashiSlug(rashi.slug);
+  };
+
   const generate = async () => {
     if (loading) return;
     setAttempted(true);
@@ -194,9 +210,37 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
     if (!timeResult.ok) { focusBox(3); return; }
     const dob = dateResult.value;
     const tob = timeResult.value;
-    setError("");
-    setLoading(true);
     const city = birthCity ?? defaultCity;
+    const birth: KundliBirth = {
+      ...(name.trim() ? { name: name.trim() } : {}),
+      birthDate: dob,
+      birthTime: tob,
+      birthPlace: city.nameHi,
+      lat: city.lat,
+      lon: city.lon,
+    };
+    const store = useStore.getState();
+    const decision = decideGuestKundli({
+      authStatus: store.authStatus,
+      guest: store.guestKundli,
+      nextBirth: birth,
+    });
+    // Wahi janm dobara: phone wali kundli turant, API call nahi.
+    if (decision === "cached" && store.guestKundli) {
+      setError("");
+      setSaveNote("");
+      showResult(store.guestKundli.result, store.guestKundli.birth, city);
+      showToast("🔮 आपकी कुंडली तैयार है");
+      return;
+    }
+    // Guest ki dusri alag kundli: login gate, pehli kundli/form surakshit.
+    if (decision === "gate") {
+      setGateOpen(true);
+      return;
+    }
+    setError("");
+    setSaveNote("");
+    setLoading(true);
     try {
       const res = await fetch("/api/kundli", {
         method: "POST",
@@ -216,11 +260,27 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
         setError(data.error || "कुंडली नहीं बन पाई, थोड़ी देर बाद फिर प्रयास करें।");
         return;
       }
-      setResult(data);
-      setProfileKundli({ name: name.trim(), birthDate: dob, birthTime: tob, place: city.nameHi, lagna: data.lagna, moonSign: data.moonSign, nakshatra: data.nakshatra, source: data.source, lat: city.lat, lon: city.lon, timezone: city.timezone });
-      const rashi = RASHIS.find((r) => r.name === data.moonSign);
-      if (rashi) setMyRashiSlug(rashi.slug);
+      showResult(data, birth, city);
       showToast(data.source === "astroserv" ? "🔮 कुंडली तैयार है" : "🔮 नमूना कुंडली तैयार है");
+      // Namuna na ginati mein, na save mein (guestCacheFrom/pendingFrom null).
+      const pending = pendingFrom(birth, data);
+      if (!pending) return;
+      if (useStore.getState().authStatus === "logged-in") {
+        // Logged-in: khate mein auto-save (wahi janm update, dup nahi).
+        const outcome = await saveKundliToAccount(pending);
+        if (outcome.status === "saved" || outcome.status === "updated") {
+          setSaveNote("✓ कुंडली आपके खाते में सुरक्षित है — प्रोफ़ाइल में परिवार की कुंडली में देखें।");
+        } else {
+          // 5 poori / galti: result dikhta rahega, sandesh saath mein.
+          setSaveNote(outcome.message);
+          if (outcome.status === "error") useStore.getState().setPendingKundliSave(pending);
+        }
+      } else {
+        // Guest ki muft kundli: phone par poori + login par chadhne ko taiyaar.
+        const cache = guestCacheFrom(birth, data);
+        if (cache) useStore.getState().setGuestKundli(cache);
+        useStore.getState().setPendingKundliSave(pending);
+      }
     } catch {
       setError("संपर्क नहीं हो पाया, थोड़ी देर बाद फिर प्रयास करें।");
     } finally {
@@ -336,26 +396,24 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
         </button>
         {result && (
           <>
-            <NorthKundliChart result={result} name={name.trim() || "जातक"} placeLabel={placeLabel} />
-            {result.source === "astroserv" ? (
+            <KundliResultView
+              result={result}
+              name={(resultBirth?.name || name.trim()) || "जातक"}
+              placeLabel={resultBirth?.birthPlace || placeLabel}
+            />
+            {result.source === "astroserv" && (
               <>
-              <div className="card list-card" style={{ marginTop: 12 }}>
-                <div className="list-row"><b>लग्न</b><span className="end">{result.lagna}</span></div>
-                {result.moonSign && <div className="list-row"><b>चंद्र राशि</b><span className="end">{result.moonSign}</span></div>}
-                {result.sunSign && <div className="list-row"><b>सूर्य राशि</b><span className="end">{result.sunSign}</span></div>}
-                {result.nakshatra && <div className="list-row"><b>जन्म नक्षत्र</b><span className="end">{result.nakshatra}</span></div>}
-                {result.currentDasha && (
-                  <div className="list-row"><b>वर्तमान महादशा</b>
-                    <span className="end">{result.currentDasha.lord} · {result.currentDasha.endDate} तक</span></div>
-                )}
-                {result.mangalDosha && <div className="list-row"><b>मंगल दोष</b><span className="end">{result.mangalDosha}</span></div>}
-              </div>
+                {saveNote && <p className="kundli-save-note" role="status">{saveNote}</p>}
                 <KundliLoginPrompt />
               </>
-            ) : (
-              <p className="sample-note">{result.notice || "यह नमूना कुंडली है।"}</p>
             )}
           </>
+        )}
+        {gateOpen && (
+          <KundliGateSheet
+            onClose={() => setGateOpen(false)}
+            onAuthenticated={() => { setGateOpen(false); void generate(); }}
+          />
         )}
       </div>
     </section>

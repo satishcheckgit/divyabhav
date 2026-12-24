@@ -308,7 +308,7 @@ test("login UI: GIS script, client id na ho toh soochna, delete confirm", () => 
   assert.match(card, /हाँ, खाता मिटाएँ/);
   assert.match(card, /लॉगआउट/);
   assert.doesNotMatch(card, /आपका डेटा कैसे सुरक्षित रहता है/); // Satya: khata card ke neeche wali line hatayi
-  const screens = read("components/Screens.tsx");
+  const screens = read("components/Screens.tsx") + read("components/SavedKundlis.tsx");
   assert.match(screens, /href="\/privacy"/); // settings mein privacy link waisa hi
   assert.match(screens, /<AuthCard \/>/);
   assert.match(screens, /गोपनीयता नीति/);

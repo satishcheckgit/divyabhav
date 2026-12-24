@@ -9,6 +9,7 @@ import Install from "./Install";
 import AuthCard from "./AuthCard";
 import PujaCard from "./PujaCard";
 import { KundliForm, PanchangDetails } from "./TabSections";
+import SavedKundlis from "./SavedKundlis";
 import type { Greeting } from "@/lib/greeting";
 import type { HomeEventTheme } from "@/lib/home-events";
 import type { VratCalendarItem } from "@/lib/vrat-calendar";
@@ -174,7 +175,7 @@ export function ProfileScreen({
   nextVrats?: VratCalendarItem[];
   todayIso?: string;
 }) {
-  const { bookings, dark, toggleDark, jaapRounds, jaap, bellCount, activityDates, showToast, city, setCityPickerOpen, userName, setUserName, profileKundli, myRashiSlug, setMyRashiSlug } = useStore();
+  const { bookings, dark, toggleDark, jaapRounds, jaap, bellCount, activityDates, showToast, city, setCityPickerOpen, userName, setUserName, myRashiSlug, setMyRashiSlug } = useStore();
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(userName);
   const myRashi = rashis.find((r) => r.slug === myRashiSlug) ?? null;
@@ -284,25 +285,7 @@ export function ProfileScreen({
         )}
       </section>
 
-      <section className="profile-section" aria-label="मेरी कुंडली">
-        <div className="section"><div className="section-head"><h2>मेरी कुंडली</h2><Link href="/kundli">कुंडली देखें</Link></div></div>
-        {profileKundli ? (
-          <Link href="/kundli" className="card profile-info-card">
-            <span className="profile-info-ico" aria-hidden>🔮</span>
-            <span className="profile-info-text">
-              <b>लग्न {profileKundli.lagna || "—"} · चंद्र राशि {profileKundli.moonSign || "—"}</b>
-              <span className="muted small">जन्म नक्षत्र {profileKundli.nakshatra || "—"} · {profileKundli.birthDate} · {profileKundli.place}{profileKundli.source === "sample" ? " · नमूना" : ""}</span>
-            </span>
-            <span className="end" aria-hidden>›</span>
-          </Link>
-        ) : (
-          <div className="card profile-info-card profile-cta-card">
-            <span className="profile-info-ico" aria-hidden>🔮</span>
-            <span className="profile-info-text"><b>अपनी जन्म कुंडली बनाएँ</b><span className="muted small">एक बार बनाएँ, लग्न-राशि-नक्षत्र यहाँ दिखेगा</span></span>
-            <Link href="/kundli" className="btn btn-purple end">बनाएँ</Link>
-          </div>
-        )}
-      </section>
+      <SavedKundlis />
 
       <section className="profile-section" aria-label="आज का मेरा राशिफल">
         <div className="section"><div className="section-head"><h2>आज का मेरा राशिफल</h2><Link href="/rashifal">सभी राशियाँ</Link></div></div>

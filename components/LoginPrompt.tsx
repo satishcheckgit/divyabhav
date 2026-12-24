@@ -130,6 +130,86 @@ export default function LoginPrompt() {
   );
 }
 
+const KUNDLI_BENEFITS = [
+  "परिवार की 5 कुंडली तक सुरक्षित",
+  "हर फोन पर वही कुंडली",
+  "दोबारा बनाना नहीं पड़ेगा",
+];
+
+/**
+ * Guest dusri alag kundli banane jaye toh gate sheet.
+ * "अभी नहीं" par pehli kundli/form jaise ka taisa — kuch nahi mitta.
+ * Login hote hi sheet khud band (pending kundli khate mein chadh jati hai).
+ */
+export function KundliGateSheet({
+  onClose,
+  onAuthenticated,
+}: {
+  onClose: () => void;
+  onAuthenticated?: () => void;
+}) {
+  const authStatus = useStore((s) => s.authStatus);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const doneRef = useRef(false);
+
+  useEffect(() => {
+    if (authStatus === "logged-in" && !doneRef.current) {
+      doneRef.current = true;
+      if (onAuthenticated) onAuthenticated();
+      else onClose();
+    }
+  }, [authStatus, onClose, onAuthenticated]);
+
+  useEffect(() => {
+    trackLoginEvent("login_prompt_shown", { trigger: "kundli" });
+    const prevFocus = document.activeElement as HTMLElement | null;
+    sheetRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      prevFocus?.focus?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <>
+      <div className="scrim login-scrim" onClick={onClose} aria-hidden />
+      <div
+        ref={sheetRef}
+        className="sheet login-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="एक कुंडली बन चुकी है"
+        tabIndex={-1}
+      >
+        <div className="grabber" aria-hidden />
+        <div className="login-sheet-diya" aria-hidden>🔒</div>
+        <h2 className="login-sheet-title">एक कुंडली बन चुकी है</h2>
+        <p className="login-sheet-sub">और कुंडली बनाने के लिए लॉगिन करें</p>
+        <ul className="login-benefits">
+          {KUNDLI_BENEFITS.map((b) => (
+            <li key={b}><span aria-hidden>✓</span>{b}</li>
+          ))}
+        </ul>
+        {GOOGLE_CLIENT_ID ? (
+          <GoogleLoginButton source="prompt-kundli-gate" />
+        ) : (
+          <p className="muted small" style={{ marginTop: 18 }}>
+            Google लॉगिन जल्द आ रहा है — तब तक आपकी पहली कुंडली इसी फोन में सुरक्षित है।
+          </p>
+        )}
+        <button type="button" className="login-skip" onClick={onClose}>
+          अभी नहीं
+        </button>
+      </div>
+    </>
+  );
+}
+
 /** Kundli result ke neeche sahi-samay wala card (sirf asli kundli, guest). */
 export function KundliLoginPrompt() {
   const authStatus = useStore((s) => s.authStatus);
@@ -162,9 +242,9 @@ export function KundliLoginPrompt() {
   };
   return (
     <div className="login-kundli-prompt" role="group" aria-label="कुंडली सुरक्षित रखें">
-      <b>आपकी कुंडली तैयार है</b>
+      <b>इसे सुरक्षित रखें, हर फोन पर पाएँ</b>
       <span className="muted small">
-        इसे सुरक्षित रखें? लॉगिन करने पर कुंडली हर फोन पर मिलेगी।
+        लॉगिन करते ही यह कुंडली आपके खाते में सुरक्षित हो जाएगी — दोबारा बनाना नहीं पड़ेगा।
       </span>
       <div className="login-kundli-actions">
         <div className="login-kundli-btn">

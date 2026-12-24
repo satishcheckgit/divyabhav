@@ -3,7 +3,7 @@
    cache/offline fallback; static assets & audio cache-first. */
 /* Version badhane se purani cache saaf hoti hai — CSS/JS badle toh
    ye bhi badhao, warna purani shell/style atki reh sakti hai. */
-const VERSION = "divya-bhav-v6";
+const VERSION = "divya-bhav-v7";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PRECACHE = [

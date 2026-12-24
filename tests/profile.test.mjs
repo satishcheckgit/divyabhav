@@ -18,7 +18,7 @@ test("profile: kundli bante hi profile mein save hoti hai", () => {
 });
 
 test("profile: header, kundli, rashifal, yatra, vrat, booking, settings", () => {
-  const s = read("components/Screens.tsx");
+  const s = read("components/Screens.tsx") + read("components/SavedKundlis.tsx");
   for (const label of ["मेरी कुंडली", "आज का मेरा राशिफल", "मेरी भक्ति यात्रा", "आने वाला व्रत-त्योहार", "मेरी पूजा बुकिंग", "सेटिंग्स", "डार्क थीम", "मेरा शहर"]) {
     assert.ok(s.includes(label), label);
   }
@@ -41,7 +41,7 @@ test("profile responsive: btn-purple width:100% flex row mein overflow na kare",
   // Chhoti screen: kundli CTA + install button neeche poori chaudi
   assert.match(css, /@media \(max-width: 380px\) \{[^}]*\.profile-cta-card \{ flex-wrap: wrap; \}/s);
   assert.match(css, /\.profile-install \.install-bar:has\(\.btn\)/);
-  const s = read("components/Screens.tsx");
+  const s = read("components/Screens.tsx") + read("components/SavedKundlis.tsx");
   assert.match(s, /profile-info-card profile-cta-card/);
   assert.match(s, /className="profile-install"/);
 });

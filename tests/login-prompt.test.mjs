@@ -52,7 +52,7 @@ test("purana/kharab persisted state surakshit", () => {
 test("login flow bandobast: sheet, kundli card, funnel, responsive CSS", () => {
   const prompt = read("components/LoginPrompt.tsx");
   for (const label of ["दिव्य भाव में स्वागत है", "अपनी भक्ति यात्रा सुरक्षित रखें",
-    "अभी नहीं, पहले दर्शन करें", "आपकी कुंडली तैयार है", "इसे सुरक्षित रखें",
+    "अभी नहीं, पहले दर्शन करें", "इसे सुरक्षित रखें, हर फोन पर पाएँ", "इसे सुरक्षित रखें",
     'role="dialog"', "aria-modal", "Escape", "login_prompt_shown", "login_prompt_dismissed"]) {
     assert.ok(prompt.includes(label), label);
   }
