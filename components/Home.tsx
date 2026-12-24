@@ -116,7 +116,10 @@ export default function Home({
       <div
         className="home-themed-block"
         data-event-theme={eventTheme?.id}
+        data-wallpaper={eventTheme?.theme.wallpaper.pattern}
         style={eventTheme ? ({
+          "--wallpaper-from": eventTheme.theme.wallpaper.from,
+          "--wallpaper-to": eventTheme.theme.wallpaper.to,
           "--page-from": eventTheme.theme.pageFrom,
           "--page-to": eventTheme.theme.pageTo,
           "--page-text": eventTheme.theme.pageText,
@@ -124,6 +127,9 @@ export default function Home({
           "--page-accent": eventTheme.theme.pageAccent,
         } as React.CSSProperties) : undefined}
       >
+      {eventTheme?.theme.wallpaper.pattern === "snow" && (
+        <span className="theme-snow" aria-hidden="true" />
+      )}
       <header
         className="header"
         data-event-theme={eventTheme?.id}

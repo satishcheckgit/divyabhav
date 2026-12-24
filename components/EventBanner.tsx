@@ -21,8 +21,9 @@ const DEITY_EMOJI: Record<string, string> = {
 
 export default function EventBanner({ event }: { event: HomeEventTheme | null }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [leftFailed, setLeftFailed] = useState(false);
   const src = event ? heroImageFor(event) : "";
-  useEffect(() => { setImgFailed(false); }, [src]);
+  useEffect(() => { setImgFailed(false); setLeftFailed(false); }, [src, event?.leftArt?.src]);
   if (!event) return null;
   const emoji = DEITY_EMOJI[event.deity ?? ""] ?? "🛕";
 
@@ -33,6 +34,21 @@ export default function EventBanner({ event }: { event: HomeEventTheme | null })
         {event.dateLabel && <span className="event-hero-date">{event.dateLabel}</span>}
         <span className="event-hero-line">{event.greetingLine}</span>
       </span>
+      {event.leftArt && !leftFailed && (
+        /* Baayein saathi aakriti (Santa) — dead space bhare, text
+           se takraye nahi; file na ho toh chup-chaap gayab */
+        <Image
+          src={event.leftArt.src}
+          alt=""
+          aria-hidden
+          className="event-hero-left-art"
+          width={605}
+          height={800}
+          sizes="96px"
+          decoding="async"
+          onError={() => setLeftFailed(true)}
+        />
+      )}
       <span key={src} className="event-hero-media" aria-hidden={imgFailed || undefined}>
         {!imgFailed ? (
           /* next/image: asal file 800x1000 hai par dikhti ~360px

@@ -72,6 +72,7 @@ type DeityTemplate = {
 
 const dark = (gradientFrom: string, gradientTo: string, accent: string, pageAccent = accent): EventThemeTokens => ({
   gradientFrom, gradientTo, accent,
+  wallpaper: { from: gradientTo, to: gradientFrom, pattern: "motif" },
   text: "#ffffff", muted: "rgba(255,255,255,0.88)",
   iconBg: "rgba(255,255,255,0.18)", underline: "#ffffff",
   pageFrom: gradientTo, pageTo: gradientFrom,
@@ -80,6 +81,7 @@ const dark = (gradientFrom: string, gradientTo: string, accent: string, pageAcce
 
 const light = (gradientFrom: string, gradientTo: string, accent: string, pageAccent = accent): EventThemeTokens => ({
   gradientFrom, gradientTo, accent,
+  wallpaper: { from: gradientFrom, to: gradientFrom, pattern: "motif" },
   text: "#1c1917", muted: "rgba(28,25,23,0.78)",
   iconBg: "rgba(255,255,255,0.55)", underline: "#1c1917",
   pageFrom: gradientFrom, pageTo: gradientFrom,

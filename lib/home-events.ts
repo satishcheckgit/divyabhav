@@ -25,7 +25,16 @@ export type MotifId =
   | "rakhi" | "peacock" | "modak" | "marigold" | "diya"
   | "sun-river" | "moon-diya" | "christmas-tree" | "fireworks";
 
+/** Saaf ek-rang wallpaper — sajawat kam, mahaul pakka (AI slop nahi).
+ *  pattern "snow" sirf Christmas; baaki par halka motif hi kaafi hai. */
+export type ThemeWallpaper = {
+  from: string;
+  to: string;
+  pattern: "snow" | "motif" | "none";
+};
+
 export type EventThemeTokens = {
+  wallpaper: ThemeWallpaper;
   gradientFrom: string;
   gradientTo: string;
   /** Page background wash (header se neeche poora page) — Blinkit-style */
@@ -64,6 +73,9 @@ export type HomeEventTheme = {
   ranges: DateRange[];
   /** Tyohar section ke 3-4 cards (reusable bandobast) */
   cards: FestivalCard[];
+  /** Baayein chhoti saathi aakriti (jaise Christmas par Santa) —
+   *  file na ho toh chup-chaap chhup jaati hai, layout nahi hilta */
+  leftArt?: { src: string; alt: string };
   /** Optional tasveer public/ mein, e.g. "/events/navratri.jpg" */
   image?: string;
   imageAlt?: string;
@@ -81,6 +93,7 @@ type LegacyEvent = { startDate: string; endDate: string };
 
 const dark = (gradientFrom: string, gradientTo: string, accent: string, pageAccent = accent): EventThemeTokens => ({
   gradientFrom, gradientTo, accent,
+  wallpaper: { from: gradientTo, to: gradientFrom, pattern: "motif" },
   text: "#ffffff", muted: "rgba(255,255,255,0.88)",
   iconBg: "rgba(255,255,255,0.18)", underline: "#ffffff",
   // Themed block ka rang header se hi gehra rehta hai, safed card uspar tairte hain
@@ -90,6 +103,7 @@ const dark = (gradientFrom: string, gradientTo: string, accent: string, pageAcce
 
 const light = (gradientFrom: string, gradientTo: string, accent: string, pageAccent = accent): EventThemeTokens => ({
   gradientFrom, gradientTo, accent,
+  wallpaper: { from: gradientFrom, to: gradientFrom, pattern: "motif" },
   text: "#1c1917", muted: "rgba(28,25,23,0.78)",
   iconBg: "rgba(255,255,255,0.55)", underline: "#1c1917",
   // Halke theme mein block naram tint, text gehra — AA contrast
@@ -113,7 +127,7 @@ export const HOME_EVENTS: HomeEventTheme[] = [
   { id: "diwali", title: "दीपावली", greetingLine: "धनतेरस से भाई दूज · घर-आँगन दीपों से जगमगाए", motif: "diya", theme: dark("#1e1b4b", "#312e81", "#fbbf24"), ranges: [{ startDate: "2026-11-06", endDate: "2026-11-11" }, { startDate: "2027-10-27", endDate: "2027-11-01" }], cards: [{ title: "लक्ष्मी पूजा", subtitle: "धन-समृद्धि की विशेष पूजा", emoji: "🪔", href: "/puja/lakshmi-puja" }, { title: "आज का पंचांग", subtitle: "धनतेरस व लक्ष्मी मुहूर्त", emoji: "🌙", href: "/panchang/aaj" }, { title: "ॐ जय जगदीश हरे", subtitle: "आरती बोल सहित सुनें", emoji: "🎵", href: "/aarti/om-jai-jagdish-hare" }, { title: "आज का राशिफल", subtitle: "दीपों भरा दिन", emoji: "♏", href: "/rashifal" }], href: "/panchang" },
   { id: "chhath", title: "छठ पूजा", greetingLine: "छठी मैया की कृपा · सूर्य देव को अर्घ्य", motif: "sun-river", theme: light("#ffedd5", "#fcd34d", "#9a3412"), ranges: [{ startDate: "2026-11-13", endDate: "2026-11-16" }, { startDate: "2027-11-02", endDate: "2027-11-05" }], cards: [{ title: "आज का पंचांग", subtitle: "सूर्योदय-सूर्यास्त अर्घ्य समय", emoji: "☀️", href: "/panchang/aaj" }, { title: "सत्यनारायण कथा", subtitle: "छठी मैया की कृपा", emoji: "📖", href: "/puja/satyanarayan-katha" }, { title: "आज का राशिफल", subtitle: "सूर्य देव का आशीर्वाद", emoji: "♏", href: "/rashifal" }, { title: "मंत्र जाप", subtitle: "ॐ सूर्याय नमः", emoji: "📿", href: "/?cat=jaap" }], href: "/panchang" },
   { id: "dev-deepawali", title: "देव दीपावली · कार्तिक पूर्णिमा", greetingLine: "देवों की दीपावली · घाट दीपों से जगमगाए", motif: "moon-diya", theme: dark("#172554", "#1e3a8a", "#fcd34d"), ranges: [{ startDate: "2026-11-23", endDate: "2026-11-25" }, { startDate: "2027-11-13", endDate: "2027-11-15" }], cards: [{ title: "लाइव आरती", subtitle: "घाट की आरती में शामिल हों", emoji: "🪔", href: "/?cat=aarti" }, { title: "रुद्राभिषेक पूजा", subtitle: "काशी के देव की पूजा", emoji: "🔱", href: "/puja/rudrabhishek-puja" }, { title: "आज का पंचांग", subtitle: "कार्तिक पूर्णिमा मुहूर्त", emoji: "🌙", href: "/panchang/aaj" }, { title: "ॐ जय जगदीश हरे", subtitle: "आरती सुनें", emoji: "🎵", href: "/aarti/om-jai-jagdish-hare" }], href: "/panchang" },
-  { id: "christmas", title: "क्रिसमस", greetingLine: "शांति और प्रेम का त्योहार · घर में सुख-समृद्धि रहे", motif: "christmas-tree", theme: dark("#052e16", "#14532d", "#fbbf24"), ranges: [{ startDate: "2026-12-24", endDate: "2026-12-26" }, { startDate: "2027-12-24", endDate: "2027-12-26" }], cards: [{ title: "आज का पंचांग", subtitle: "दिन का शुभ समय", emoji: "🌙", href: "/panchang/aaj" }, { title: "लाइव आरती व भजन", subtitle: "शांति भरे भजन सुनें", emoji: "🎵", href: "/?cat=aarti" }, { title: "आज का राशिफल", subtitle: "प्रेम भरा दिन", emoji: "♑", href: "/rashifal" }, { title: "मंत्र जाप", subtitle: "मन की शांति के लिए", emoji: "📿", href: "/?cat=jaap" }], href: "/panchang" },
+  { id: "christmas", title: "क्रिसमस", greetingLine: "शांति और प्रेम का त्योहार · घर में सुख-समृद्धि रहे", motif: "christmas-tree", theme: { ...dark("#052e16", "#14532d", "#fbbf24"), wallpaper: { from: "#14532d", to: "#052e16", pattern: "snow" as const } }, leftArt: { src: "/events/christmas-santa.webp", alt: "सांता क्लॉज़" }, ranges: [{ startDate: "2026-12-24", endDate: "2026-12-26" }, { startDate: "2027-12-24", endDate: "2027-12-26" }], cards: [{ title: "आज का पंचांग", subtitle: "दिन का शुभ समय", emoji: "🌙", href: "/panchang/aaj" }, { title: "लाइव आरती व भजन", subtitle: "शांति भरे भजन सुनें", emoji: "🎵", href: "/?cat=aarti" }, { title: "आज का राशिफल", subtitle: "प्रेम भरा दिन", emoji: "♑", href: "/rashifal" }, { title: "मंत्र जाप", subtitle: "मन की शांति के लिए", emoji: "📿", href: "/?cat=jaap" }], href: "/panchang" },
   { id: "naya-saal", title: "नया साल", greetingLine: "नए वर्ष की हार्दिक शुभकामनाएँ · नया साल मंगलमय हो", motif: "fireworks", theme: dark("#2e1065", "#4c1d95", "#f0abfc"), ranges: [{ startDate: "2026-12-31", endDate: "2027-01-02" }, { startDate: "2027-12-31", endDate: "2028-01-02" }], cards: [{ title: "आज का राशिफल", subtitle: "नए साल की शुरुआत", emoji: "♑", href: "/rashifal" }, { title: "आज का पंचांग", subtitle: "साल का पहला शुभ दिन", emoji: "🌙", href: "/panchang/aaj" }, { title: "कुंडली बनाएँ", subtitle: "नए साल का संकल्प", emoji: "🔮", href: "/?cat=kundli" }, { title: "लाइव आरती", subtitle: "शुभ शुरुआत आरती से", emoji: "🪔", href: "/?cat=aarti" }], href: "/panchang" },
 ];
 

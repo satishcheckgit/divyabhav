@@ -527,7 +527,10 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
    Aam din wrapper par theme nahi — layout jaisa tha waisa. */
 .home-page { background: var(--bg); }
 .home-themed-block[data-event-theme] {
-  background: linear-gradient(180deg, var(--page-from), var(--page-to));
+  /* Saaf ek-rang wallpaper: upar halka, neeche gehra — ek hi rang
+     ka mahaul, sajawat kam. Token na ho toh purana page rang. */
+  background: linear-gradient(180deg, var(--wallpaper-from, var(--page-from)), var(--wallpaper-to, var(--page-to)));
+  position: relative;
   color: var(--page-text);
   border-radius: 0 0 28px 28px;
   box-shadow: 0 12px 28px rgba(28, 25, 23, 0.18);
@@ -631,6 +634,54 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .fest-card-sub { font-size: 13px; color: var(--muted); line-height: 1.58; }
 .fest-card-go { margin-top: auto; padding-top: 10px; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--purple); }
 [data-theme="dark"] .fest-card-go { color: #c4b5fd; }
+
+/* ── Theme wallpaper parat ──
+   Barf ke halke bindu sirf Christmas par; baaki tyoharon par
+   header motif hi kaafi hai. Bindu bahut halke hain taaki akshar
+   saaf padhe jayein — sajawat nahi, mahaul hai. */
+.theme-snow {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.5) 1.2px, transparent 1.6px),
+    radial-gradient(circle, rgba(255,255,255,0.32) 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(255,255,255,0.22) 1.6px, transparent 2px);
+  background-size: 110px 110px, 170px 170px, 240px 240px;
+  background-position: 12px 18px, 64px 90px, 130px 40px;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 96%);
+}
+.home-themed-block[data-event-theme] > .header,
+.home-themed-block[data-event-theme] > .install-bar,
+.home-themed-block[data-event-theme] > .fest-section { position: relative; z-index: 1; }
+/* Baayein saathi aakriti (Santa): hero ke neeche-baayein, chhoti,
+   bina dabbe/shadow/glow ke — dead space bhare, text na dhake */
+.event-hero-left-art {
+  position: absolute; left: 6px; bottom: -4px; z-index: 1;
+  width: clamp(56px, 18vw, 74px); height: auto;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 90%, transparent 100%);
+}
+@media (max-width: 360px) {
+  .event-hero-left-art { width: 58px; left: 4px; }
+}
+/* विशेष card theme ke rang mein ghule hue — safed dabbe nahi.
+   Page-text ki halki parat: gehre theme par safed-jhalak, halke
+   theme par gehri-jhalak; text page rangon par AA rehta hai. */
+.home-themed-block[data-event-theme] .fest-card {
+  background: color-mix(in srgb, var(--page-text) 11%, transparent);
+  border-color: color-mix(in srgb, var(--page-text) 16%, transparent);
+  color: var(--page-text);
+  box-shadow: none;
+}
+.home-themed-block[data-event-theme] .fest-card-sub { color: var(--page-muted); }
+.home-themed-block[data-event-theme] .fest-card-go { color: var(--page-accent); }
+.home-themed-block[data-event-theme] .fest-card-ico {
+  background: color-mix(in srgb, var(--page-text) 14%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-snow { animation: none; }
+}
 
 /* ── Vrat-tyohar calendar (/vrat-tyohar) ──
    Wahi saaf card/chip bhasha jo baaki app ki hai; peela sirf
