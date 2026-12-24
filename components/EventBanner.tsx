@@ -39,7 +39,9 @@ export default function EventBanner({ event }: { event: HomeEventTheme | null })
             src={src}
             alt={heroAltFor(event)}
             className="event-hero-img"
-            loading="lazy"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             onError={() => setImgFailed(true)}
           />
         ) : (

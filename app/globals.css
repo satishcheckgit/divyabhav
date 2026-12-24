@@ -213,6 +213,10 @@ button, .pressable { transition: transform 0.12s ease; }
 .cat-item { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 52px; min-height: 44px; font-size: 13px; font-weight: 600; padding-bottom: 8px; border-bottom: 2.5px solid transparent; background: none; border-top: none; border-left: none; border-right: none; cursor: pointer; color: inherit; font-family: inherit; transition: border-color 0.18s ease, transform 0.12s ease; }
 .cat-item:active { transform: scale(0.97); }
 .home-cat-panel { animation: cat-in 0.22s ease; }
+/* Neeche wale section screen par aane tak render na hon — Home
+   halka rahe, pehla tap na atke. Dikhne mein koi badlav nahi;
+   jagah ka andaza rakha hai taaki scroll na uchhle. */
+.home-cat-panel > section ~ section { content-visibility: auto; contain-intrinsic-size: auto 340px; }
 @keyframes cat-in { from { opacity: 0; transform: translateY(6px); } }
 .cat-item.active { border-bottom-color: var(--header-underline, #1c1917); }
 .cat-ico { width: 52px; height: 52px; border-radius: 50%; background: var(--header-icon-bg, rgba(255,255,255,0.5)); display: grid; place-items: center; font-size: 25px; }

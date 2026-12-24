@@ -65,7 +65,7 @@ test("login flow bandobast: sheet, kundli card, funnel, responsive CSS", () => {
   const store = read("lib/store.ts");
   assert.match(store, /loginPrompt: s\.loginPrompt/);
   assert.match(store, /normalizeLoginPromptState/);
-  const layout = read("app/layout.tsx");
+  const layout = read("components/LazyOverlays.tsx");
   assert.match(layout, /<LoginPrompt \/>/);
   const tab = read("components/TabSections.tsx");
   assert.match(tab, /<KundliLoginPrompt \/>/);

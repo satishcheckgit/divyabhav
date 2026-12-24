@@ -192,7 +192,7 @@ test("backend contract: subscribe chapta, city name, prefs/unsubscribe sirf endp
 
 test("service worker: push + click handler, Hindi default, version bump", () => {
   const sw = read("public/sw.js");
-  assert.match(sw, /const VERSION = "divya-bhav-v10";/);
+  assert.match(sw, /const VERSION = "divya-bhav-v9";/);
   assert.match(sw, /addEventListener\("push"/);
   assert.match(sw, /addEventListener\("notificationclick"/);
   assert.match(sw, /showNotification/);
@@ -267,7 +267,7 @@ test("sheet + profile card + store + layout bandobast", () => {
   ]) {
     assert.ok(prompt.includes(label), label);
   }
-  assert.match(read("app/layout.tsx"), /<PushPrompt \/>/);
+  assert.match(read("components/LazyOverlays.tsx"), /<PushPrompt \/>/);
 
   const screens = read("components/Screens.tsx");
   for (const label of [

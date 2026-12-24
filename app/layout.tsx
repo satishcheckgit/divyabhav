@@ -2,12 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans_Devanagari } from "next/font/google";
 import Link from "next/link";
 import { NavTracker } from "@/components/AppBar";
-import Booking from "@/components/Booking";
-import CityPicker from "@/components/CityPicker";
 import { AuthSync, ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
-import Player from "@/components/Player";
-import LoginPrompt from "@/components/LoginPrompt";
-import PushPrompt from "@/components/PushPrompt";
+import LazyOverlays from "@/components/LazyOverlays";
 import { SITE } from "@/lib/data";
 import "./globals.css";
 
@@ -68,14 +64,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </div>
         <NavTracker />
         <TabBar />
-        <Player />
-        <Booking />
-        <CityPicker />
         <Toast />
         <ThemeSync />
         <AuthSync />
-        <LoginPrompt />
-        <PushPrompt />
+        <LazyOverlays />
         <ServiceWorkerRegister />
       </body>
     </html>

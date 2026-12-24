@@ -122,11 +122,21 @@ export function Toast() {
 /** Login session jaanch + sync engine shuru (guest par kuch nahi hota). */
 export function AuthSync() {
   useEffect(() => {
+    // Sync engine idle samay mein — pehla tap/paint isse na atke.
     let cancelled = false;
-    import("@/lib/app-sync-client").then((m) => {
-      if (!cancelled) m.initAuthSync();
-    }).catch(() => { /* sync na chale toh guest app chalta rahe */ });
-    return () => { cancelled = true; };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      import("@/lib/app-sync-client").then((m) => {
+        if (!cancelled) m.initAuthSync();
+      }).catch(() => { /* sync na chale toh guest app chalta rahe */ });
+    };
+    const id = window.requestIdleCallback?.(start, { timeout: 3000 });
+    if (id === undefined) timer = setTimeout(start, 1000);
+    return () => {
+      cancelled = true;
+      if (id !== undefined) window.cancelIdleCallback?.(id);
+      if (timer) clearTimeout(timer);
+    };
   }, []);
   return null;
 }
@@ -146,7 +156,8 @@ export function ServiceWorkerRegister() {
   useEffect(() => {
     if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
     let refreshing = false;
-    navigator.serviceWorker.register("/sw.js").then((reg) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const register = () => navigator.serviceWorker.register("/sw.js").then((reg) => {
       reg.addEventListener("updatefound", () => {
         const sw = reg.installing;
         if (!sw) return;
@@ -157,9 +168,15 @@ export function ServiceWorkerRegister() {
         });
       });
     }).catch(() => {});
+    const idleId = window.requestIdleCallback?.(register, { timeout: 4000 });
+    if (idleId === undefined) timer = setTimeout(register, 1500);
     const onChange = () => { if (!refreshing) { refreshing = true; } };
     navigator.serviceWorker.addEventListener("controllerchange", onChange);
-    return () => navigator.serviceWorker.removeEventListener("controllerchange", onChange);
+    return () => {
+      if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+      if (timer) clearTimeout(timer);
+      navigator.serviceWorker.removeEventListener("controllerchange", onChange);
+    };
   }, [showToast]);
   return null;
 }

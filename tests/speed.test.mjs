@@ -32,3 +32,20 @@ test("city search cache 1 din, kundli no-store surakshit", () => {
   assert.match(astro, /24 \* 60 \* 60/);
   assert.match(astro, /birth-chart[\s\S]*cache: "no-store"/);
 });
+
+test("home pehla tap: bhaari overlay lazy, nav untouched", () => {
+  const layout = read("app/layout.tsx");
+  assert.match(layout, /LazyOverlays/);
+  assert.doesNotMatch(layout, /from "@\/components\/(Player|Booking|CityPicker|LoginPrompt|PushPrompt)"/);
+  const lazy = read("components/LazyOverlays.tsx");
+  for (const name of ["Player", "Booking", "CityPicker", "LoginPrompt", "PushPrompt"]) {
+    assert.match(lazy, new RegExp(`dynamic\\(\\(\\) => import\\("\\./${name}"\\), \\{ ssr: false \\}\\)`));
+  }
+  assert.match(lazy, /requestIdleCallback/);
+  assert.match(lazy, /neededNow/);
+  const home = read("components/Home.tsx");
+  assert.match(home, /dynamic\(\s*\(\) => import\("\.\/TabSections"\)/);
+  assert.doesNotMatch(home, /import \{ KundliForm, PanchangDetails \}/);
+  assert.match(read("app/globals.css"), /content-visibility: auto/);
+  assert.match(read("components/EventBanner.tsx"), /fetchPriority="high"/);
+});

@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PANCHANG, PUJAS, RASHIS, TRACKS, type PanchangData, type Rashi } from "@/lib/data";
@@ -12,7 +13,17 @@ import HeaderMotif from "./HeaderMotif";
 import { resolveEventTheme, type HomeEventTheme } from "@/lib/home-events";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
-import { KundliForm, PanchangDetails } from "./TabSections";
+// Kundli form / poora panchang sirf apne category tab par chahiye —
+// "sabhi" home ke pehle paint aur pehle tap par inka bojh nahi.
+// Jagah pehle se rakhi hai taaki load hote samay layout na hile.
+const KundliForm = dynamic(
+  () => import("./TabSections").then((m) => m.KundliForm),
+  { ssr: false, loading: () => <div aria-hidden style={{ minHeight: 420 }} /> },
+);
+const PanchangDetails = dynamic(
+  () => import("./TabSections").then((m) => m.PanchangDetails),
+  { ssr: false, loading: () => <div aria-hidden style={{ minHeight: 320 }} /> },
+);
 
 /**
  * Tyohar animation patti (category tabs ke neeche wale gole/motif)
@@ -41,7 +52,7 @@ export default function Home({
   /** /?theme=navratri preview id (Satya ke test ke liye) */
   themePreview?: string;
 }) {
-  const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, city, setCityPickerOpen, userName, dark } = useStore();
+  const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, city, setCityPickerOpen, userName } = useStore();
   // Greeting: server wala pehle, phir client har minute taaza karta hai
   // (subah→dopahar badle toh bina reload sahi abhivadan dikhe).
   const [greeting, setGreeting] = useState<Greeting>(() => serverGreeting ?? getGreeting());
@@ -49,29 +60,6 @@ export default function Home({
   const [eventTheme, setEventTheme] = useState<HomeEventTheme | null>(
     () => serverEventTheme ?? resolveEventTheme(serverTodayIso ?? istParts(new Date()).dateIso, themePreview),
   );
-  // Active festival theme ke hisaab se iOS/Android status bar + Safari chrome rang sync karo
-  useEffect(() => {
-    const applyThemeColor = (hex: string) => {
-      const existing = document.querySelectorAll('meta[name="theme-color"]');
-      existing.forEach((el) => el.remove());
-      const m = document.createElement("meta");
-      m.name = "theme-color";
-      m.content = hex;
-      document.head.appendChild(m);
-    };
-    const color = eventTheme?.theme.pageFrom || eventTheme?.theme.gradientFrom || "";
-    if (color) {
-      document.documentElement.dataset.eventThemeColor = color;
-      applyThemeColor(color);
-    } else {
-      delete document.documentElement.dataset.eventThemeColor;
-      applyThemeColor(dark ? "#141110" : "#f8cb46");
-    }
-    return () => {
-      delete document.documentElement.dataset.eventThemeColor;
-      applyThemeColor(useStore.getState().dark ? "#141110" : "#f8cb46");
-    };
-  }, [eventTheme, dark]);
   useEffect(() => {
     const tick = () => {
       const now = new Date();
