@@ -47,5 +47,44 @@ test("home pehla tap: bhaari overlay lazy, nav untouched", () => {
   assert.match(home, /dynamic\(\s*\(\) => import\("\.\/TabSections"\)/);
   assert.doesNotMatch(home, /import \{ KundliForm, PanchangDetails \}/);
   assert.match(read("app/globals.css"), /content-visibility: auto/);
-  assert.match(read("components/EventBanner.tsx"), /fetchPriority="high"/);
+  assert.match(read("components/EventBanner.tsx"), /priority/); // next/image priority = fetchPriority high + preload
+});
+
+test("optimization: 6 ghante cache, profile faltu call nahi, tasveer halki", () => {
+  const astro = read("lib/astroserv.ts");
+  // Panchang/rashifal tareekh-fixed hai, URL mein tareekh — 6 ghante cache.
+  assert.match(astro, /const REVALIDATE_SEC = 6 \* 60 \* 60/);
+  // Theme + calendar ek hi mahine ka data share karein, dohari call nahi.
+  assert.match(astro, /const getVratFestivalsRaw = cache\(/);
+  assert.match(astro, /getDailyApiTheme[\s\S]*getVratFestivalsRaw\(todayIso\.slice\(0, 7\)\)/);
+  assert.match(astro, /getVratTyoharMonth[\s\S]*getVratFestivalsRaw\(month\)/);
+  // Kundli personal — no-store waisa hi.
+  assert.match(astro, /birth-chart[\s\S]*cache: "no-store"/);
+  // Profile: agla mahina sirf zaroorat par.
+  const profile = read("app/profile/page.tsx");
+  assert.match(profile, /if \(nextVrats\.length < 4\)/);
+  assert.doesNotMatch(profile, /Promise\.all\(\[[^\]]*shiftMonth/);
+  // Hero tasveer phone-size copy, sirf hero priority; profile lazy.
+  const banner = read("components/EventBanner.tsx");
+  assert.match(banner, /from "next\/image"/);
+  assert.match(banner, /sizes="\(max-width: 480px\) 75vw, 360px"/);
+  assert.match(banner, /priority/);
+  assert.match(read("components/Screens.tsx"), /profile-head-deity" width=\{80\} height=\{100\} sizes="80px" loading="lazy"/);
+  const config = read("next.config.mjs");
+  assert.match(config, /minimumCacheTTL: 86400/);
+  assert.match(config, /\/events\/:path\*/);
+  assert.doesNotMatch(config, /staleTimes/);
+});
+
+test("service worker: sahi jawab hi cache, API kabhi nahi", () => {
+  const sw = read("public/sw.js");
+  assert.match(sw, /divya-bhav-v10/);
+  assert.match(sw, /if \(!response \|\| !response\.ok\) return/);
+  assert.match(sw, /url\.pathname\.startsWith\("\/api\/"\)\) return/);
+  assert.match(sw, /request\.mode === "navigate"/);
+  assert.match(sw, /RUNTIME_MAX/);
+  // Font: swap + subset pehle se sahi.
+  const layout = read("app/layout.tsx");
+  assert.match(layout, /display: "swap"/);
+  assert.match(layout, /subsets: \["devanagari", "latin"\]/);
 });

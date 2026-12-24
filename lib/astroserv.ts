@@ -19,7 +19,6 @@ import {
 import { todayIn } from "./panchang-date";
 import {
   dailyThemeFromApi,
-  dailyThemeQueries,
   type ApiFestivalEvent,
   type ApiVratEvent,
 } from "./daily-theme";
@@ -49,9 +48,12 @@ const BASE_URL = (process.env.ASTROSERV_API_URL || "https://api.divyabhav.tech")
 const API_KEY = process.env.ASTROSERV_API_KEY || "";
 // Hosted backend ki latency ~1s+ hai (2026-12-18 naapa), isliye 8s.
 const TIMEOUT_MS = 8000;
-// Panchang/rashifal din mein ek baar badalta hai; 30 min cache se
-// AstroServ credits bhi bachte hain (har call 1 credit).
-const REVALIDATE_SEC = 1800;
+// Panchang/rashifal tareekh ke liye fixed hai aur tareekh URL mein
+// jaati hai — din badalte hi nayi call apne aap hoti hai. Isliye
+// 6 ghante cache surakshit hai: din bhar mein ek sheher-tareekh par
+// zyada se zyada ~4 call, pehle 30-min par ~48 hoti thi (har call
+// 1 credit). Cache key URL hai, matlab sheher (lat/lon) + tareekh.
+const REVALIDATE_SEC = 6 * 60 * 60;
 
 export { todayIn };
 
@@ -94,7 +96,7 @@ async function astroGet<T>(path: string, params: Record<string, string>, revalid
  */
 // cache() — ek hi request mein metadata + page dono maangein toh ek hi call/credit lage.
 // Fetch cache URL (date+lat/lon) ke hisaab se alag hai, isliye har tareekh
-// ka panchang 30 min ISR cache mein apni jagah rakhta hai.
+// ka panchang 6 ghante ISR cache mein apni jagah rakhta hai.
 export const getPanchang = cache(async (city: City, dateIso: string): Promise<PanchangData> => {
   const todayIso = todayIn(city.timezone);
   const data = await astroGet<AstroPanchangResponse>("/v1/panchang", panchangQuery(city, dateIso));
@@ -138,15 +140,25 @@ export async function searchCities(query: string): Promise<City[] | null> {
  */
 const DAILY_THEME_REVALIDATE_SEC = 6 * 60 * 60;
 
-export const getDailyApiTheme = cache(async (todayIso: string): Promise<HomeEventTheme | null> => {
-  const q = dailyThemeQueries(todayIso);
+/* Ek mahine ka kachcha vrat+tyohar data — daily theme aur
+ * vrat-tyohar calendar dono yahi use karte hain. Pehle dono alag-alag
+ * wahi do endpoint mangate the (profile par theme + calendar ek
+ * saath = dohari call ka khatra); ab cache() se ek hi request mein
+ * ek baar, aur fetch cache se 6 ghante tak dobara call hi nahi. */
+const getVratFestivalsRaw = cache(async (month: string) => {
+  const q = vratCalendarQueries(month);
   const [vrat, festivals] = await Promise.all([
     astroGet<{ events?: ApiVratEvent[] }>("/v1/vrat-calendar", q.vrat, DAILY_THEME_REVALIDATE_SEC),
     astroGet<{ festivals?: ApiFestivalEvent[] }>("/v1/festivals", q.festivals, DAILY_THEME_REVALIDATE_SEC),
   ]);
-  if (!vrat?.events && !festivals?.festivals) return null;
+  return { vratEvents: vrat?.events, festivals: festivals?.festivals };
+});
+
+export const getDailyApiTheme = cache(async (todayIso: string): Promise<HomeEventTheme | null> => {
+  const raw = await getVratFestivalsRaw(todayIso.slice(0, 7));
+  if (!raw.vratEvents && !raw.festivals) return null;
   try {
-    return dailyThemeFromApi({ vratEvents: vrat?.events, festivals: festivals?.festivals }, todayIso);
+    return dailyThemeFromApi(raw, todayIso);
   } catch {
     return null;
   }
@@ -159,16 +171,12 @@ export const getDailyApiTheme = cache(async (todayIso: string): Promise<HomeEven
  * na ho toh namuna list, source "sample" ke saath saaf labelled.
  */
 export const getVratTyoharMonth = cache(async (month: string): Promise<VratCalendarData> => {
-  const q = vratCalendarQueries(month);
-  const [vrat, festivals] = await Promise.all([
-    astroGet<{ events?: ApiVratEvent[] }>("/v1/vrat-calendar", q.vrat, DAILY_THEME_REVALIDATE_SEC),
-    astroGet<{ festivals?: ApiFestivalEvent[] }>("/v1/festivals", q.festivals, DAILY_THEME_REVALIDATE_SEC),
-  ]);
-  if (!vrat?.events && !festivals?.festivals) return sampleVratCalendar(month);
+  const raw = await getVratFestivalsRaw(month);
+  if (!raw.vratEvents && !raw.festivals) return sampleVratCalendar(month);
   try {
     return {
       month,
-      items: mapVratCalendar({ vratEvents: vrat?.events, festivals: festivals?.festivals }, month),
+      items: mapVratCalendar(raw, month),
       source: "api",
     };
   } catch {

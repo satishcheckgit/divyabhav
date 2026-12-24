@@ -27,7 +27,7 @@ test("mera khata: privacy line hatayi, settings link waisa hi", () => {
 
 test("aane wale vrat: 3-4 swipeable snap cards, badge + calendar tap", () => {
   const page = read("app/profile/page.tsx");
-  assert.match(page, /const nextVrats =/);
+  assert.match(page, /(?:const|let) nextVrats =/);
   assert.match(page, /\.slice\(0, 4\)/);
   assert.match(page, /nextVrats=\{nextVrats\}/);
   const s = read("components/Screens.tsx");

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -376,8 +377,9 @@ export function ProfileScreen({
           {eventTheme ? <p className="profile-today-pill">आज · {eventTheme.title}</p> : null}
         </div>
         {eventTheme && !heroImgFailed ? (
-          // eslint-disable-next-line @next/next/no-img-element -- theme ki transparent tasveer, 404 par chhup jati hai
-          <img src={heroImageFor(eventTheme)} alt={heroAltFor(eventTheme)} className="profile-head-deity" loading="lazy" onError={() => setHeroImgFailed(true)} />
+          /* Chhoti jagah (80px) ke liye halki copy, lazy — 404 par
+             chhup jati hai, pehle jaisa hi. */
+          <Image src={heroImageFor(eventTheme)} alt={heroAltFor(eventTheme)} className="profile-head-deity" width={80} height={100} sizes="80px" loading="lazy" decoding="async" onError={() => setHeroImgFailed(true)} />
         ) : null}
       </div>
       <div className="profile-install"><Install /></div>

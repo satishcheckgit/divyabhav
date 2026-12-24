@@ -6,6 +6,7 @@
 const VERSION = "divya-bhav-v10";
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
+const RUNTIME_MAX = 120;
 const PRECACHE = [
   "/", "/panchang", "/panchang/aaj", "/puja", "/kundli", "/rashifal", "/privacy", "/offline",
   "/manifest.webmanifest",
@@ -13,9 +14,25 @@ const PRECACHE = [
   "/icons/apple-touch-icon.png",
 ];
 
+/* Sirf sahi (200) jawab cache karo — 404/error cache ho jaye toh
+ * baad mein file aa jaane par bhi purani galti dikhti rehti hai.
+ * Runtime cache ki hadd bhi hai, purani cheezein apne aap saaf. */
+async function putRuntime(request, response) {
+  if (!response || !response.ok) return;
+  const cache = await caches.open(RUNTIME);
+  await cache.put(request, response);
+  const keys = await cache.keys();
+  for (const key of keys.slice(0, Math.max(0, keys.length - RUNTIME_MAX))) {
+    await cache.delete(key);
+  }
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
+    caches.open(SHELL)
+      // Ek file 404 ho toh poora precache na ruke — jo mile woh rakho.
+      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -37,12 +54,12 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   // Page navigations: network first, then cache, then offline page.
+  // Taaza page hamesha pehle — purana page kabhi atka nahi dikhega.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(RUNTIME).then((c) => c.put(request, copy));
+          event.waitUntil(putRuntime(request, res.clone()));
           return res;
         })
         .catch(async () => (await caches.match(request)) || (await caches.match("/offline")))
@@ -50,13 +67,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Audio + icons + Next static: cache first (immutable-ish).
+  // Audio + icons + Next static (JS/CSS/font): cache first —
+  // inke naam mein hash hota hai, badle toh naya naam aata hai.
   if (url.pathname.startsWith("/audio/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.match(request).then((hit) =>
         hit || fetch(request).then((res) => {
-          const copy = res.clone();
-          caches.open(RUNTIME).then((c) => c.put(request, copy));
+          event.waitUntil(putRuntime(request, res.clone()));
           return res;
         })
       )
@@ -64,12 +81,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Everything else: stale-while-revalidate.
+  // Tasveerein (deity hero, optimizer copy) + baaki sab:
+  // stale-while-revalidate — rakhi hui turant dikhe, taaza peeche
+  // se aa jaye. Wahi naam se tasveer badli ho toh dusri baar nayi.
   event.respondWith(
     caches.match(request).then((hit) => {
       const network = fetch(request).then((res) => {
-        const copy = res.clone();
-        caches.open(RUNTIME).then((c) => c.put(request, copy));
+        event.waitUntil(putRuntime(request, res.clone()));
         return res;
       }).catch(() => hit);
       return hit || network;

@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { HomeEventTheme } from "@/lib/home-events";
@@ -34,13 +35,19 @@ export default function EventBanner({ event }: { event: HomeEventTheme | null })
       </span>
       <span key={src} className="event-hero-media" aria-hidden={imgFailed || undefined}>
         {!imgFailed ? (
-          // eslint-disable-next-line @next/next/no-img-element -- config-driven public image, onError fallback chahiye
-          <img
+          /* next/image: asal file 800x1000 hai par dikhti ~360px
+             chaudi jagah mein hai — phone ke size ki halki copy
+             aati hai, dikhne mein bilkul waisi hi (class wahi,
+             CSS size wahi). priority = sirf hero preload, baaki
+             tasveerein lazy. 404 par motif fallback waisa hi. */
+          <Image
             src={src}
             alt={heroAltFor(event)}
             className="event-hero-img"
-            loading="eager"
-            fetchPriority="high"
+            width={800}
+            height={1000}
+            sizes="(max-width: 480px) 75vw, 360px"
+            priority
             decoding="async"
             onError={() => setImgFailed(true)}
           />

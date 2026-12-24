@@ -192,7 +192,7 @@ test("backend contract: subscribe chapta, city name, prefs/unsubscribe sirf endp
 
 test("service worker: push + click handler, Hindi default, version bump", () => {
   const sw = read("public/sw.js");
-  assert.match(sw, /const VERSION = "divya-bhav-v9";/);
+  assert.match(sw, /const VERSION = "divya-bhav-v10";/);
   assert.match(sw, /addEventListener\("push"/);
   assert.match(sw, /addEventListener\("notificationclick"/);
   assert.match(sw, /showNotification/);
