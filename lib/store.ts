@@ -6,6 +6,10 @@ import { playBell } from "./bell";
 import { istParts } from "./greeting";
 import { recordActivityDate } from "./profile-dynamic";
 import type { AuthUser } from "./app-sync";
+import {
+  DEFAULT_LOGIN_PROMPT_STATE, dismissLoginPrompt, markWelcomeSeen,
+  normalizeLoginPromptState, type LoginPromptState, type LoginPromptTrigger,
+} from "./login-prompt";
 
 export type { AuthUser };
 export type AuthStatus = "unknown" | "guest" | "logged-in";
@@ -85,6 +89,10 @@ type State = {
   syncStatus: SyncStatus;
   lastSyncedAt: number | null;
   setAuth: (user: AuthUser | null, status: AuthStatus) => void;
+  // login prompt niyam (persisted — mana kare toh 7 din chup)
+  loginPrompt: LoginPromptState;
+  dismissLoginPrompt: (trigger: LoginPromptTrigger) => void;
+  markWelcomeSeen: () => void;
   setSyncStatus: (status: SyncStatus, at?: number) => void;
   // toast
   toast: string | null;
@@ -170,6 +178,10 @@ export const useStore = create<State>()(
       syncStatus: "idle",
       lastSyncedAt: null,
       setAuth: (authUser, authStatus) => set({ authUser, authStatus }),
+      loginPrompt: { ...DEFAULT_LOGIN_PROMPT_STATE },
+      dismissLoginPrompt: (trigger) =>
+        set({ loginPrompt: dismissLoginPrompt(get().loginPrompt, trigger, Date.now()) }),
+      markWelcomeSeen: () => set({ loginPrompt: markWelcomeSeen(get().loginPrompt) }),
       setSyncStatus: (syncStatus, at) =>
         set(at !== undefined ? { syncStatus, lastSyncedAt: at } : { syncStatus }),
 
@@ -197,13 +209,16 @@ export const useStore = create<State>()(
         // Login wala naam/email turant dikhe, isliye persisted;
         // asal jaanch har baar /api/app-auth/me se hoti hai.
         authUser: s.authUser,
+        loginPrompt: s.loginPrompt,
         lastSyncedAt: s.lastSyncedAt,
       }) as State,
       // Cookie (server panchang) aur persisted city (header) hamesha ek:
       // localStorage saaf ho toh cookie wala city header mein aaye;
       // cookie saaf ho toh persisted city se cookie dobara ban jaye.
       onRehydrateStorage: () => (state) => {
-        if (!state || typeof document === "undefined") return;
+        if (!state) return;
+        state.loginPrompt = normalizeLoginPromptState(state.loginPrompt);
+        if (typeof document === "undefined") return;
         const raw = document.cookie
           .split("; ")
           .find((c) => c.startsWith(`${CITY_COOKIE}=`))

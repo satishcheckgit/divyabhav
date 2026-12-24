@@ -4,58 +4,17 @@
 // NEXT_PUBLIC_GOOGLE_CLIENT_ID na ho toh login band rehta hai aur
 // guest app pehle jaisa chalta hai — card sirf soochna deta hai.
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useStore } from "@/lib/store";
-import {
-  deleteAccount,
-  loginWithGoogleIdToken,
-  logout,
-  retrySync,
-} from "@/lib/app-sync-client";
-
-const GOOGLE_CLIENT_ID = (process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "").trim();
-const GIS_SRC = "https://accounts.google.com/gsi/client";
-
-type GisId = {
-  initialize: (cfg: {
-    client_id: string;
-    callback: (res: { credential?: string }) => void;
-    auto_select?: boolean;
-    cancel_on_tap_outside?: boolean;
-  }) => void;
-  renderButton: (
-    el: HTMLElement,
-    opts: Record<string, string | number>
-  ) => void;
-};
-
-declare global {
-  interface Window {
-    google?: { accounts: { id: GisId } };
-  }
-}
-
-let gisPromise: Promise<GisId> | null = null;
-function loadGis(): Promise<GisId> {
-  if (window.google?.accounts?.id) return Promise.resolve(window.google.accounts.id);
-  gisPromise ??= new Promise<GisId>((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = GIS_SRC;
-    script.async = true;
-    script.onload = () => {
-      if (window.google?.accounts?.id) resolve(window.google.accounts.id);
-      else reject(new Error("gis"));
-    };
-    script.onerror = () => { gisPromise = null; reject(new Error("gis")); };
-    document.head.appendChild(script);
-  });
-  return gisPromise;
-}
+import { deleteAccount, logout, retrySync } from "@/lib/app-sync-client";
+import GoogleLoginButton, { GOOGLE_CLIENT_ID } from "./GoogleLoginButton";
+import { bhaktiStreak } from "@/lib/profile-dynamic";
+import { istParts } from "@/lib/greeting";
 
 const SYNC_TEXT: Record<string, string> = {
   idle: "डेटा सुरक्षित है",
   syncing: "सिंक हो रहा है…",
-  synced: "सब कुछ सहेजा गया है",
+  synced: "सब सुरक्षित है — सिंक हो गया",
   pending: "कुछ बदलाव बाकी हैं — नेट आते ही सिंक हो जाएँगे",
   error: "सिंक नहीं हो पाया — बदलाव फ़ोन में सुरक्षित हैं",
 };
@@ -65,59 +24,15 @@ export default function AuthCard() {
   const authStatus = useStore((s) => s.authStatus);
   const syncStatus = useStore((s) => s.syncStatus);
   const lastSyncedAt = useStore((s) => s.lastSyncedAt);
+  const profileKundli = useStore((s) => s.profileKundli);
+  const activityDates = useStore((s) => s.activityDates);
+  const bookings = useStore((s) => s.bookings);
+  const streak = bhaktiStreak(activityDates, istParts(new Date()).dateIso).streak;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const buttonRef = useRef<HTMLDivElement>(null);
 
   const loggedIn = authStatus === "logged-in" && authUser;
-  const showGoogleButton = !loggedIn && authStatus === "guest" && !!GOOGLE_CLIENT_ID;
-
-  useEffect(() => {
-    if (!showGoogleButton || !buttonRef.current) return;
-    let cancelled = false;
-    loadGis()
-      .then((gis) => {
-        if (cancelled || !buttonRef.current) return;
-        gis.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          auto_select: false,
-          cancel_on_tap_outside: true,
-          callback: (res) => {
-            if (!res.credential) {
-              setError("Google लॉगिन पूरा नहीं हुआ — फिर से प्रयास करें।");
-              return;
-            }
-            setBusy(true);
-            setError("");
-            loginWithGoogleIdToken(res.credential)
-              .catch((e: Error) => setError(e.message))
-              .finally(() => setBusy(false));
-          },
-        });
-        const width = Math.max(
-          220,
-          Math.min(400, Math.floor(buttonRef.current.clientWidth) || 280)
-        );
-        buttonRef.current.replaceChildren();
-        gis.renderButton(buttonRef.current, {
-          type: "standard",
-          theme: "outline",
-          size: "large",
-          text: "continue_with",
-          shape: "pill",
-          logo_alignment: "left",
-          locale: "hi",
-          width,
-        });
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError("Google लॉगिन लोड नहीं हो पाया — नेट देखकर फिर खोलें।");
-        }
-      });
-    return () => { cancelled = true; };
-  }, [showGoogleButton]);
 
   const run = async (fn: () => Promise<void>) => {
     if (busy) return;
@@ -157,6 +72,23 @@ export default function AuthCard() {
                     : ""}
                 </span>
               </span>
+            </div>
+            <div className="auth-rows">
+              <div className="auth-row">
+                <span className="auth-row-ico" aria-hidden>कु</span>
+                <span className="auth-row-text"><b>मेरी कुंडली</b>
+                  <span className="muted small">{profileKundli ? `${profileKundli.lagna} लग्न · ${profileKundli.nakshatra} नक्षत्र` : "अभी नहीं बनी"}</span></span>
+              </div>
+              <div className="auth-row">
+                <span className="auth-row-ico" aria-hidden>🔥</span>
+                <span className="auth-row-text"><b>भक्ति स्ट्रीक</b>
+                  <span className="muted small">{streak} दिन लगातार</span></span>
+              </div>
+              <div className="auth-row">
+                <span className="auth-row-ico" aria-hidden>पू</span>
+                <span className="auth-row-text"><b>मेरी पूजा बुकिंग</b>
+                  <span className="muted small">{bookings.length} बुकिंग</span></span>
+              </div>
             </div>
             {error ? <p className="auth-error" role="alert">{error}</p> : null}
             {confirmDelete ? (
@@ -218,20 +150,18 @@ export default function AuthCard() {
                 फ़ोन बदलने पर भी सब वैसा ही मिलेगा। बिना लॉगिन भी ऐप चलता रहेगा।
               </span>
             </p>
+            <ul className="login-benefits login-benefits-card">
+              <li><span aria-hidden>✓</span>कुंडली हर फोन पर सुरक्षित</li>
+              <li><span aria-hidden>✓</span>भक्ति स्ट्रीक और जाप गिनती साथ रहेगी</li>
+              <li><span aria-hidden>✓</span>पूजा बुकिंग एक ही खाते में</li>
+            </ul>
             {GOOGLE_CLIENT_ID ? (
-              <div
-                ref={buttonRef}
-                className="auth-google-btn"
-                aria-label="Google से लॉगिन करें"
-                aria-busy={busy}
-              />
+              <GoogleLoginButton source="profile" />
             ) : (
               <p className="muted small auth-login-soon">
                 Google लॉगिन जल्द आ रहा है — तब तक आपका डेटा इसी फ़ोन में सुरक्षित है।
               </p>
             )}
-            {busy ? <p className="muted small" aria-live="polite">लॉगिन हो रहा है…</p> : null}
-            {error ? <p className="auth-error" role="alert">{error}</p> : null}
           </>
         )}
         <p className="auth-privacy-line muted small">

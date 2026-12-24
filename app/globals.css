@@ -36,8 +36,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { scroll-behavior: smooth; }
 body {
-  font-family: var(--font-noto-devanagari), var(--font-poppins), system-ui, sans-serif;
-
+  font-family: var(--font-noto-sans-devanagari), "Noto Sans Devanagari", system-ui, sans-serif;
   background: #f3efe6;
   color: var(--ink);
   font-size: 15px;
@@ -1029,3 +1028,76 @@ img { max-width: 100%; }
 .privacy-list { margin: 10px 0 0 20px; font-size: 16px; line-height: 1.65; }
 .privacy-list li { margin-top: 6px; overflow-wrap: break-word; }
 .privacy-contact { overflow-wrap: anywhere; }
+
+/* ── Login flow: swagat sheet + sahi-samay prompt + khata rows ──
+   Sample jaisa saaf, har flex bachcha min-width:0, 320–430px safe,
+   safe-area aur reduced-motion ka dhyan. */
+.login-scrim { z-index: 60; }
+.login-sheet {
+  z-index: 61; text-align: center; outline: none;
+  padding-left: 22px; padding-right: 22px;
+}
+.login-sheet-diya {
+  width: 64px; height: 64px; margin: 2px auto 10px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 34px;
+  background: var(--purple-soft);
+}
+.login-sheet-title { font-size: 22px; line-height: 1.3; overflow-wrap: break-word; }
+.login-sheet-sub { color: var(--purple); font-weight: 700; font-size: 16px; margin-top: 4px; line-height: 1.45; }
+[data-theme="dark"] .login-sheet-sub { color: #c4b5fd; }
+.login-benefits {
+  list-style: none; text-align: left; margin: 16px auto 4px;
+  max-width: 340px; display: grid; gap: 10px; min-width: 0;
+}
+.login-benefits li {
+  display: flex; gap: 10px; align-items: flex-start; min-width: 0;
+  font-size: 15.5px; line-height: 1.45; overflow-wrap: break-word;
+}
+.login-benefits li span {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700;
+  background: #e7f6ec; color: #15803d;
+}
+.login-benefits-card { margin: 14px 0 2px; max-width: none; }
+.login-sheet .auth-google-btn { display: flex; justify-content: center; margin-top: 18px; }
+.login-skip {
+  display: block; margin: 8px auto 0; min-height: 48px; padding: 0 18px;
+  color: var(--purple); font-weight: 700; font-size: 16px; background: none;
+}
+[data-theme="dark"] .login-skip { color: #c4b5fd; }
+.login-kundli-prompt {
+  margin-top: 14px; padding: 16px; text-align: center; min-width: 0;
+  border: 1.5px solid var(--yellow); border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--yellow) 14%, var(--surface));
+}
+.login-kundli-prompt b { display: block; font-size: 17px; line-height: 1.4; }
+.login-kundli-prompt .muted { display: block; margin-top: 4px; line-height: 1.55; }
+.login-kundli-actions {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; flex-wrap: wrap; margin-top: 6px; min-width: 0;
+}
+.login-kundli-btn { flex: 1 1 220px; min-width: 0; max-width: 320px; }
+.login-kundli-btn .auth-google-btn { display: flex; justify-content: center; }
+.login-skip-inline { margin: 0; flex: none; }
+.auth-rows { display: grid; gap: 10px; margin-top: 14px; min-width: 0; }
+.auth-row {
+  display: flex; gap: 12px; align-items: center; min-width: 0;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius);
+}
+.auth-row-ico {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: 16px;
+  background: var(--purple-soft); color: var(--purple);
+}
+[data-theme="dark"] .auth-row-ico { color: #c4b5fd; }
+.auth-row-text { flex: 1 1 auto; min-width: 0; }
+.auth-row-text b { display: block; line-height: 1.4; overflow-wrap: break-word; }
+.auth-row-text .muted { display: block; margin-top: 2px; line-height: 1.5; overflow-wrap: break-word; }
+@media (max-width: 360px) {
+  .login-sheet { padding-left: 16px; padding-right: 16px; }
+  .login-sheet-title { font-size: 20px; }
+  .auth-row { padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-sheet, .login-scrim { animation: none; }
+}

@@ -6,6 +6,7 @@ import Booking from "@/components/Booking";
 import CityPicker from "@/components/CityPicker";
 import { AuthSync, ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
 import Player from "@/components/Player";
+import LoginPrompt from "@/components/LoginPrompt";
 import { SITE } from "@/lib/data";
 import "./globals.css";
 
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Toast />
         <ThemeSync />
         <AuthSync />
+        <LoginPrompt />
         <ServiceWorkerRegister />
       </body>
     </html>

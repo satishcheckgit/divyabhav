@@ -299,7 +299,9 @@ test("BFF route sab maujood, token browser ko nahi", () => {
 
 test("login UI: GIS script, client id na ho toh soochna, delete confirm", () => {
   const card = read("components/AuthCard.tsx");
-  assert.match(card, /https:\/\/accounts\.google\.com\/gsi\/client/);
+  assert.match(card, /GoogleLoginButton/);
+  const googleBtn = read("components/GoogleLoginButton.tsx");
+  assert.match(googleBtn, /https:\/\/accounts\.google\.com\/gsi\/client/);
   assert.match(card, /NEXT_PUBLIC_GOOGLE_CLIENT_ID/);
   assert.match(card, /Google लॉगिन जल्द आ रहा है/);
   assert.match(card, /खाता मिटाएँ/);

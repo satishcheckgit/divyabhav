@@ -1,0 +1,179 @@
+"use client";
+// Login flow: pehli baar swagat sheet, sahi samay par halka prompt.
+// Zabardasti nahi — pehle darshan, phir pehchan. Mana kare toh
+// 7 din chup (lib/login-prompt.ts ke niyam). Ek samay par ek prompt.
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useStore } from "@/lib/store";
+import { decideLoginPrompt, type LoginPromptTrigger } from "@/lib/login-prompt";
+import { bhaktiStreak } from "@/lib/profile-dynamic";
+import { istParts } from "@/lib/greeting";
+import { trackLoginEvent } from "@/lib/login-analytics";
+import GoogleLoginButton, { GOOGLE_CLIENT_ID } from "./GoogleLoginButton";
+
+const COPY: Record<Exclude<LoginPromptTrigger, "kundli">, {
+  title: string; sub: string; skip: string;
+}> = {
+  welcome: {
+    title: "दिव्य भाव में स्वागत है",
+    sub: "अपनी भक्ति यात्रा सुरक्षित रखें",
+    skip: "अभी नहीं, पहले दर्शन करें",
+  },
+  booking: {
+    title: "बुकिंग सुरक्षित रखें",
+    sub: "लॉगिन करने पर पूजा बुकिंग हर फोन पर मिलेगी",
+    skip: "बाद में",
+  },
+  streak: {
+    title: "भक्ति स्ट्रीक सुरक्षित रखें",
+    sub: "लगातार भक्ति की गिनती हर फोन पर साथ रहेगी",
+    skip: "बाद में",
+  },
+};
+
+const BENEFITS = [
+  "कुंडली हर फोन पर सुरक्षित",
+  "भक्ति स्ट्रीक और जाप गिनती साथ रहेगी",
+  "पूजा बुकिंग एक ही खाते में",
+];
+
+export default function LoginPrompt() {
+  const pathname = usePathname();
+  const authStatus = useStore((s) => s.authStatus);
+  const loginPrompt = useStore((s) => s.loginPrompt);
+  const dismiss = useStore((s) => s.dismissLoginPrompt);
+  const bookings = useStore((s) => s.bookings.length);
+  const activityDates = useStore((s) => s.activityDates);
+  const sheetOpen = useStore((s) => s.playerOpen || !!s.bookingPuja || s.cityPickerOpen);
+  const [ready, setReady] = useState(false);
+  const [closed, setClosed] = useState<LoginPromptTrigger | null>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const shownRef = useRef<string>("");
+
+  // Thoda ruk kar — pehli screen pehle dikhe, phir swagat.
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 700);
+    return () => clearTimeout(t);
+  }, []);
+
+  const streak = bhaktiStreak(activityDates, istParts(new Date()).dateIso).streak;
+  const trigger = ready && pathname === "/" && !sheetOpen
+    ? decideLoginPrompt({
+        authStatus,
+        hasClientId: !!GOOGLE_CLIENT_ID,
+        state: loginPrompt,
+        now: Date.now(),
+        streak,
+        bookings,
+      })
+    : null;
+  const visible = trigger && trigger !== "kundli" && trigger !== closed ? trigger : null;
+
+  useEffect(() => {
+    if (!visible) return;
+    const key = `${visible}:${loginPrompt.dismissedUntil}`;
+    if (shownRef.current !== key) {
+      shownRef.current = key;
+      trackLoginEvent("login_prompt_shown", { trigger: visible });
+    }
+    const prevFocus = document.activeElement as HTMLElement | null;
+    sheetRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        trackLoginEvent("login_prompt_dismissed", { trigger: visible });
+        dismiss(visible);
+        setClosed(visible);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      prevFocus?.focus?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
+  if (!visible) return null;
+  const copy = COPY[visible];
+  const close = () => {
+    trackLoginEvent("login_prompt_dismissed", { trigger: visible });
+    dismiss(visible);
+    setClosed(visible);
+  };
+
+  return (
+    <>
+      <div className="scrim login-scrim" onClick={close} aria-hidden />
+      <div
+        ref={sheetRef}
+        className="sheet login-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={copy.title}
+        tabIndex={-1}
+      >
+        <div className="grabber" aria-hidden />
+        <div className="login-sheet-diya" aria-hidden>🪔</div>
+        <h2 className="login-sheet-title">{copy.title}</h2>
+        <p className="login-sheet-sub">{copy.sub}</p>
+        <ul className="login-benefits">
+          {BENEFITS.map((b) => (
+            <li key={b}><span aria-hidden>✓</span>{b}</li>
+          ))}
+        </ul>
+        <GoogleLoginButton source={`prompt-${visible}`} />
+        <button type="button" className="login-skip" onClick={close}>
+          {copy.skip}
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** Kundli result ke neeche sahi-samay wala card (sirf asli kundli, guest). */
+export function KundliLoginPrompt() {
+  const authStatus = useStore((s) => s.authStatus);
+  const loginPrompt = useStore((s) => s.loginPrompt);
+  const dismiss = useStore((s) => s.dismissLoginPrompt);
+  const [closed, setClosed] = useState(false);
+  const shownRef = useRef(false);
+
+  const visible = !closed && decideLoginPrompt({
+    authStatus,
+    hasClientId: !!GOOGLE_CLIENT_ID,
+    state: loginPrompt,
+    now: Date.now(),
+    trigger: "kundli",
+    hasRealKundli: true,
+  }) === "kundli";
+
+  useEffect(() => {
+    if (visible && !shownRef.current) {
+      shownRef.current = true;
+      trackLoginEvent("login_prompt_shown", { trigger: "kundli" });
+    }
+  }, [visible]);
+
+  if (!visible) return null;
+  const close = () => {
+    trackLoginEvent("login_prompt_dismissed", { trigger: "kundli" });
+    dismiss("kundli");
+    setClosed(true);
+  };
+  return (
+    <div className="login-kundli-prompt" role="group" aria-label="कुंडली सुरक्षित रखें">
+      <b>आपकी कुंडली तैयार है</b>
+      <span className="muted small">
+        इसे सुरक्षित रखें? लॉगिन करने पर कुंडली हर फोन पर मिलेगी।
+      </span>
+      <div className="login-kundli-actions">
+        <div className="login-kundli-btn">
+          <GoogleLoginButton source="prompt-kundli" />
+        </div>
+        <button type="button" className="login-skip login-skip-inline" onClick={close}>
+          बाद में
+        </button>
+      </div>
+    </div>
+  );
+}
