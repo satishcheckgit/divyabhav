@@ -1291,6 +1291,3 @@ img { max-width: 100%; }
 .skel-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .skel-tile { height: 148px; }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
-/* Tab dabane par turant pratikriya */
-.tab { transition: color 0.15s ease, background-color 0.15s ease, transform 0.12s ease; }
-.tab:active { transform: scale(0.96); }

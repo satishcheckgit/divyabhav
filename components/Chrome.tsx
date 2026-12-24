@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/lib/store";
 
@@ -20,33 +20,7 @@ const TABS = [
  */
 export function TabBar() {
   const path = usePathname();
-  const router = useRouter();
   const [hidden, setHidden] = useState(false);
-  // Optimistic active tab: dabate hi rang badle, page peeche se aaye —
-  // native app jaisi turant pratikriya, intezaar ka ehsaas khatm.
-  const [pending, setPending] = useState<string | null>(null);
-
-  // Idle samay mein saare main tab pehle se taiyaar (prefetch) —
-  // dabane par page cache se turant khulta hai, server ka intezaar nahi.
-  useEffect(() => {
-    let cancelled = false;
-    const prefetchAll = () => {
-      if (cancelled) return;
-      for (const t of TABS) router.prefetch(t.href);
-    };
-    const w = window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    const ric = w.requestIdleCallback?.bind(window);
-    const id = ric ? ric(prefetchAll, { timeout: 2000 }) : window.setTimeout(prefetchAll, 600);
-    return () => {
-      cancelled = true;
-      if (ric && w.cancelIdleCallback) w.cancelIdleCallback(id);
-      else window.clearTimeout(id);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const navRef = useRef<HTMLElement>(null);
   const focusedRef = useRef(false);
   const [focused, setFocused] = useState(false);
@@ -56,7 +30,7 @@ export function TabBar() {
   sheetOpenRef.current = sheetOpen;
 
   // Route badle toh nav hamesha dikhe
-  useEffect(() => { setHidden(false); setPending(null); }, [path]);
+  useEffect(() => { setHidden(false); }, [path]);
 
   // Mini-player coordination ke liye html par state
   useEffect(() => {
@@ -128,9 +102,8 @@ export function TabBar() {
     >
       {TABS.map((t) => {
         const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
-        const shownActive = pending ? pending === t.href : active;
         return (
-          <Link key={t.href} href={t.href} prefetch={true} onClick={() => { if (!active) setPending(t.href); }} className={`tab${shownActive ? " active" : ""}`} aria-current={active ? "page" : undefined}>
+          <Link key={t.href} href={t.href} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined}>
             <span className="ico" aria-hidden>{t.ico}</span>
             {t.label}
           </Link>
