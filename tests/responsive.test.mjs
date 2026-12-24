@@ -23,12 +23,12 @@ test("responsive: puja card price row phone par card se bahar na jaye", () => {
 test("responsive: grid/flex bachche min-width:0, lambe value wrap", () => {
   assert.match(css, /\.panchang-strip \{ grid-template-columns: repeat\(4, minmax\(0, 1fr\)\); \}/);
   assert.match(css, /\.info-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
-  assert.match(css, /\.kundli-datetime-grid \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(css, /\.kundli-date-row \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\) minmax\(0, 1\.35fr\);/);
   assert.match(css, /\.bhajan-row > span:nth-child\(2\) \{ flex: 1 1 auto; min-width: 0; \}/);
   assert.match(css, /\.list-row > \* \{ min-width: 0; \}/);
   assert.match(css, /\.field input, \.field select \{ min-width: 0; max-width: 100%; \}/);
   const tab = read("components/TabSections.tsx");
-  assert.match(tab, /className="kundli-datetime-grid"/);
+  assert.match(tab, /className="kundli-date-row"/);
   const booking = read("components/Booking.tsx");
   assert.match(booking, /className="booking-head"/);
 });

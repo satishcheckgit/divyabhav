@@ -11,6 +11,11 @@ import { useStore } from "@/lib/store";
 import NorthKundliChart from "./NorthKundliChart";
 import { KundliLoginPrompt } from "./LoginPrompt";
 import { RASHIS } from "@/lib/data";
+import {
+  DAY_PARTS, buildBirthDate, buildBirthTime, onlyDigits,
+  splitBirthDate, splitBirthTime, timeSummary,
+  type BirthDateParts, type BirthTimeParts, type DayPart,
+} from "@/lib/kundli-form";
 
 /* ── Panchang ki poori jaankari: info-grid + चौघड़िया ── */
 export function PanchangDetails({ panchang, isToday = true }: { panchang: PanchangData; isToday?: boolean }) {
@@ -49,12 +54,19 @@ export function PanchangDetails({ panchang, isToday = true }: { panchang: Pancha
  * Chart North Indian diamond style mein hai, design system ke rangon mein. */
 export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
   const defaultCity = useStore((s) => s.city);
+  const profileKundli = useStore((s) => s.profileKundli);
   const showToast = useStore((s) => s.showToast);
   const setProfileKundli = useStore((s) => s.setProfileKundli);
   const setMyRashiSlug = useStore((s) => s.setMyRashiSlug);
   const [name, setName] = useState("");
-  const [dob, setDob] = useState("");
-  const [tob, setTob] = useState("");
+  // Tareekh/samay ke aasan dabbe — server ko wahi purana
+  // YYYY-MM-DD / HH:MM jaata hai (lib/kundli-form.ts).
+  const [dateParts, setDateParts] = useState<BirthDateParts>({ day: "", month: "", year: "" });
+  const [timeParts, setTimeParts] = useState<BirthTimeParts>({ hour: "", minute: "", part: "subah" });
+  const [attempted, setAttempted] = useState(false);
+  const boxRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const touchedRef = useRef(false);
+  const prefilledRef = useRef(false);
   const [placeQuery, setPlaceQuery] = useState("");
   const [birthCity, setBirthCity] = useState<City | null>(null);
   const [suggestions, setSuggestions] = useState<City[]>([]);
@@ -62,6 +74,95 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  // Ek baar bhara hua yaad rahe: saved kundli se form pehle se bhara
+  // aaye. User ne kuch badal diya ho toh uski marzi, upar nahi likhte.
+  useEffect(() => {
+    if (!profileKundli || prefilledRef.current || touchedRef.current) return;
+    const d = splitBirthDate(profileKundli.birthDate);
+    const t = splitBirthTime(profileKundli.birthTime);
+    if (!d && !t) return;
+    prefilledRef.current = true;
+    if (profileKundli.name) setName(profileKundli.name);
+    if (d) setDateParts(d);
+    if (t) setTimeParts(t);
+    if (profileKundli.place) {
+      setPlaceQuery(profileKundli.place);
+      if (typeof profileKundli.lat === "number" && typeof profileKundli.lon === "number") {
+        setBirthCity({
+          id: "saved-birth-place", nameHi: profileKundli.place, nameEn: profileKundli.place,
+          state: "", country: "IN", lat: profileKundli.lat, lon: profileKundli.lon,
+          timezone: profileKundli.timezone || "Asia/Kolkata",
+        });
+      }
+    }
+  }, [profileKundli]);
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const dateResult = buildBirthDate(dateParts, todayIso);
+  const timeResult = buildBirthTime(timeParts);
+  const dateComplete = Boolean(dateParts.day && dateParts.month && dateParts.year);
+  const timeComplete = Boolean(timeParts.hour && timeParts.minute);
+  const dateError = !dateResult.ok && (attempted || dateComplete) ? dateResult.error : "";
+  const timeError = !timeResult.ok && (attempted || timeComplete) ? timeResult.error : "";
+  const summary = timeSummary(timeParts);
+  const allReady = dateResult.ok && timeResult.ok;
+
+  // Dabba bharte hi agle par — din 4–9 / mahina 2–9 / ghanta 2–9 /
+  // minute 6–9 par dusra ank aa hi nahi sakta, isliye turant aage.
+  const focusBox = (i: number) => boxRefs.current[i]?.focus();
+  const shouldAdvance = (index: number, value: string) => {
+    if (index === 2 || index === 4) return false; // saal / minute aakhri
+    if (value.length >= 2) return true;
+    if (value.length !== 1) return false;
+    const n = Number(value);
+    if (index === 0) return n >= 4; // din
+    if (index === 1) return n >= 2; // mahina
+    if (index === 3) return n >= 2; // ghanta
+    return false;
+  };
+
+  const setBox = (index: number, raw: string) => {
+    touchedRef.current = true;
+    const digits = raw.replace(/\D/g, "");
+    // Poori tareekh/samay chipka diya (15081995 / 0730) toh baant do.
+    if (index === 0 && digits.length > 2) {
+      setDateParts({ day: digits.slice(0, 2), month: digits.slice(2, 4), year: digits.slice(4, 8) });
+      focusBox(3);
+      return;
+    }
+    if (index === 3 && digits.length > 2) {
+      setTimeParts((p) => ({ ...p, hour: digits.slice(0, 2), minute: digits.slice(2, 4) }));
+      return;
+    }
+    const maxLen = index === 2 ? 4 : 2;
+    const value = onlyDigits(raw, maxLen);
+    if (index < 3) {
+      const key = (["day", "month", "year"] as const)[index];
+      setDateParts((p) => ({ ...p, [key]: value }));
+    } else {
+      const key = index === 3 ? "hour" : "minute";
+      setTimeParts((p) => ({ ...p, [key]: value }));
+    }
+    if (shouldAdvance(index, value)) focusBox(index + 1);
+  };
+
+  const boxKeyDown = (index: number) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Khaali dabbe par backspace — pichle dabbe par wapas.
+    if (e.key === "Backspace" && !e.currentTarget.value && index > 0) {
+      e.preventDefault();
+      focusBox(index - 1);
+    }
+  };
+
+  const boxProps = (index: number, value: string) => ({
+    ref: (el: HTMLInputElement | null) => { boxRefs.current[index] = el; },
+    value,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setBox(index, e.target.value),
+    onKeyDown: boxKeyDown(index),
+    inputMode: "numeric" as const,
+    autoComplete: "off",
+  });
 
   // Janm sthan khoj — wahi /api/cities proxy jo city picker use karta hai.
   useEffect(() => {
@@ -88,8 +189,11 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
 
   const generate = async () => {
     if (loading) return;
-    if (!dob) { setError("जन्म तिथि भरें।"); return; }
-    if (!tob) { setError("जन्म समय भरें — कुंडली के लिए समय ज़रूरी है।"); return; }
+    setAttempted(true);
+    if (!dateResult.ok) { focusBox(0); return; }
+    if (!timeResult.ok) { focusBox(3); return; }
+    const dob = dateResult.value;
+    const tob = timeResult.value;
     setError("");
     setLoading(true);
     const city = birthCity ?? defaultCity;
@@ -133,18 +237,68 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
       <div className="section"><div className="section-head"><h2>जन्म कुंडली बनाएँ</h2></div></div>
       <div className="card kundli-chart">
         <div className="field" style={{ marginTop: 0 }}><label htmlFor={`${idPrefix}-name`}>नाम</label>
-          <input id={`${idPrefix}-name`} value={name} onChange={(e) => setName(e.target.value)} placeholder="आपका नाम" autoComplete="name" /></div>
-        <div className="kundli-datetime-grid">
-          <div className="field"><label htmlFor={`${idPrefix}-dob`}>जन्म तिथि</label>
-            <input id={`${idPrefix}-dob`} type="date" value={dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDob(e.target.value)} /></div>
-          <div className="field"><label htmlFor={`${idPrefix}-tob`}>जन्म समय</label>
-            <input id={`${idPrefix}-tob`} type="time" value={tob} onChange={(e) => setTob(e.target.value)} /></div>
-        </div>
+          <input id={`${idPrefix}-name`} value={name} onChange={(e) => { touchedRef.current = true; setName(e.target.value); }} placeholder="आपका नाम" autoComplete="name" /></div>
+        <fieldset className="field kundli-fieldset">
+          <legend className="kundli-legend">
+            <span>जन्म तिथि</span>
+            <span className="kundli-example">जैसे 15/08/1995</span>
+          </legend>
+          <div className="kundli-date-row">
+            <div className="kundli-box">
+              <label htmlFor={`${idPrefix}-dob-day`}>दिन</label>
+              <input id={`${idPrefix}-dob-day`} {...boxProps(0, dateParts.day)} placeholder="15"
+                aria-invalid={Boolean(dateError)} aria-describedby={dateError ? `${idPrefix}-dob-error` : undefined} />
+            </div>
+            <div className="kundli-box">
+              <label htmlFor={`${idPrefix}-dob-month`}>महीना</label>
+              <input id={`${idPrefix}-dob-month`} {...boxProps(1, dateParts.month)} placeholder="08"
+                aria-invalid={Boolean(dateError)} aria-describedby={dateError ? `${idPrefix}-dob-error` : undefined} />
+            </div>
+            <div className="kundli-box kundli-box-year">
+              <label htmlFor={`${idPrefix}-dob-year`}>साल</label>
+              <input id={`${idPrefix}-dob-year`} {...boxProps(2, dateParts.year)} placeholder="1995"
+                aria-invalid={Boolean(dateError)} aria-describedby={dateError ? `${idPrefix}-dob-error` : undefined} />
+            </div>
+          </div>
+          {dateError && <p className="kundli-field-error" id={`${idPrefix}-dob-error`} role="alert">{dateError}</p>}
+        </fieldset>
+        <fieldset className="field kundli-fieldset">
+          <legend className="kundli-legend"><span>जन्म समय</span></legend>
+          <div className="kundli-time-row">
+            <div className="kundli-box">
+              <label htmlFor={`${idPrefix}-tob-hour`}>घंटा</label>
+              <input id={`${idPrefix}-tob-hour`} {...boxProps(3, timeParts.hour)} placeholder="7"
+                aria-invalid={Boolean(timeError)} aria-describedby={timeError ? `${idPrefix}-tob-error` : undefined} />
+            </div>
+            <span className="kundli-colon" aria-hidden="true">:</span>
+            <div className="kundli-box">
+              <label htmlFor={`${idPrefix}-tob-minute`}>मिनट</label>
+              <input id={`${idPrefix}-tob-minute`} {...boxProps(4, timeParts.minute)} placeholder="30"
+                aria-invalid={Boolean(timeError)} aria-describedby={timeError ? `${idPrefix}-tob-error` : undefined} />
+            </div>
+            {summary && <span className="kundli-time-summary" aria-live="polite">{summary}</span>}
+          </div>
+          <div className="kundli-part-row" role="radiogroup" aria-label="समय का हिस्सा">
+            {DAY_PARTS.map((part) => (
+              <button
+                key={part.id}
+                type="button"
+                role="radio"
+                aria-checked={timeParts.part === part.id}
+                className={`kundli-part-chip${timeParts.part === part.id ? " active" : ""}`}
+                onClick={() => { touchedRef.current = true; setTimeParts((p) => ({ ...p, part: part.id as DayPart })); }}
+              >
+                {part.label}
+              </button>
+            ))}
+          </div>
+          {timeError && <p className="kundli-field-error" id={`${idPrefix}-tob-error`} role="alert">{timeError}</p>}
+        </fieldset>
         <div className="field"><label htmlFor={`${idPrefix}-place`}>जन्म स्थान</label>
           <input
             id={`${idPrefix}-place`}
             value={placeQuery}
-            onChange={(e) => { setPlaceQuery(e.target.value); setBirthCity(null); }}
+            onChange={(e) => { touchedRef.current = true; setPlaceQuery(e.target.value); setBirthCity(null); }}
             placeholder={`जैसे — हिसार (डिफ़ॉल्ट: ${defaultCity.nameHi})`}
             role="combobox"
             aria-expanded={suggestions.length > 0}
@@ -166,6 +320,10 @@ export function KundliForm({ idPrefix = "k" }: { idPrefix?: string }) {
               : `स्थान न चुनें तो आपका डिफ़ॉल्ट शहर (${defaultCity.nameHi}) लगेगा।`}
           </p>
         </div>
+        <p className="small muted" style={{ marginTop: 8 }}>एक बार भरें, अगली बार यही याद रहेगा।</p>
+        {allReady && !result && (
+          <p className="kundli-ready" role="status">सब तैयार है — बटन दबाकर कुंडली बनाएँ</p>
+        )}
         {error && <p className="small" role="alert" style={{ color: "var(--danger, #b91c1c)", marginTop: 10 }}>{error}</p>}
         <button
           className="btn btn-purple"

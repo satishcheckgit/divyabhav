@@ -919,7 +919,6 @@ img { max-width: 100%; }
 .mini .small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .field { min-width: 0; }
 .field input, .field select { min-width: 0; max-width: 100%; }
-.kundli-datetime-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .slot { max-width: 100%; text-align: center; overflow-wrap: break-word; }
 .bill div { gap: 12px; }
 .bill div > span { min-width: 0; overflow-wrap: break-word; }
@@ -1112,4 +1111,54 @@ img { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .login-sheet, .login-scrim { animation: none; }
+}
+
+/* ── Kundli form: tareekh/samay ke aasan dabbe (sample jaisi shakal) ──
+   Din/mahina/saal + ghanta:minute + subah/dopahar/shaam/raat chips.
+   Har flex/grid bachcha min-width:0 — 320–430px kuch cut/overflow nahi. */
+.kundli-fieldset { border: 0; padding: 0; margin-left: 0; margin-right: 0; min-width: 0; }
+.kundli-legend {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 0; margin-bottom: 6px;
+  font-size: 13.5px; font-weight: 600; color: var(--muted);
+}
+.kundli-example { font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+.kundli-date-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: 10px; }
+.kundli-time-row { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.kundli-box { min-width: 0; }
+.kundli-time-row .kundli-box { flex: 0 1 104px; }
+.kundli-box label {
+  display: block; text-align: center; margin-bottom: 5px;
+  font-size: 12.5px; font-weight: 500; color: var(--muted);
+}
+.kundli-box input { text-align: center; padding: 0 6px; font-weight: 600; }
+.kundli-box input::placeholder { font-weight: 500; }
+.kundli-box input[aria-invalid="true"] { border-color: var(--red, #b91c1c); }
+.kundli-colon { flex: none; font-size: 20px; font-weight: 700; color: var(--muted); padding-bottom: 14px; }
+.kundli-time-summary {
+  flex: 1 1 auto; min-width: 0; text-align: right; padding-bottom: 14px;
+  font-weight: 700; color: var(--purple); white-space: nowrap;
+}
+[data-theme="dark"] .kundli-time-summary { color: #c4b5fd; }
+.kundli-part-row { display: flex; gap: 8px; margin-top: 10px; min-width: 0; }
+.kundli-part-chip {
+  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px;
+  border: 1.5px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kundli-part-chip.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+.kundli-field-error { margin-top: 8px; font-size: 13.5px; font-weight: 600; line-height: 1.5; color: var(--red, #b91c1c); }
+.kundli-ready {
+  margin-top: 12px; padding: 12px 14px; border-radius: var(--radius);
+  background: var(--green-soft);
+  color: var(--green, #15803d); font-weight: 700; font-size: 14.5px; line-height: 1.5;
+}
+@media (max-width: 360px) {
+  .kundli-date-row { gap: 8px; }
+  .kundli-time-row { gap: 6px; }
+  .kundli-part-row { gap: 6px; }
+  .kundli-part-chip { font-size: 14px; padding: 0 4px; }
+  .kundli-time-summary { font-size: 14.5px; }
 }
