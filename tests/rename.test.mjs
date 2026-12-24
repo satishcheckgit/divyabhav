@@ -19,3 +19,13 @@ test("internal storage keys purane hi hain, user data nahi udega", () => {
   assert.match(read("lib/app-sync-client.ts"), /"divya-bhakti-sync-queue"/);
   assert.match(read("lib/app-sync-client.ts"), /divya-bhakti-imported-/);
 });
+
+test("footer/profile mein namuna-demo copy nahi, live copy hai", () => {
+  assert.doesNotMatch(read("components/Screens.tsx"), /नमूना संस्करण|बुकिंग इसी फ़ोन में/);
+  assert.doesNotMatch(read("app/layout.tsx"), /नमूना सामग्री|बुकिंग डेमो/);
+  assert.doesNotMatch(read("lib/data.ts"), /10 मिनट में पंडित जी/);
+  assert.match(read("app/layout.tsx"), /रोज़ आपके शहर के अनुसार अपडेट/);
+  // Asli fallback par imaandaar नमूना label surakshit hain
+  assert.match(read("components/Home.tsx"), /नमूना पंचांग डेटा/);
+  assert.match(read("components/TabSections.tsx"), /नमूना कुंडली/);
+});

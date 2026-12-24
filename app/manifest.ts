@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "दिव्य भाव — पूजा, पंचांग व लाइव आरती",
     short_name: "दिव्य भाव",
-    description: "10 मिनट में पंडित जी — पूजा बुकिंग, आज का पंचांग, राशिफल, कुंडली और लाइव आरती-भजन।",
+    description: "पूजा बुकिंग, आज का पंचांग, राशिफल, कुंडली और लाइव आरती-भजन।",
     lang: "hi",
     start_url: "/",
     scope: "/",

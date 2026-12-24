@@ -7,7 +7,7 @@
 export const SITE = {
   name: "दिव्य भाव",
   nameEn: "Divya Bhav",
-  tagline: "10 मिनट में पंडित जी — पूजा, पंचांग, कुंडली और लाइव आरती",
+  tagline: "पूजा, पंचांग, कुंडली और लाइव आरती",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://divyabhav.tech",
 };
 

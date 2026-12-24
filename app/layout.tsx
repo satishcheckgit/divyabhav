@@ -62,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/kundli">कुंडली</Link>
               <Link href="/privacy">गोपनीयता नीति</Link>
             </nav>
-            <p>🪔 {SITE.name} · {SITE.tagline}। पंचांग व राशिफल नमूना सामग्री है; पूजा बुकिंग डेमो है।</p>
+            <p>🪔 {SITE.name} — {SITE.tagline}। पंचांग व राशिफल रोज़ आपके शहर के अनुसार अपडेट होता है।</p>
           </footer>
         </div>
         <NavTracker />
