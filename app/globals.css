@@ -614,25 +614,25 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 }
 .fest-cards::-webkit-scrollbar { display: none; }
 .fest-card {
-  /* 156px: phone par do card poore + teesre ka saaf peek (~38px),
-     kata hua text nahi — peek jaan-bujh kar lagta hai */
-  flex: none; width: 156px; min-height: 168px;
+  /* Native app (Swiggy/Zepto/Blinkit) anupaat: 152px chauda card,
+     phone par do card poore + teesre ka saaf peek, kata text nahi */
+  flex: none; width: 152px; min-height: 158px;
   scroll-snap-align: start;
   background: var(--surface); color: var(--ink);
-  border: 1px solid var(--line); border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card); padding: 16px;
-  display: flex; flex-direction: column; gap: 6px;
+  border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: var(--shadow-card); padding: 14px;
+  display: flex; flex-direction: column; gap: 5px;
   transition: transform 0.12s ease;
 }
 .fest-card:active { transform: var(--press); }
 .fest-card-ico {
-  width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
-  font-size: 27px; margin-bottom: 6px;
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  font-size: 23px; margin-bottom: 4px;
   background: color-mix(in srgb, var(--page-accent, #f59e0b) 16%, var(--surface));
 }
-.fest-card-title { font-size: 16px; font-weight: 700; line-height: 1.38; overflow-wrap: break-word; }
-.fest-card-sub { font-size: 13px; color: var(--muted); line-height: 1.58; overflow-wrap: break-word; }
-.fest-card-go { margin-top: auto; padding-top: 10px; font-size: 13.5px; font-weight: 700; line-height: 1.4; color: var(--purple); }
+.fest-card-title { font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: break-word; }
+.fest-card-sub { font-size: 12.5px; color: var(--muted); line-height: 1.5; overflow-wrap: break-word; }
+.fest-card-go { margin-top: auto; padding-top: 8px; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--purple); }
 [data-theme="dark"] .fest-card-go { color: #c4b5fd; }
 
 /* ── Theme wallpaper parat ──
