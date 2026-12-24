@@ -11,7 +11,9 @@ test("profile header: clutter saaf, pill halka, text kabhi overlap na kare", () 
   const css = read("app/globals.css");
   assert.match(css, /\.profile-head \{ display: flex; gap: 14px; align-items: flex-start;/);
   assert.match(css, /\.profile-head-text \{ flex: 1 1 auto; min-width: 0;/);
-  assert.match(css, /\.profile-today-pill \{[^}]*background: rgba\(255,255,255,0\.24\)/s);
+  assert.match(css, /\.profile-head-text p\.profile-today-pill \{[^}]*background: #fff8e1;[^}]*color: #7c2d12;[^}]*font-size: 13px;/s);
+  assert.match(css, /^\.install-bar \{[^}]*padding: 14px;[^}]*gap: 10px;/m);
+  assert.match(css, /\.install-bar \.btn \{[^}]*min-height: 46px; padding: 0 18px;[^}]*white-space: nowrap;/);
   assert.match(css, /\.profile-head-deity \{[^}]*width: clamp\(56px, 19vw, 80px\)/s);
   assert.match(css, /@media \(max-width: 360px\) \{[\s\S]*?\.profile-avatar \{ width: 48px;/);
 });
