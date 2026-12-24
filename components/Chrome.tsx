@@ -90,6 +90,9 @@ export function TabBar() {
   }, []);
 
   const effectiveHidden = (hidden || sheetOpen) && !focused;
+  const activeIndex = TABS.findIndex((t) =>
+    t.href === "/" ? path === "/" : path.startsWith(t.href)
+  );
 
   return (
     <nav
@@ -100,8 +103,17 @@ export function TabBar() {
       onFocus={() => { focusedRef.current = true; setFocused(true); setHidden(false); }}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) { focusedRef.current = false; setFocused(false); } }}
     >
-      {TABS.map((t) => {
-        const active = t.href === "/" ? path === "/" : path.startsWith(t.href);
+      <div className="tabbar-track" aria-hidden>
+        <div
+          className={`tabbar-indicator${activeIndex < 0 ? " is-hidden" : ""}`}
+          style={{
+            width: `${100 / TABS.length}%`,
+            transform: `translate3d(${Math.max(0, activeIndex) * 100}%, 0, 0)`,
+          }}
+        />
+      </div>
+      {TABS.map((t, i) => {
+        const active = i === activeIndex;
         return (
           <Link key={t.href} href={t.href} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined}>
             <span className="ico" aria-hidden>{t.ico}</span>

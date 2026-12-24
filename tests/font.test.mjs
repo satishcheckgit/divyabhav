@@ -28,5 +28,5 @@ test("font: poora app Noto Sans Devanagari, Poppins kahin nahi", () => {
 });
 
 test("font: purana cached font na atke — service worker version bump", () => {
-  assert.match(read("public/sw.js"), /const VERSION = "divya-bhav-v9";/); // web-push SW/CSS ke saath bump
+  assert.match(read("public/sw.js"), /const VERSION = "divya-bhav-v10";/); // 60fps polish SW/CSS ke saath bump
 });

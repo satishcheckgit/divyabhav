@@ -73,7 +73,7 @@ export default function Player() {
           </button>
           <button onClick={() => setPlaying(!playing)} aria-label={playing ? "रोकें" : "चलाएँ"}>{playing ? "⏸" : "▶"}</button>
           <button onClick={() => { setPlaying(false); startedRef.current = false; setTime(0); }} aria-label="बंद करें">✕</button>
-          <div className="mini-progress"><i style={{ width: `${frac * 100}%` }} /></div>
+          <div className="mini-progress"><i style={{ transform: `scaleX(${frac})` }} /></div>
         </div>
       )}
 
