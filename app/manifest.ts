@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "दिव्य भक्ति — पूजा, पंचांग व लाइव आरती",
-    short_name: "दिव्य भक्ति",
+    name: "दिव्य भाव — पूजा, पंचांग व लाइव आरती",
+    short_name: "दिव्य भाव",
     description: "10 मिनट में पंडित जी — पूजा बुकिंग, आज का पंचांग, राशिफल, कुंडली और लाइव आरती-भजन।",
     lang: "hi",
     start_url: "/",

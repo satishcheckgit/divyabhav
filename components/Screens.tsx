@@ -381,7 +381,7 @@ export function ProfileScreen({
           <Link href="/privacy" className="list-row">🔒 गोपनीयता नीति<span className="end">›</span></Link>
         </div>
       </section>
-      <p className="sample-note" style={{ padding: "0 16px" }}>दिव्य भक्ति v1.0 · नमूना संस्करण — बुकिंग इसी फ़ोन में सहेजी जाती है।</p>
+      <p className="sample-note" style={{ padding: "0 16px" }}>दिव्य भाव v1.0 · नमूना संस्करण — बुकिंग इसी फ़ोन में सहेजी जाती है।</p>
     </>
   );
 }

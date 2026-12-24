@@ -148,7 +148,7 @@ export default function AuthCard() {
                 {(authUser.name.trim() || authUser.email || "भ").slice(0, 1).toUpperCase()}
               </span>
               <span className="auth-user-text">
-                <b>{authUser.name || "दिव्य भक्ति उपयोगकर्ता"}</b>
+                <b>{authUser.name || "दिव्य भाव उपयोगकर्ता"}</b>
                 {authUser.email ? <span className="muted small auth-email">{authUser.email}</span> : null}
                 <span className="muted small" aria-live="polite">
                   {SYNC_TEXT[syncStatus] ?? SYNC_TEXT.idle}
