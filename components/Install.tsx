@@ -21,9 +21,9 @@ export default function Install() {
   if (standalone || dismissed || (!deferred && !isIOS)) return null;
   return (
     <div className="install-bar" role="region" aria-label="ऐप इंस्टॉल करें">
-      <Image src="/icons/icon-192.png" alt="दिव्य भक्ति ऐप आइकन" width={54} height={54} />
+      <Image src="/icons/icon-192.png" alt="दिव्य भाव ऐप आइकन" width={54} height={54} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <b>दिव्य भक्ति ऐप इंस्टॉल करें</b>
+        <b>दिव्य भाव ऐप इंस्टॉल करें</b>
         <p className="small install-sub">
           {isIOS && !deferred
             ? "Safari में Share ⬆ दबाएँ, फिर “Add to Home Screen” चुनें।"

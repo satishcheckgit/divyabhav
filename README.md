@@ -1,4 +1,4 @@
-# 🪔 दिव्य भक्ति — Next.js PWA (SEO ke saath)
+# 🪔 दिव्य भाव — Next.js PWA (SEO ke saath)
 
 Satya bhai, ye tumhare approved prototype ka asli web app version hai — **Next.js + TypeScript**,
 installable **PWA**, aur Google SEO ke liye server-rendered pages. Design wahi hai jo tumne
@@ -31,7 +31,7 @@ Backend band ho ya key na ho toh app sample data par chalti rehti hai — tootta
 **Step 1 — AstroServ mein internal API key banao** (astroserv folder mein):
 
 ```bash
-npm run cli:seed -- "Divya Bhakti Internal" tumhara@email.com 100000
+npm run cli:seed -- "Divya Bhav Internal" tumhara@email.com 100000
 ```
 
 Ye ek account (enterprise plan, 1,00,000 credits) bana kar API key **ek baar** print karega —
@@ -73,7 +73,7 @@ curl -H "x-api-key: <tumhari-key>" "https://api.divyabhav.tech/v1/geo/cities?q=h
 - Sheher aa gaye → key theek hai; PWA ka `npm run dev` band karke dobara chalao
   (`.env.local` badalne ke baad restart zaroori hai, Next env sirf shuru mein padhta hai).
 - `scope_forbidden` aaya → purani key kisi aur tareeke se bani thi. AstroServ
-  folder mein nayi seed key banao (`npm run cli:seed -- "Divya Bhakti Internal"
+  folder mein nayi seed key banao (`npm run cli:seed -- "Divya Bhav Internal"
   tumhara@email.com 100000`), nayi key `.env.local` mein daalo, PWA restart karo.
 - `invalid_api_key` / connection fail → key galat copy hui hai ya backend band hai.
 
@@ -88,7 +88,7 @@ curl -H "x-api-key: <tumhari-key>" "https://api.divyabhav.tech/v1/geo/cities?q=h
    - Ya bina GitHub ke: computer par `npm i -g vercel` phir is folder mein `vercel` chalao.
 3. Framework preset **Next.js** apne aap aa jayega. Build command / output kuch badalna nahi hai.
 4. **Environment Variable** add karo:
-   - `NEXT_PUBLIC_SITE_URL` = tumhara asli URL, jaise `https://divya-bhakti.vercel.app`
+   - `NEXT_PUBLIC_SITE_URL` = tumhara asli URL, jaise `https://divyabhav.tech`
      (ye SEO canonical, sitemap aur share preview ke liye zaroori hai — `.env.example` dekho)
    - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` = Google login ke liye (neeche "Google login + sync" dekho)
    - `NEXT_PUBLIC_PRIVACY_CONTACT_EMAIL` = `/privacy` page ka sampark email
@@ -97,7 +97,7 @@ curl -H "x-api-key: <tumhari-key>" "https://api.divyabhav.tech/v1/geo/cities?q=h
    Safari → Share → **Add to Home Screen**.
 7. Google Search Console mein site add karke `sitemap.xml` submit kar do — SEO yahin se shuru hoga.
 
-Apna domain (jaise `divyabhakti.in`) baad mein Vercel → Settings → Domains se jud jayega;
+Apna domain (jaise `divyabhav.tech`) baad mein Vercel → Settings → Domains se jud jayega;
 phir `NEXT_PUBLIC_SITE_URL` bhi naye domain se badal dena.
 
 ## Google login + sync (Phase 2)
@@ -143,7 +143,7 @@ Hindi sandesh aata hai.
 - `/puja/[slug]` — 8 पूजा pages, price/rating structured data ke saath
 - `/sitemap.xml`, `/robots.txt`, Open Graph / Twitter cards, canonical URLs
 
-**PWA:** manifest (दिव्य भक्ति, theme `#F8CB46`, standalone, maskable icons 192/512 +
+**PWA:** manifest (दिव्य भाव, theme `#F8CB46`, standalone, maskable icons 192/512 +
 apple-touch-icon), hand-written service worker (`public/sw.js`) — app shell precache,
 navigation network-first + offline fallback (`/offline`), audio/icons cache-first, update toast.
 

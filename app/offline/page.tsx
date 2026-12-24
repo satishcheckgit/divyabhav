@@ -2,7 +2,7 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "ऑफ़लाइन — दिव्य भक्ति",
+  title: "ऑफ़लाइन — दिव्य भाव",
   description: "इंटरनेट नहीं है, पर आपकी भक्ति जारी है। सहेजे गए पृष्ठ ऑफ़लाइन खुलेंगे।",
   path: "/offline",
 });

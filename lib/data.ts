@@ -1,14 +1,14 @@
 // ─────────────────────────────────────────────────────────────
-// दिव्य भक्ति — sample content data.
+// दिव्य भाव — sample content data.
 // Panchang/rashifal values yahan SAMPLE hain; asli daily data ke liye
 // isi shape mein API se data laakar in constants ko replace karna hai.
 // ─────────────────────────────────────────────────────────────
 
 export const SITE = {
-  name: "दिव्य भक्ति",
-  nameEn: "Divya Bhakti",
+  name: "दिव्य भाव",
+  nameEn: "Divya Bhav",
   tagline: "10 मिनट में पंडित जी — पूजा, पंचांग, कुंडली और लाइव आरती",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://divya-bhakti.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://divyabhav.tech",
 };
 
 export type LyricLine = { text: string; start: number; end: number }; // fraction 0–1 of track
