@@ -1565,7 +1565,11 @@ img { max-width: 100%; }
 .icon-btn .dot { top: 7px; right: 9px; width: 8px; height: 8px; }
 .avatar { font-size: 17px; }
 .event-hero { margin-top: 0; }
-.event-hero-text { padding-left: 12px; }
+.event-hero-text,
+.event-hero.has-left-art .event-hero-text { padding-left: 0; }
+.event-hero-left-art { left: 0; }
+.event-hero-media { right: 0; }
+.event-hero-img { object-position: 100% 100%; }
 .event-banner + .cat-row { margin-top: 2px; }
 .cat-row { margin-top: 4px; padding: 0; }
 .cat-item { gap: 3px; font-size: 12px; padding-bottom: 6px; }
