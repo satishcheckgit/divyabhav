@@ -1411,29 +1411,6 @@ img { max-width: 100%; }
   .push-sheet { animation: none; }
 }
 
-/* Native screen transition (progressive enhancement — sticky/fixed unaffected) */
-@view-transition {
-  navigation: auto;
-}
-::view-transition-old(root) {
-  animation: vt-out 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-::view-transition-new(root) {
-  animation: vt-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes vt-out {
-  from { opacity: 1; }
-  to { opacity: 0.85; }
-}
-@keyframes vt-in {
-  from { opacity: 0.85; transform: translate3d(0, 8px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) { animation: none !important; }
-}
-
 /* ── Android native compact card/strip density (Swiggy/Blinkit mobile scale, additive) ── */
 .section { padding: 12px 12px 2px; }
 .section-head { margin-bottom: 6px; }

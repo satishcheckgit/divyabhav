@@ -62,25 +62,21 @@ export default function Home({
     () => serverEventTheme ?? resolveEventTheme(serverTodayIso ?? istParts(new Date()).dateIso, themePreview),
   );
   // Active festival theme ke hisaab se iOS/Android status bar + Safari chrome rang sync karo
+  // (sirf .setAttribute — kabhi .remove() mat karo, warna React 19 head reconciliation toot-ta hai)
   useEffect(() => {
-    const applyThemeColor = (hex: string) => {
-      document.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
-      const m = document.createElement("meta");
-      m.name = "theme-color";
-      m.content = hex;
-      document.head.appendChild(m);
-    };
+    const meta = document.querySelector('meta[name="theme-color"]');
     const color = eventTheme?.theme.pageFrom || eventTheme?.theme.gradientFrom || "";
     if (color) {
       document.documentElement.dataset.eventThemeColor = color;
-      applyThemeColor(color);
+      if (meta) meta.setAttribute("content", color);
     } else {
       delete document.documentElement.dataset.eventThemeColor;
-      applyThemeColor(dark ? BRAND_THEME_COLOR_DARK : BRAND_THEME_COLOR_LIGHT);
+      if (meta) meta.setAttribute("content", dark ? BRAND_THEME_COLOR_DARK : BRAND_THEME_COLOR_LIGHT);
     }
     return () => {
       delete document.documentElement.dataset.eventThemeColor;
-      applyThemeColor(useStore.getState().dark ? BRAND_THEME_COLOR_DARK : BRAND_THEME_COLOR_LIGHT);
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", useStore.getState().dark ? BRAND_THEME_COLOR_DARK : BRAND_THEME_COLOR_LIGHT);
     };
   }, [eventTheme, dark]);
   useEffect(() => {
