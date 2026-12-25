@@ -1527,6 +1527,10 @@ img { max-width: 100%; }
 .list-card { margin: 0 12px; border-radius: 16px; }
 .list-row { padding: 11px 14px; min-height: 50px; font-size: 14.5px; }
 .kundli-chart { margin: 0 12px; padding: 12px; border-radius: 16px; }
+.kundli-chart .list-card { margin: 12px 0 0; }
+.kundli-chart .sample-note { margin-top: 10px; }
+.kundli-chart .kundli-save-note,
+.kundli-chart .login-kundli-prompt { margin-top: 10px; }
 
 .vrat-list { padding: 10px 12px 4px; gap: 8px; }
 .vrat-card { padding: 11px 12px; min-height: 66px; gap: 12px; border-radius: 16px; }
@@ -1545,9 +1549,12 @@ img { max-width: 100%; }
 .profile-reco { padding: 11px 10px; border-radius: 16px; }
 .profile-badges { margin: 0 12px; gap: 8px; }
 .profile-info-card { margin: 0 12px; padding: 12px; border-radius: 16px; }
+.profile-rashi-picker { margin: 0 12px; padding: 12px; border-radius: 16px; }
 .auth-card { margin: 0 12px; padding: 14px; border-radius: 16px; }
 .saved-kundli-list { margin: 0 12px; gap: 8px; }
 .saved-kundli-row { padding: 11px 12px; border-radius: 16px; }
+.push-settings-sub { margin: -2px 12px 8px; }
+.push-guidance, .push-settings-note { margin: 8px 12px 0; padding: 10px 12px; }
 
 /* ── Page skeleton (tab dabate hi turant dhacha, data peeche se) ── */
 .skel-wrap { padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 14px; }

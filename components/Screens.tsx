@@ -503,11 +503,11 @@ export function ProfileScreen({
       <section className="profile-section" aria-label="मेरी बुकिंग">
         <div className="section"><div className="section-head"><h2>मेरी पूजा बुकिंग</h2><Link href="/puja">नई पूजा</Link></div></div>
         {bookings.length === 0 ? (
-          <div className="card" style={{ margin: "0 16px", padding: 22, textAlign: "center" }}>
-            <div style={{ fontSize: 42 }}>🪔</div>
-            <p style={{ fontWeight: 600, marginTop: 8 }}>अभी कोई बुकिंग नहीं है</p>
+          <div className="card profile-empty-booking" style={{ margin: "0 12px", padding: 16, textAlign: "center" }}>
+            <div style={{ fontSize: 36 }}>🪔</div>
+            <p style={{ fontWeight: 600, marginTop: 6 }}>अभी कोई बुकिंग नहीं है</p>
             <p className="muted small">पहली पूजा पर 50% छूट — BHAKTI50</p>
-            <Link href="/puja" className="btn btn-purple" style={{ marginTop: 16 }}>पूजा देखें</Link>
+            <Link href="/puja" className="btn btn-purple" style={{ marginTop: 12, minHeight: 44 }}>पूजा देखें</Link>
           </div>
         ) : (
           <div className="card list-card profile-bookings">
