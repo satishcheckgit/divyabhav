@@ -485,6 +485,7 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .crumb a { color: var(--purple); font-weight: 600; }
 [data-theme="dark"] .crumb a { color: #c4b5fd; }
 .footer { padding: 24px 16px 10px; color: var(--muted); font-size: 13.5px; text-align: center; }
+html[data-app-tab="true"] .footer { display: none; }
 .footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; margin-bottom: 10px; }
 .footer a { min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; white-space: nowrap; }
 .footer p { margin: 0 auto; max-width: 420px; line-height: 1.65; }
@@ -1389,6 +1390,29 @@ img { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .push-sheet { animation: none; }
+}
+
+/* Native screen transition (progressive enhancement — sticky/fixed unaffected) */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: vt-out 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes vt-out {
+  from { opacity: 1; }
+  to { opacity: 0.85; }
+}
+@keyframes vt-in {
+  from { opacity: 0.85; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
 }
 
 /* ── Page skeleton (tab dabate hi turant dhacha, data peeche se) ── */

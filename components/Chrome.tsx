@@ -39,6 +39,13 @@ export function TabBar() {
   // Route badle toh nav hamesha dikhe
   useEffect(() => { setHidden(false); }, [path]);
 
+  // Main app tabs par website footer chhupao (SEO/detail pages par dikhta rahe)
+  const isMainTab = TABS.some((t) => t.href === path);
+  useEffect(() => {
+    if (isMainTab) document.documentElement.dataset.appTab = "true";
+    else delete document.documentElement.dataset.appTab;
+  }, [isMainTab]);
+
   // Mini-player coordination ke liye html par state
   useEffect(() => {
     document.documentElement.dataset.tabbar = (hidden || sheetOpen) && !focused ? "hidden" : "visible";
