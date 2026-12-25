@@ -2,13 +2,14 @@
 // Login flow: pehli baar swagat sheet, sahi samay par halka prompt.
 // Zabardasti nahi — pehle darshan, phir pehchan. Mana kare toh
 // 7 din chup (lib/login-prompt.ts ke niyam). Ek samay par ek prompt.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { decideLoginPrompt, type LoginPromptTrigger } from "@/lib/login-prompt";
 import { bhaktiStreak } from "@/lib/profile-dynamic";
 import { istParts } from "@/lib/greeting";
 import { trackLoginEvent } from "@/lib/login-analytics";
+import { useSheetDrag } from "@/lib/use-sheet-drag";
 import GoogleLoginButton, { GOOGLE_CLIENT_ID } from "./GoogleLoginButton";
 
 const COPY: Record<Exclude<LoginPromptTrigger, "kundli">, {
@@ -47,8 +48,16 @@ export default function LoginPrompt() {
   const sheetOpen = useStore((s) => s.playerOpen || !!s.bookingPuja || s.cityPickerOpen);
   const [ready, setReady] = useState(false);
   const [closed, setClosed] = useState<LoginPromptTrigger | null>(null);
-  const sheetRef = useRef<HTMLDivElement>(null);
   const shownRef = useRef<string>("");
+  const visibleRef = useRef<LoginPromptTrigger | null>(null);
+  const closeFromDrag = useCallback(() => {
+    const v = visibleRef.current;
+    if (!v) return;
+    trackLoginEvent("login_prompt_dismissed", { trigger: v });
+    dismiss(v);
+    setClosed(v);
+  }, [dismiss]);
+  const { sheetRef, scrimRef, sheetDragProps } = useSheetDrag(closeFromDrag);
 
   // Thoda ruk kar — pehli screen pehle dikhe, phir swagat.
   useEffect(() => {
@@ -68,6 +77,7 @@ export default function LoginPrompt() {
       })
     : null;
   const visible = trigger && trigger !== "kundli" && trigger !== closed ? trigger : null;
+  visibleRef.current = visible;
 
   useEffect(() => {
     if (!visible) return;
@@ -103,9 +113,10 @@ export default function LoginPrompt() {
 
   return (
     <>
-      <div className="scrim login-scrim" onClick={close} aria-hidden />
+      <div ref={scrimRef} className="scrim login-scrim" onClick={close} aria-hidden />
       <div
-        ref={sheetRef}
+        ref={sheetRef as React.RefObject<HTMLDivElement>}
+        {...sheetDragProps}
         className="sheet login-sheet"
         role="dialog"
         aria-modal="true"

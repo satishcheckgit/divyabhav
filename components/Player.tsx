@@ -97,15 +97,21 @@ export default function Player() {
 
             <div className="seek-row">
               <span>{fmtTime(time)}</span>
-              <input
-                type="range" min={0} max={duration || 0} step={0.1} value={time}
-                aria-label="गाना आगे-पीछे करें"
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  if (audioRef.current) audioRef.current.currentTime = v;
-                  setTime(v);
-                }}
-              />
+              <div className="seek-track">
+                <div className="seek-rail" aria-hidden="true">
+                  <div className="seek-fill" style={{ transform: `scaleX(${frac})` }} />
+                </div>
+                <div className="seek-knob" aria-hidden="true" style={{ left: `${frac * 100}%` }} />
+                <input
+                  type="range" min={0} max={duration || 0} step={0.1} value={time}
+                  aria-label="गाना आगे-पीछे करें"
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    if (audioRef.current) audioRef.current.currentTime = v;
+                    setTime(v);
+                  }}
+                />
+              </div>
               <span>{fmtTime(duration)}</span>
             </div>
 

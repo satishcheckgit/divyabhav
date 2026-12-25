@@ -3,12 +3,13 @@
 // सही समय पर ही: logged-in / कुंडली सहेजी / streak >= 3.
 // एक समय पर एक ही prompt: login prompt दिख सकता हो तो यह
 // चुप रहता है (login पहले). "अभी नहीं" पर 7 दिन snooze.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useStore } from "@/lib/store";
 import { decideLoginPrompt } from "@/lib/login-prompt";
 import { bhaktiStreak } from "@/lib/profile-dynamic";
 import { istParts } from "@/lib/greeting";
+import { useSheetDrag } from "@/lib/use-sheet-drag";
 import {
   ALL_PUSH_PREFS_ON,
   decidePushPrompt,
@@ -58,7 +59,11 @@ export default function PushPrompt() {
   const [support, setSupport] = useState<PushSupport>("unsupported");
   const [standalone, setStandalone] = useState(true);
   const [permission, setPermission] = useState<PushPermission>("unsupported");
-  const sheetRef = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => {
+    snoozePushPrompt();
+    setClosed(true);
+  }, [snoozePushPrompt]);
+  const { sheetRef, scrimRef, sheetDragProps } = useSheetDrag(close);
   // इस session में login sheet दिख चुकी हो तो push sheet नहीं —
   // दो sheet एक के पीछे एक नहीं, अगली बार सही समय पर.
   const loginShownRef = useRef(false);
@@ -148,11 +153,6 @@ export default function PushPrompt() {
 
   if (!visible) return null;
 
-  const close = () => {
-    snoozePushPrompt();
-    setClosed(true);
-  };
-
   const enable = async () => {
     if (busy) return;
     setBusy(true);
@@ -181,9 +181,10 @@ export default function PushPrompt() {
 
   return (
     <>
-      <div className="scrim login-scrim" onClick={close} aria-hidden />
+      <div ref={scrimRef} className="scrim login-scrim" onClick={close} aria-hidden />
       <div
-        ref={sheetRef}
+        ref={sheetRef as React.RefObject<HTMLDivElement>}
+        {...sheetDragProps}
         className="sheet login-sheet push-sheet"
         role="dialog"
         aria-modal="true"
