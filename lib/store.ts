@@ -3,6 +3,7 @@ import { persist } from "zustand/middleware";
 import { TRACKS, type Puja } from "./data";
 import { CITY_COOKIE, DEFAULT_CITY, parseCityCookie, serializeCityCookie, type City } from "./city";
 import { playBell } from "./bell";
+import { hapticTap } from "./haptics";
 import { istParts } from "./greeting";
 import { recordActivityDate } from "./profile-dynamic";
 import type { AuthUser } from "./app-sync";
@@ -153,7 +154,10 @@ export const useStore = create<State>()(
       openBooking: (bookingPuja) => set({ bookingPuja }),
       closeBooking: () => set({ bookingPuja: null }),
       bookings: [],
-      addBooking: (b) => set({ bookings: [b, ...get().bookings] }),
+      addBooking: (b) => {
+        hapticTap(12);
+        set({ bookings: [b, ...get().bookings] });
+      },
 
       jaap: 0,
       jaapRounds: 0,
@@ -161,9 +165,13 @@ export const useStore = create<State>()(
         const j = get().jaap + 1;
         const activityDates = recordActivityDate(get().activityDates, istParts(new Date()).dateIso);
         if (j >= 108) {
+          hapticTap(18);
           set({ jaap: 0, jaapRounds: get().jaapRounds + 1, activityDates });
           get().showToast("🙏 108 जाप पूर्ण! एक माला पूरी हुई");
-        } else set({ jaap: j, activityDates });
+        } else {
+          hapticTap(6);
+          set({ jaap: j, activityDates });
+        }
       },
       resetJaap: () => set({ jaap: 0 }),
       dark: false,
@@ -178,6 +186,7 @@ export const useStore = create<State>()(
       activityDates: [],
       ringBell: () => {
         // Asli ghanti ki awaaz — tap ke andar hi bajti hai (autoplay niyam).
+        hapticTap(10);
         playBell();
         set({
           bellCount: get().bellCount + 1,

@@ -1,14 +1,18 @@
 "use client";
 // City picker bottom sheet — header location ya Profile "मेरा शहर" se khulta hai.
 // Search /api/cities se (server proxy), popular cities turant dikhte hain.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { POPULAR_CITIES, type City } from "@/lib/city";
+import { useSheetDrag } from "@/lib/use-sheet-drag";
 import { useStore } from "@/lib/store";
+import { CloseGlyph } from "./Icons";
 
 export default function CityPicker() {
   const router = useRouter();
   const { city, setCity, cityPickerOpen, setCityPickerOpen } = useStore();
+  const closeCity = useCallback(() => setCityPickerOpen(false), [setCityPickerOpen]);
+  const { sheetRef, scrimRef, sheetDragProps } = useSheetDrag(closeCity);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<City[]>(POPULAR_CITIES);
   const [loading, setLoading] = useState(false);
@@ -53,10 +57,10 @@ export default function CityPicker() {
 
   return (
     <>
-      <div className="scrim" onClick={() => setCityPickerOpen(false)} aria-hidden />
-      <div className="sheet city-sheet" role="dialog" aria-modal="true" aria-label="अपना शहर चुनें">
+      <div ref={scrimRef} className="scrim" onClick={closeCity} aria-hidden />
+      <div ref={sheetRef as React.RefObject<HTMLDivElement>} {...sheetDragProps} className="sheet city-sheet" role="dialog" aria-modal="true" aria-label="अपना शहर चुनें">
         <div className="grabber" aria-hidden />
-        <button className="sheet-close" onClick={() => setCityPickerOpen(false)} aria-label="बंद करें">✕</button>
+        <button className="sheet-close" onClick={closeCity} aria-label="बंद करें"><CloseGlyph size={18} /></button>
         <h2 className="city-title">अपना शहर चुनें</h2>
         <p className="muted small">पंचांग, सूर्योदय और मुहूर्त इसी शहर के हिसाब से दिखेंगे।</p>
         <form className="city-search" role="search" onSubmit={(e) => e.preventDefault()}>

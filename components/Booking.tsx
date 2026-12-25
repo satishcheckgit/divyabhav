@@ -1,8 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { inr } from "@/lib/data";
+import { useSheetDrag } from "@/lib/use-sheet-drag";
 import { useStore } from "@/lib/store";
+import { CloseGlyph } from "./Icons";
 
 const SLOTS = ["सुबह 7:00", "सुबह 10:00", "दोपहर 12:00", "शाम 5:00", "शाम 7:00"];
 
@@ -14,6 +16,8 @@ export default function Booking() {
   const [date, setDate] = useState(() => new Date(Date.now() + 864e5).toISOString().slice(0, 10));
   const [slot, setSlot] = useState(SLOTS[1]);
   const [done, setDone] = useState(false);
+  const close = useCallback(() => { setDone(false); closeBooking(); }, [closeBooking]);
+  const { sheetRef, scrimRef, sheetDragProps } = useSheetDrag(close);
   if (!puja) return null;
 
   const confirm = () => {
@@ -25,14 +29,13 @@ export default function Booking() {
     });
     setDone(true);
   };
-  const close = () => { setDone(false); closeBooking(); };
 
   return (
     <>
-      <div className="scrim" onClick={close} />
-      <section className="sheet" role="dialog" aria-label={`${puja.name} बुकिंग`}>
+      <div ref={scrimRef} className="scrim" onClick={close} />
+      <section ref={sheetRef} {...sheetDragProps} className="sheet" role="dialog" aria-label={`${puja.name} बुकिंग`}>
         <div className="grabber" />
-        <button className="sheet-close" onClick={close} aria-label="बंद करें">✕</button>
+        <button className="sheet-close" onClick={close} aria-label="बंद करें"><CloseGlyph size={18} /></button>
         {done ? (
           <div style={{ textAlign: "center", padding: "8px 0 4px" }}>
             <div className="success-ico">🙏</div>

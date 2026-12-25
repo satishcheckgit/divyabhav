@@ -1,11 +1,14 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { TRACKS, fmtTime } from "@/lib/data";
+import { useSheetDrag } from "@/lib/use-sheet-drag";
 import { useStore } from "@/lib/store";
 import { CloseGlyph, NextGlyph, PauseGlyph, PlayGlyph, PrevGlyph } from "./Icons";
 
 export default function Player() {
   const { trackIndex, playing, playerOpen, muted, setPlaying, setPlayerOpen, next, prev, toggleMute, jaap, incJaap, ringBell } = useStore();
+  const closePlayer = useCallback(() => setPlayerOpen(false), [setPlayerOpen]);
+  const { sheetRef, scrimRef, sheetDragProps } = useSheetDrag(closePlayer);
   const track = TRACKS[trackIndex];
   const audioRef = useRef<HTMLAudioElement>(null);
   const [time, setTime] = useState(0);
@@ -80,10 +83,10 @@ export default function Player() {
 
       {playerOpen && (
         <>
-          <div className="scrim" onClick={() => setPlayerOpen(false)} />
-          <section className="sheet" role="dialog" aria-label={`${track.title} प्लेयर`}>
+          <div ref={scrimRef} className="scrim" onClick={closePlayer} />
+          <section ref={sheetRef} {...sheetDragProps} className="sheet" role="dialog" aria-label={`${track.title} प्लेयर`}>
             <div className="grabber" />
-            <button className="sheet-close" onClick={() => setPlayerOpen(false)} aria-label="प्लेयर बंद करें"><CloseGlyph size={18} /></button>
+            <button className="sheet-close" onClick={closePlayer} aria-label="प्लेयर बंद करें"><CloseGlyph size={18} /></button>
             <div className="player-art" style={{ background: track.tint }}>
               {track.live && <span className="live-badge">LIVE · लाइव</span>}
               <span aria-hidden>{track.emoji}</span>
