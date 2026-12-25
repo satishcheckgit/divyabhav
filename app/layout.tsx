@@ -4,6 +4,7 @@ import Link from "next/link";
 import { NavTracker } from "@/components/AppBar";
 import { AuthSync, ServiceWorkerRegister, TabBar, ThemeSync, Toast } from "@/components/Chrome";
 import LazyOverlays from "@/components/LazyOverlays";
+import { BRAND_THEME_COLOR_LIGHT } from "@/lib/brand";
 import { SITE } from "@/lib/data";
 import "./globals.css";
 
@@ -40,7 +41,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f8cb46",
+  themeColor: BRAND_THEME_COLOR_LIGHT,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

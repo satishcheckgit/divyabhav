@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BRAND_THEME_COLOR_LIGHT } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -11,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "portrait",
     background_color: "#ffffff",
-    theme_color: "#f8cb46",
+    theme_color: BRAND_THEME_COLOR_LIGHT,
     categories: ["lifestyle", "entertainment"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

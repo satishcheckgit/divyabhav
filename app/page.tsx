@@ -1,4 +1,6 @@
+import type { Viewport } from "next";
 import Home from "@/components/Home";
+import { BRAND_THEME_COLOR_LIGHT } from "@/lib/brand";
 import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
 import { getDailyApiTheme, getTodayPanchang, getTodayRashifal } from "@/lib/astroserv";
@@ -13,6 +15,19 @@ export const metadata = pageMeta({
   path: "/",
   keywords: ["भक्ति ऐप", "ऑनलाइन पूजा बुकिंग", "आज का पंचांग", "आज का राशिफल", "लाइव आरती", "हनुमान चालीसा", "कुंडली"],
 });
+
+export async function generateViewport({ searchParams }: { searchParams: Promise<{ theme?: string }> }): Promise<Viewport> {
+  const todayIso = istParts(new Date()).dateIso;
+  const themePreview = (await searchParams).theme;
+  const apiTheme = themePreview ? null : await getDailyApiTheme(todayIso);
+  const eventTheme = resolveDailyTheme({ todayIso, previewId: themePreview, apiTheme });
+  return {
+    width: "device-width",
+    initialScale: 1,
+    viewportFit: "cover",
+    themeColor: eventTheme?.theme.pageFrom || eventTheme?.theme.gradientFrom || BRAND_THEME_COLOR_LIGHT,
+  };
+}
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ theme?: string }> }) {
   const now = new Date();

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { BRAND_THEME_COLOR_DARK, BRAND_THEME_COLOR_LIGHT } from "@/lib/brand";
 import { useStore } from "@/lib/store";
 import {
   HomeTabIcon,
@@ -178,7 +179,8 @@ export function ThemeSync() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#141110" : "#f8cb46");
+    const eventColor = document.documentElement.dataset.eventThemeColor;
+    if (meta) meta.setAttribute("content", eventColor || (dark ? BRAND_THEME_COLOR_DARK : BRAND_THEME_COLOR_LIGHT));
   }, [dark]);
   return null;
 }
