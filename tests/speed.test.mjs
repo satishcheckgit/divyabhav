@@ -78,7 +78,7 @@ test("optimization: 6 ghante cache, profile faltu call nahi, tasveer halki", () 
 
 test("service worker: sahi jawab hi cache, API kabhi nahi", () => {
   const sw = read("public/sw.js");
-  assert.match(sw, /divya-bhav-v10/);
+  assert.match(sw, /divya-bhav-v11/);
   assert.match(sw, /if \(!response \|\| !response\.ok\) return/);
   assert.match(sw, /url\.pathname\.startsWith\("\/api\/"\)\) return/);
   assert.match(sw, /request\.mode === "navigate"/);

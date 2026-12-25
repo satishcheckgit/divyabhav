@@ -130,7 +130,12 @@ export function TabBar() {
         const active = i === activeIndex;
         const Icon = t.Icon;
         return (
-          <Link key={t.href} href={t.href} prefetch={false} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined}>
+          <Link key={t.href} href={t.href} prefetch={false} className={`tab${active ? " active" : ""}`} aria-current={active ? "page" : undefined} onClick={(e) => {
+            if (path !== t.href) return;
+            e.preventDefault();
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+          }}>
             <span className="ico" aria-hidden><Icon active={active} /></span>
             {t.label}
           </Link>
