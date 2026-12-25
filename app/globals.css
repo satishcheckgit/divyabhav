@@ -1511,6 +1511,44 @@ img { max-width: 100%; }
 .price { font-size: 13.5px; padding: 4px 9px; border-radius: 8px; }
 .mrp { font-size: 12px; }
 
+/* Sub-pages & Profile compact native density (12px gutter, additive) */
+.page-head { padding: calc(16px + env(safe-area-inset-top)) 12px 4px; }
+.page-head h1 { font-size: 22px; }
+.offer { margin: 10px 12px 0; padding: 12px; border-radius: 16px; }
+.offer b { font-size: 15px; }
+.coupon { padding: 8px 12px; font-size: 13.5px; }
+.week-strip { padding: 10px 12px 0; gap: 6px; }
+.week-day { padding: 8px 0 12px; border-radius: 14px; font-size: 12px; }
+.week-day b { font-size: 15.5px; }
+.info-grid { padding: 10px 12px 0; gap: 10px; }
+.info-cell { padding: 11px 12px; border-radius: 16px; }
+.info-cell .k { font-size: 12px; }
+.info-cell .v { font-size: 15px; }
+.list-card { margin: 0 12px; border-radius: 16px; }
+.list-row { padding: 11px 14px; min-height: 50px; font-size: 14.5px; }
+.kundli-chart { margin: 0 12px; padding: 12px; border-radius: 16px; }
+
+.vrat-list { padding: 10px 12px 4px; gap: 8px; }
+.vrat-card { padding: 11px 12px; min-height: 66px; gap: 12px; border-radius: 16px; }
+.vrat-date { width: 46px; padding: 6px 0; border-radius: 12px; }
+.vrat-date b { font-size: 17px; }
+.vrat-title { font-size: 14.5px; }
+
+.profile-head { margin: 10px 12px 2px; padding: 14px; border-radius: 20px; }
+.profile-stats { margin: 0 12px; gap: 8px; }
+.profile-stat { padding: 10px 4px; border-radius: 16px; }
+.profile-stat b { font-size: 15.5px; }
+.profile-dynamic-row { margin: 10px 12px 0; gap: 10px; }
+.profile-streak, .profile-jaap-ring-card { padding: 11px; border-radius: 16px; }
+.profile-vrat-swipe { padding: 0 12px 4px; gap: 10px; scroll-padding-left: 12px; }
+.profile-reco-grid { margin: 0 12px; gap: 8px; }
+.profile-reco { padding: 11px 10px; border-radius: 16px; }
+.profile-badges { margin: 0 12px; gap: 8px; }
+.profile-info-card { margin: 0 12px; padding: 12px; border-radius: 16px; }
+.auth-card { margin: 0 12px; padding: 14px; border-radius: 16px; }
+.saved-kundli-list { margin: 0 12px; gap: 8px; }
+.saved-kundli-row { padding: 11px 12px; border-radius: 16px; }
+
 /* ── Page skeleton (tab dabate hi turant dhacha, data peeche se) ── */
 .skel-wrap { padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 14px; }
 .skel {
