@@ -1556,6 +1556,23 @@ img { max-width: 100%; }
 .push-settings-sub { margin: -2px 12px 8px; }
 .push-guidance, .push-settings-note { margin: 8px 12px 0; padding: 10px 12px; }
 
+/* Home header & hero dead-space removal (Swiggy/Blinkit compact header, additive) */
+.header { padding: calc(14px + env(safe-area-inset-top)) 12px 10px; }
+.header h1 { font-size: 20px; line-height: 1.25; }
+.greeting-sub { margin-top: 2px; font-size: 12.5px; }
+.header .loc { margin-top: -4px; margin-bottom: -6px; font-size: 13px; }
+.icon-btn { width: 40px; height: 40px; font-size: 18px; }
+.icon-btn .dot { top: 7px; right: 9px; width: 8px; height: 8px; }
+.avatar { font-size: 17px; }
+.event-hero { margin-top: 0; }
+.event-hero-text { padding-left: 12px; }
+.event-banner + .cat-row { margin-top: 2px; }
+.cat-row { margin-top: 4px; padding: 0; }
+.cat-item { gap: 3px; font-size: 12px; padding-bottom: 6px; }
+.cat-ico { width: 44px; height: 44px; font-size: 21px; }
+.home-themed-block[data-event-theme] { padding-bottom: 8px; }
+.home-themed-block[data-event-theme] .header { padding-bottom: 6px; }
+
 /* ── Page skeleton (tab dabate hi turant dhacha, data peeche se) ── */
 .skel-wrap { padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 14px; }
 .skel {
