@@ -653,27 +653,37 @@ html[data-tabbar="hidden"] .mini { bottom: calc(env(safe-area-inset-bottom) + 10
 .home-themed-block[data-event-theme] > .header,
 .home-themed-block[data-event-theme] > .install-bar,
 .home-themed-block[data-event-theme] > .fest-section { position: relative; z-index: 1; }
-/* Baayein saathi aakriti (Santa): sample jaisa — text ke NEECHE
-   baayein, ped daayein. Hero uncha rakha hai taaki Santa ki
-   unchai greeting line tak pahunche hi nahi (pehle 176px hero
-   mein Santa text par chadh gaya tha). Ped bhi header/avatar
-   ke neeche se shuru hota hai, upar nahi ghusta. */
-.event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 264px; }
-.event-hero.has-left-art .event-hero-img { top: 8px; height: 244px; }
+/* Baayein saathi aakriti (Santa) — Swiggy jaisa compact hero:
+   title/tareekh/line chhote aur kasile, city line se saans,
+   Santa text ke NEECHE baayein, ped daayein avatar ke neeche.
+   Hero 264 se 204px — dead space kata, category tab upar aaye.
+   Naap: text ~88px par khatm, Santa (78px chauda ~103px uncha)
+   ~99px se shuru — takraav nahi. */
+.event-hero.has-left-art { margin-top: 6px; }
+.event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 204px; }
+.event-hero.has-left-art .event-hero-text { max-width: 52%; gap: 3px; padding: 6px 0 6px 16px; }
+.event-hero.has-left-art .event-hero-text b { font-size: 18.5px; line-height: 1.25; }
+.event-hero.has-left-art .event-hero-date { font-size: 11.5px; line-height: 1.4; }
+.event-hero.has-left-art .event-hero-line { font-size: 12px; line-height: 1.45; }
+.event-hero.has-left-art .event-hero-img { top: 10px; height: 190px; }
 .event-hero-left-art {
-  position: absolute; left: 12px; bottom: 2px; z-index: 1;
-  width: clamp(76px, 24vw, 96px); height: auto;
+  position: absolute; left: 14px; bottom: 2px; z-index: 1;
+  width: clamp(64px, 20vw, 78px); height: auto;
   pointer-events: none;
 }
 @media (max-width: 360px) {
-  .event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 248px; }
-  .event-hero.has-left-art .event-hero-img { height: 228px; }
-  .event-hero-left-art { width: 80px; left: 8px; }
+  .event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 194px; }
+  .event-hero.has-left-art .event-hero-text { max-width: 55%; padding: 6px 0 6px 14px; }
+  .event-hero.has-left-art .event-hero-text b { font-size: 17.5px; }
+  .event-hero.has-left-art .event-hero-img { height: 180px; }
+  .event-hero-left-art { width: 68px; left: 10px; }
 }
 @media (max-width: 330px) {
-  .event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 232px; }
-  .event-hero.has-left-art .event-hero-img { height: 212px; }
-  .event-hero-left-art { width: 72px; left: 6px; }
+  .event-hero.has-left-art, .event-hero.has-left-art .event-hero-text { min-height: 186px; }
+  .event-hero.has-left-art .event-hero-text b { font-size: 16.5px; }
+  .event-hero.has-left-art .event-hero-line { font-size: 11.5px; }
+  .event-hero.has-left-art .event-hero-img { height: 172px; }
+  .event-hero-left-art { width: 62px; left: 8px; }
 }
 /* विशेष card theme ke rang mein ghule hue — safed dabbe nahi.
    Page-text ki halki parat: gehre theme par safed-jhalak, halke

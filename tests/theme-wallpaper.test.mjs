@@ -42,8 +42,13 @@ test("विशेष card theme rang mein ghule, gol kinara block par hi", () =
 });
 
 test("Santa text ke neeche, motif ped ke peeche nahi, nav thos", () => {
-  // Hero uncha: Santa (96px chauda ~127px uncha) greeting line ke neeche rahe
-  assert.match(css, /\.event-hero\.has-left-art, \.event-hero\.has-left-art \.event-hero-text \{ min-height: 264px; \}/);
+  // Compact hero 204px: chhota title, Santa (78px ~103px uncha)
+  // text (~88px) ke neeche, dead space kata, tab upar
+  assert.match(css, /\.event-hero\.has-left-art, \.event-hero\.has-left-art \.event-hero-text \{ min-height: 204px; \}/);
+  assert.match(css, /\.event-hero\.has-left-art \.event-hero-text b \{ font-size: 18\.5px;/);
+  assert.match(css, /\.event-hero\.has-left-art \.event-hero-date \{ font-size: 11\.5px;/);
+  assert.match(css, /\.event-hero\.has-left-art \.event-hero-line \{ font-size: 12px;/);
+  assert.match(css, /\.event-hero-left-art \{[^}]*width: clamp\(64px, 20vw, 78px\);/);
   assert.match(css, /\.event-hero-left-art \{[^}]*bottom: 2px;/);
   assert.match(banner, /has-left-art/);
   // Snow wallpaper par header motif nahi — ped ke peeche ped nahi
