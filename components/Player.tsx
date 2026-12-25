@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TRACKS, fmtTime } from "@/lib/data";
 import { useStore } from "@/lib/store";
+import { CloseGlyph, NextGlyph, PauseGlyph, PlayGlyph, PrevGlyph } from "./Icons";
 
 export default function Player() {
   const { trackIndex, playing, playerOpen, muted, setPlaying, setPlayerOpen, next, prev, toggleMute, jaap, incJaap, ringBell } = useStore();
@@ -71,8 +72,8 @@ export default function Player() {
               <span className="small" style={{ opacity: 0.75 }}>{track.subtitle}</span>
             </span>
           </button>
-          <button onClick={() => setPlaying(!playing)} aria-label={playing ? "रोकें" : "चलाएँ"}>{playing ? "⏸" : "▶"}</button>
-          <button onClick={() => { setPlaying(false); startedRef.current = false; setTime(0); }} aria-label="बंद करें">✕</button>
+          <button onClick={() => setPlaying(!playing)} aria-label={playing ? "रोकें" : "चलाएँ"}>{playing ? <PauseGlyph size={18} /> : <PlayGlyph size={18} />}</button>
+          <button onClick={() => { setPlaying(false); startedRef.current = false; setTime(0); }} aria-label="बंद करें"><CloseGlyph size={16} /></button>
           <div className="mini-progress"><i style={{ transform: `scaleX(${frac})` }} /></div>
         </div>
       )}
@@ -82,7 +83,7 @@ export default function Player() {
           <div className="scrim" onClick={() => setPlayerOpen(false)} />
           <section className="sheet" role="dialog" aria-label={`${track.title} प्लेयर`}>
             <div className="grabber" />
-            <button className="sheet-close" onClick={() => setPlayerOpen(false)} aria-label="प्लेयर बंद करें">✕</button>
+            <button className="sheet-close" onClick={() => setPlayerOpen(false)} aria-label="प्लेयर बंद करें"><CloseGlyph size={18} /></button>
             <div className="player-art" style={{ background: track.tint }}>
               {track.live && <span className="live-badge">LIVE · लाइव</span>}
               <span aria-hidden>{track.emoji}</span>
@@ -106,11 +107,11 @@ export default function Player() {
             </div>
 
             <div className="controls">
-              <button className="ctrl-btn" onClick={prev} aria-label="पिछला भजन">⏮</button>
+              <button className="ctrl-btn" onClick={prev} aria-label="पिछला भजन"><PrevGlyph size={20} /></button>
               <button className="ctrl-btn ctrl-main" onClick={() => setPlaying(!playing)} aria-label={playing ? "रोकें" : "चलाएँ"}>
-                {playing ? "⏸" : "▶"}
+                {playing ? <PauseGlyph size={26} /> : <PlayGlyph size={26} />}
               </button>
-              <button className="ctrl-btn" onClick={next} aria-label="अगला भजन">⏭</button>
+              <button className="ctrl-btn" onClick={next} aria-label="अगला भजन"><NextGlyph size={20} /></button>
             </div>
 
             <div className="player-actions">

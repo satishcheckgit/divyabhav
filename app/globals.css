@@ -304,23 +304,63 @@ button, .pressable { transition: transform 0.12s ease; }
 .rashi-chip { flex: none; width: 76px; padding: 12px 4px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); text-align: center; font-weight: 600; font-size: 14px; min-height: 44px; }
 .rashi-chip .e { font-size: 27px; display: block; margin-bottom: 4px; }
 
-/* ── Tab bar ── */
+/* ── Tab bar (floating pill dock) ── */
 .tabbar {
-  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: min(480px, 100%); z-index: 40;
-  /* Thos satah: peeche ka card/text nav ke aksharon se takraye nahi */
+  position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  width: min(440px, calc(100% - 28px)); z-index: 40;
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--surface);
-  border-top: 1px solid var(--line);
-  display: flex; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  border: 1px solid rgba(28, 25, 23, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 12px 32px rgba(28, 25, 23, 0.14), 0 2px 6px rgba(28, 25, 23, 0.06);
+  display: flex; padding: 5px;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
+[data-theme="dark"] .tabbar {
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 34px rgba(0, 0, 0, 0.48);
+}
 /* Hide-on-scroll: sirf transform, layout/content padding nahi hilta */
-.tabbar-hidden { transform: translate(-50%, calc(110% + env(safe-area-inset-bottom))); }
-.tab { flex: 1; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12.5px; font-weight: 600; color: var(--muted); border-radius: 14px; }
-.tab .ico { font-size: 21px; line-height: 1; }
-.tab.active { color: var(--purple); background: var(--purple-soft); }
+.tabbar-hidden { transform: translate3d(-50%, calc(100% + 44px + env(safe-area-inset-bottom)), 0); }
+.tabbar-track {
+  position: absolute; top: 5px; bottom: 5px;
+  left: 5px; right: 5px; pointer-events: none; z-index: 0;
+}
+.tabbar-indicator {
+  height: 100%; border-radius: 999px;
+  background: var(--purple-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  will-change: transform, opacity;
+}
+[data-theme="dark"] .tabbar-indicator { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.tabbar-indicator.is-hidden { opacity: 0; }
+.tab {
+  position: relative; z-index: 1;
+  flex: 1; min-height: 48px; padding: 5px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); border-radius: 999px;
+  transition: color 0.2s ease;
+}
+.tab .ico {
+  display: grid; place-items: center; height: 22px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.tab.active { color: var(--purple); font-weight: 700; }
+.tab.active .ico {
+  transform: scale(1.06);
+  animation: tab-ico-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
 [data-theme="dark"] .tab.active { color: #c4b5fd; }
+@keyframes tab-ico-pop {
+  0% { transform: scale(0.9); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1.06); }
+}
 
 /* ── Sheets / player ── */
 .scrim { position: fixed; inset: 0; background: rgba(20, 14, 8, 0.5); z-index: 50; animation: fade 0.2s ease; }
