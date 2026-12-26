@@ -329,7 +329,7 @@ export default function Home({
         <div className="rashi-scroll">
           {rashis.map((r) => (
             <Link key={r.slug} href={`/rashifal/${r.slug}`} className="rashi-chip">
-              <span className="e" aria-hidden>{r.emoji}</span>{r.name}
+              <span className="e rashi-ico" aria-hidden>{r.emoji}</span>{r.name}
             </Link>
           ))}
         </div>
