@@ -1829,6 +1829,23 @@ img { max-width: 100%; }
 }
 .profile-settings .list-row,
 .profile-bookings .list-row { min-height: 48px; }
+video.event-hero-img { background: transparent; }
+.event-hero.event-hero--banner {
+  display: flex; flex-direction: column; min-height: 0; padding: 0;
+}
+.event-hero--banner .event-hero-banner-text {
+  max-width: 100%; min-height: 0; padding: 6px 0 4px;
+}
+.event-hero-banner-media {
+  display: block; width: calc(100% + 24px); margin: 2px -12px 0;
+  overflow: hidden; border-radius: 14px;
+}
+.event-hero-banner-img {
+  display: block; width: 100%; height: auto; max-height: 128px;
+  object-fit: cover; object-position: center;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 84%, transparent 100%);
+}
 
 /* ── Page skeleton (tab dabate hi turant dhacha, data peeche se) ── */
 .skel-wrap { padding: 14px 16px 8px; display: flex; flex-direction: column; gap: 14px; }

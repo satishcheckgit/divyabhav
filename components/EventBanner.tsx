@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { HomeEventTheme } from "@/lib/home-events";
-import { heroAltFor, heroImageFor } from "@/lib/daily-theme";
+import { heroAltFor, heroImageFor, heroVideoFor } from "@/lib/daily-theme";
 
 /**
  * Tyohar hero — Shri Mandir style: baayein bada Hindi title,
@@ -21,13 +21,36 @@ const DEITY_EMOJI: Record<string, string> = {
 
 export default function EventBanner({ event }: { event: HomeEventTheme | null }) {
   const [imgFailed, setImgFailed] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const [leftFailed, setLeftFailed] = useState(false);
   const src = event ? heroImageFor(event) : "";
-  useEffect(() => { setImgFailed(false); setLeftFailed(false); }, [src, event?.leftArt?.src]);
+  const videoSrc = event ? heroVideoFor(event) : null;
+  useEffect(() => { setImgFailed(false); setVideoFailed(false); setLeftFailed(false); }, [src, videoSrc, event?.leftArt?.src]);
   if (!event) return null;
   const emoji = DEITY_EMOJI[event.deity ?? ""] ?? "🛕";
 
-  const inner = (
+  const isBanner = event.heroLayout === "banner";
+  const inner = isBanner ? (
+    <>
+      <span className="event-hero-text event-hero-banner-text">
+        <b>{event.title}</b>
+        {event.dateLabel && <span className="event-hero-date">{event.dateLabel}</span>}
+        <span className="event-hero-line">{event.greetingLine}</span>
+      </span>
+      {!imgFailed && (
+        <span key={src} className="event-hero-banner-media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt={heroAltFor(event)}
+            className="event-hero-banner-img"
+            decoding="async"
+            onError={() => setImgFailed(true)}
+          />
+        </span>
+      )}
+    </>
+  ) : (
     <>
       <span className="event-hero-text">
         <b>{event.title}</b>
@@ -49,24 +72,50 @@ export default function EventBanner({ event }: { event: HomeEventTheme | null })
           onError={() => setLeftFailed(true)}
         />
       )}
-      <span key={src} className="event-hero-media" aria-hidden={imgFailed || undefined}>
-        {!imgFailed ? (
-          /* next/image: asal file 800x1000 hai par dikhti ~360px
-             chaudi jagah mein hai — phone ke size ki halki copy
-             aati hai, dikhne mein bilkul waisi hi (class wahi,
-             CSS size wahi). priority = sirf hero preload, baaki
-             tasveerein lazy. 404 par motif fallback waisa hi. */
-          <Image
-            src={src}
-            alt={heroAltFor(event)}
+      <span key={videoSrc || src} className="event-hero-media" aria-hidden={(imgFailed && (!videoSrc || videoFailed)) || undefined}>
+        {videoSrc && !videoFailed ? (
+          <video
             className="event-hero-img"
-            width={800}
-            height={1000}
-            sizes="(max-width: 480px) 75vw, 360px"
-            priority
-            decoding="async"
-            onError={() => setImgFailed(true)}
+            src={videoSrc}
+            poster={src}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-label={heroAltFor(event)}
+            onError={() => setVideoFailed(true)}
           />
+        ) : !imgFailed ? (
+          /\.gif(\?|$)/i.test(src) || /^https?:\/\//i.test(src) ? (
+            /* Animated GIF / external hero media — native <img> preserves
+               full frame animation and avoids next/image domain blocks. */
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={src}
+              alt={heroAltFor(event)}
+              className="event-hero-img"
+              decoding="async"
+              onError={() => setImgFailed(true)}
+            />
+          ) : (
+            /* next/image: asal file 800x1000 hai par dikhti ~360px
+               chaudi jagah mein hai — phone ke size ki halki copy
+               aati hai, dikhne mein bilkul waisi hi (class wahi,
+               CSS size wahi). priority = sirf hero preload, baaki
+               tasveerein lazy. 404 par motif fallback waisa hi. */
+            <Image
+              src={src}
+              alt={heroAltFor(event)}
+              className="event-hero-img"
+              width={800}
+              height={1000}
+              sizes="(max-width: 480px) 75vw, 360px"
+              priority
+              decoding="async"
+              onError={() => setImgFailed(true)}
+            />
+          )
         ) : (
           <span className="event-hero-motif">{emoji}</span>
         )}
@@ -74,7 +123,7 @@ export default function EventBanner({ event }: { event: HomeEventTheme | null })
     </>
   );
 
-  const className = `event-banner event-hero${event.leftArt && !leftFailed ? " has-left-art" : ""}`;
+  const className = `event-banner event-hero${isBanner ? " event-hero--banner" : ""}${event.leftArt && !leftFailed ? " has-left-art" : ""}`;
   return event.href ? (
     <Link href={event.href} className={className} aria-label={`${event.title} — पंचांग देखें`} data-hero-deity={event.deity ?? event.id}>
       {inner}

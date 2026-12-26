@@ -228,11 +228,22 @@ export const STATIC_EVENT_DEITY: Record<string, DeityId | "christmas" | "naya-sa
   "naya-saal": "naya-saal",
 };
 
+const DEITY_VIDEOS: Partial<Record<DeityId, string>> = {};
+
+const DEITY_IMAGE_OVERRIDES: Partial<Record<DeityId, string>> = {};
+
 /** Hero tasveer ka path — file na ho toh component motif par girta hai. */
 export function heroImageFor(event: HomeEventTheme): string {
   if (event.image) return event.image;
   const deity = event.deity ?? STATIC_EVENT_DEITY[event.id] ?? "generic-vrat";
   return `/events/${deity}.webp`;
+}
+
+/** Optional animated hero video (.webm/.mp4) — na ho toh static image chalti hai. */
+export function heroVideoFor(event: HomeEventTheme): string | null {
+  if (event.video) return event.video;
+  const deity = event.deity ?? STATIC_EVENT_DEITY[event.id];
+  return deity && deity in DEITY_VIDEOS ? DEITY_VIDEOS[deity as DeityId] ?? null : null;
 }
 
 export function heroAltFor(event: HomeEventTheme): string {
@@ -311,7 +322,8 @@ function themeFromDeity(
     cards: t.cards,
     deity,
     dateLabel: hindiDateLabel(opts.dateIso),
-    image: `/events/${deity}.webp`,
+    image: DEITY_IMAGE_OVERRIDES[deity] ?? `/events/${deity}.webp`,
+    video: DEITY_VIDEOS[deity],
     imageAlt: t.deityNameHi,
     href: "/panchang/aaj",
     source: "api",

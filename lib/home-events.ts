@@ -78,6 +78,10 @@ export type HomeEventTheme = {
   leftArt?: { src: string; alt: string };
   /** Optional tasveer public/ mein, e.g. "/events/navratri.jpg" */
   image?: string;
+  /** Optional transparent animated video (webm/mp4) hero ke liye */
+  video?: string;
+  /** "deity" (default right cutout) ya "banner" (full-width animated strip) */
+  heroLayout?: "deity" | "banner";
   imageAlt?: string;
   href?: string;
   /** Bhagwan pehchan — hero tasveer /events/<deity>.webp (lib/daily-theme.ts) */
@@ -131,6 +135,10 @@ export const HOME_EVENTS: HomeEventTheme[] = [
   { id: "naya-saal", title: "नया साल", greetingLine: "नए वर्ष की हार्दिक शुभकामनाएँ · नया साल मंगलमय हो", motif: "fireworks", theme: dark("#2e1065", "#4c1d95", "#f0abfc"), ranges: [{ startDate: "2026-12-31", endDate: "2027-01-02" }, { startDate: "2027-12-31", endDate: "2028-01-02" }], cards: [{ title: "आज का राशिफल", subtitle: "नए साल की शुरुआत", emoji: "♑", href: "/rashifal" }, { title: "आज का पंचांग", subtitle: "साल का पहला शुभ दिन", emoji: "🌙", href: "/panchang/aaj" }, { title: "कुंडली बनाएँ", subtitle: "नए साल का संकल्प", emoji: "🔮", href: "/?cat=kundli" }, { title: "लाइव आरती", subtitle: "शुभ शुरुआत आरती से", emoji: "🪔", href: "/?cat=aarti" }], href: "/panchang" },
 ];
 
+const PREVIEW_EVENTS: readonly HomeEventTheme[] = [
+  { id: "new-year-banner", title: "नव वर्ष विशेष", greetingLine: "नई शुरुआत, नई ऊर्जा · घर में सुख-शांति और समृद्धि रहे", motif: "fireworks", theme: dark("#0d2864", "#184296", "#fde047"), heroLayout: "banner", image: "https://cdn1.jiomartjcp.com/v2/jiomart-fynd/jio-pd/original/company/1/applications/685945f46c8c7aee3f3af605/theme/pictures/free/original/Celebrate-New-Beginnings-clean-under-1MB-1798222438910.gif.gif", ranges: [], cards: [{ title: "आज का राशिफल", subtitle: "नए साल की शुरुआत", emoji: "♑", href: "/rashifal" }, { title: "आज का पंचांग", subtitle: "साल का पहला शुभ दिन", emoji: "🌙", href: "/panchang/aaj" }, { title: "कुंडली बनाएँ", subtitle: "नए साल का संकल्प", emoji: "🔮", href: "/?cat=kundli" }, { title: "लाइव आरती", subtitle: "शुभ शुरुआत आरती से", emoji: "🪔", href: "/?cat=aarti" }], href: "/panchang" },
+];
+
 function rangesOf(event: HomeEventTheme | LegacyEvent): DateRange[] {
   return "ranges" in event ? event.ranges : [event];
 }
@@ -156,6 +164,9 @@ export function resolveEventTheme(
   previewId?: string | null,
   events: readonly HomeEventTheme[] = HOME_EVENTS,
 ): HomeEventTheme | null {
-  if (previewId) return events.find((e) => e.id === previewId.trim().toLowerCase()) ?? null;
+  if (previewId) {
+    const id = previewId.trim().toLowerCase();
+    return events.find((e) => e.id === id) ?? PREVIEW_EVENTS.find((e) => e.id === id) ?? null;
+  }
   return activeEvent(events, todayIso);
 }
