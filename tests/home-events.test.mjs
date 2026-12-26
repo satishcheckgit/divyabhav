@@ -76,7 +76,7 @@ test("har theme ka text/muted gradient par AA contrast mein hai", () => {
 test("christmas/naya-saal: tareekh kinare aur preview", () => {
   assert.equal(activeEvent(HOME_EVENTS, "2026-12-23"), null);
   assert.equal(activeEvent(HOME_EVENTS, "2026-12-25")?.id, "christmas");
-  assert.equal(activeEvent(HOME_EVENTS, "2026-12-26")?.id, "christmas");
+  assert.equal(activeEvent(HOME_EVENTS, "2026-12-26"), null);
   assert.equal(activeEvent(HOME_EVENTS, "2026-12-27"), null);
   assert.equal(activeEvent(HOME_EVENTS, "2026-12-31")?.id, "naya-saal");
   assert.equal(activeEvent(HOME_EVENTS, "2027-01-01")?.id, "naya-saal");
