@@ -12,6 +12,8 @@ import FestivalSection from "./FestivalSection";
 import FestivalStrip from "./FestivalStrip";
 import HeaderMotif from "./HeaderMotif";
 import { resolveEventTheme, type HomeEventTheme } from "@/lib/home-events";
+import { hindiDateLabel } from "@/lib/daily-theme";
+import type { VratCalendarItem } from "@/lib/vrat-calendar";
 import { PlayGlyph } from "./Icons";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
@@ -43,6 +45,7 @@ export default function Home({
   todayIso: serverTodayIso,
   eventTheme: serverEventTheme,
   themePreview,
+  nextVrats = [],
 }: {
   panchang?: PanchangData;
   rashis?: Rashi[];
@@ -53,6 +56,8 @@ export default function Home({
   eventTheme?: HomeEventTheme | null;
   /** /?theme=navratri preview id (Satya ke test ke liye) */
   themePreview?: string;
+  /** Aane wale 3-4 vrat-tyohar swipeable cards ke liye */
+  nextVrats?: VratCalendarItem[];
 }) {
   const { playTrack, ringBell, reminder, toggleReminder, jaap, jaapRounds, incJaap, resetJaap, city, setCityPickerOpen, userName, dark } = useStore();
   // Greeting: server wala pehle, phir client har minute taaza karta hai
@@ -260,15 +265,36 @@ export default function Home({
         </section>
       )}
 
-      {/* Vrat-tyohar calendar pravesh — panchang strip ke neeche, additive */}
-      {show("panchang") && (<Link href="/vrat-tyohar" className="vrat-entry" aria-label="व्रत-त्योहार कैलेंडर देखें">
-        <span className="vrat-entry-ico" aria-hidden>📅</span>
-        <span className="vrat-entry-body">
-          <b>व्रत-त्योहार कैलेंडर</b>
-          <small>एकादशी, पूर्णिमा, प्रदोष और आने वाले त्योहार</small>
-        </span>
-        <span className="vrat-entry-go">देखें ›</span>
-      </Link>)}
+      {/* Vrat-tyohar calendar pravesh — aane wale swipeable cards (fallback: single card) */}
+      {show("panchang") && (nextVrats.length > 0 ? (
+        <div className="home-vrat-swipe" role="list" aria-label="आगामी व्रत-त्योहार, बाएँ खिसकाकर देखें">
+          {nextVrats.map((item, index) => {
+            const daysLeft = Math.round((Date.parse(item.date) - Date.parse(todayIso)) / 86400000);
+            const badge = daysLeft === 0 ? "● आज" : daysLeft === 1 ? "● कल" : daysLeft > 1 ? `${daysLeft} दिन बाद` : "";
+            return (
+              <Link key={`${item.date}-${item.title}`} href="/vrat-tyohar" role="listitem" className="vrat-entry home-vrat-card" aria-label={`${item.title} — व्रत-त्योहार कैलेंडर देखें`}>
+                <span className="vrat-entry-ico" aria-hidden>{item.emoji ?? "📅"}</span>
+                <span className="vrat-entry-body">
+                  <span className="home-vrat-top">
+                    <b>{index === 0 ? `अगला व्रत · ${item.title}` : item.title}</b>
+                    {badge && <span className={`home-vrat-badge${daysLeft <= 1 ? " is-soon" : ""}`}>{badge}</span>}
+                  </span>
+                  <small>{hindiDateLabel(item.date)}{item.detail ? ` · ${item.detail}` : " · एकादशी, पूर्णिमा व त्योहार"}</small>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      ) : (
+        <Link href="/vrat-tyohar" className="vrat-entry" aria-label="व्रत-त्योहार कैलेंडर देखें">
+          <span className="vrat-entry-ico" aria-hidden>📅</span>
+          <span className="vrat-entry-body">
+            <b>व्रत-त्योहार कैलेंडर</b>
+            <small>एकादशी, पूर्णिमा, प्रदोष और आने वाले त्योहार</small>
+          </span>
+          <span className="vrat-entry-go">देखें ›</span>
+        </Link>
+      ))}
 
       {show("panchang-full") && (<section aria-label="आज का पंचांग">
         <div className="section">

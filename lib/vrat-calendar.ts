@@ -83,6 +83,25 @@ export function shiftMonth(month: string, delta: number): string {
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
+/** Aaj se aage ke unique vrat-tyohar tareekh kram mein (Home aur Profile ke liye). */
+export function pickUpcomingVrats(
+  items: VratCalendarItem[],
+  todayIso: string,
+  limit = 4,
+): VratCalendarItem[] {
+  const seen = new Set<string>();
+  return items
+    .filter((i) => i.date >= todayIso)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .filter((i) => {
+      const key = `${i.date}|${i.title.trim()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, limit);
+}
+
 const HINDI_MONTHS = ["जनवरी", "फरवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
 
 /** "2026-12" → "दिसंबर 2026". */

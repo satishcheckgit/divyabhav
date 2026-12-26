@@ -3,10 +3,11 @@ import Home from "@/components/Home";
 import { BRAND_THEME_COLOR_LIGHT } from "@/lib/brand";
 import { SITE } from "@/lib/data";
 import { jsonLd, pageMeta } from "@/lib/seo";
-import { getDailyApiTheme, getTodayPanchang, getTodayRashifal } from "@/lib/astroserv";
+import { getDailyApiTheme, getTodayPanchang, getTodayRashifal, getVratTyoharMonth } from "@/lib/astroserv";
 import { getDefaultCity } from "@/lib/city-server";
 import { getGreeting, istParts } from "@/lib/greeting";
 import { resolveDailyTheme } from "@/lib/daily-theme";
+import { pickUpcomingVrats, shiftMonth } from "@/lib/vrat-calendar";
 
 export const metadata = pageMeta({
   title: "दिव्य भाव — पूजा बुक करें, पंचांग, राशिफल व लाइव आरती",
@@ -46,6 +47,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     themePreview ? Promise.resolve(null) : getDailyApiTheme(todayIso),
   ]);
   const eventTheme = resolveDailyTheme({ todayIso, previewId: themePreview, apiTheme });
+  const month = todayIso.slice(0, 7);
+  const thisMonth = await getVratTyoharMonth(month);
+  let nextVrats = pickUpcomingVrats(thisMonth.items, todayIso);
+  if (nextVrats.length < 4) {
+    const nextMonth = await getVratTyoharMonth(shiftMonth(month, 1));
+    nextVrats = pickUpcomingVrats([...thisMonth.items, ...nextMonth.items], todayIso);
+  }
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
@@ -54,7 +62,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         applicationCategory: "LifestyleApplication", operatingSystem: "Any",
         inLanguage: "hi-IN", offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
       })} />
-      <Home panchang={panchang} rashis={rashis} greeting={getGreeting(now)} todayIso={todayIso} eventTheme={eventTheme} themePreview={themePreview} />
+      <Home panchang={panchang} rashis={rashis} greeting={getGreeting(now)} todayIso={todayIso} eventTheme={eventTheme} themePreview={themePreview} nextVrats={nextVrats} />
     </>
   );
 }
