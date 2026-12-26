@@ -12,6 +12,7 @@ import FestivalSection from "./FestivalSection";
 import FestivalStrip from "./FestivalStrip";
 import HeaderMotif from "./HeaderMotif";
 import { resolveEventTheme, type HomeEventTheme } from "@/lib/home-events";
+import { PlayGlyph } from "./Icons";
 import Install from "./Install";
 import PujaCard from "./PujaCard";
 // Kundli form / poora panchang sirf apne category tab par chahiye —
@@ -212,23 +213,52 @@ export default function Home({
 
       <div ref={contentRef} id="home-cat-panel" role="tabpanel" aria-label={cat.label} key={catId} className="home-cat-panel">
       {show("banner") && (<section className="banner" aria-label="लाइव दर्शन">
-        <span className="live-badge">लाइव दर्शन</span>
+        <svg className="banner-art" viewBox="0 0 140 120" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="88" cy="56" r="46" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1.5" strokeDasharray="4 4" />
+          <circle cx="88" cy="56" r="32" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1.2" />
+          <path d="M88 16v10M88 26l-18 22h36L88 26Zm-22 22v44h44V48H66Zm-10 18v26h10V66H56Zm54 0v26h10V66h-10ZM80 70a8 8 0 0 1 16 0v22H80V70Z" fill="currentColor" fillOpacity="0.22" />
+        </svg>
+        <div className="banner-badges">
+          <span className="live-badge">लाइव दर्शन</span>
+          <span className="banner-tag">विशेष · आज की आरती</span>
+        </div>
         <h2>प्रातः आरती · आज का संकल्प</h2>
-        <p className="mantra">ॐ नमः शिवाय</p>
+        <p className="mantra">ॐ नमः शिवाय 🔱</p>
         <div className="banner-actions">
-          <button className="btn btn-white" onClick={ringBell}>घंटी बजाएँ</button>
-          <Link href="/puja" className="btn btn-ghost">पूजा बुक करें</Link>
+          <button className="btn btn-white" onClick={ringBell}>🔔 घंटी बजाएँ</button>
+          <Link href="/puja" className="btn btn-gold">🪔 पूजा बुक करें</Link>
         </div>
       </section>)}
 
-      {show("panchang") && (<Link href="/panchang/aaj" className="panchang-strip" aria-label="आज का पंचांग देखें" style={{ display: "grid" }}>
-        {panchang.strip.map((s) => (
-          <div key={s.label}>
-            <div className="k">{s.label}</div>
-            <div className={`v${s.danger ? " danger" : ""}`}>{s.value}</div>
+      {show("panchang") && (
+        <section aria-label="आज का पंचांग सारांश">
+          <div className="section">
+            <div className="section-head">
+              <h2>आज का पंचांग 📅</h2>
+              <Link href="/panchang/aaj">विस्तार से देखें ›</Link>
+            </div>
           </div>
-        ))}
-      </Link>)}
+          <Link href="/panchang/aaj" className="panchang-strip panchang-2x2" aria-label="आज का पंचांग देखें">
+            {panchang.strip.map((s, i) => {
+              const icons = ["🌙", "⭐", "🌅", "🕒"];
+              const pills = ["● आज", "✨ शुभ", "", "⚠ अशुभ समय"];
+              const pillKinds = ["good", "gold", "", "warn"];
+              return (
+                <div key={s.label} className={`panchang-cell${s.danger ? " is-danger" : ""}`}>
+                  <span className="panchang-ico" aria-hidden>{icons[i] ?? "✨"}</span>
+                  <span className="panchang-meta">
+                    <span className="panchang-top">
+                      <span className="k">{s.label}</span>
+                      {pills[i] && <span className={`panchang-pill is-${pillKinds[i]}`}>{pills[i]}</span>}
+                    </span>
+                    <span className={`v${s.danger ? " danger" : ""}`}>{s.value}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </Link>
+        </section>
+      )}
 
       {/* Vrat-tyohar calendar pravesh — panchang strip ke neeche, additive */}
       {show("panchang") && (<Link href="/vrat-tyohar" className="vrat-entry" aria-label="व्रत-त्योहार कैलेंडर देखें">
@@ -260,27 +290,33 @@ export default function Home({
         </div>
         <article className="card live-card">
           <div className="live-card-top">
-            <span className="thumb" style={{ background: live.tint }} aria-hidden>{live.emoji}</span>
+            <span className="thumb live-thumb" aria-hidden>
+              <span className="live-thumb-pill">● LIVE</span>
+              <span>{live.emoji}</span>
+              {live.viewers && <span className="live-thumb-count">{live.viewers}</span>}
+            </span>
             <div>
-              <span className="live-badge">LIVE · लाइव</span>
               <h3>मध्याह्न आरती · काशी विश्वनाथ</h3>
               <p className="muted small">{live.temple} · शुरू हुई {live.startedAt}</p>
+              <p className="viewers"><b className="good">● अभी चल रही है</b><span className="muted">· {live.viewers} भक्त जुड़े हैं</span></p>
             </div>
           </div>
-          <p className="viewers"><b>● अभी चल रही है</b><span className="muted">{live.viewers} भक्त जुड़े हैं</span></p>
-          <button className="btn btn-purple" onClick={() => playTrack(live.slug)}>आरती में शामिल हों</button>
-          <p className="next-aarti">अगली आरती: <b>वैष्णो देवी अटका आरती · शाम 7:00 बजे</b><br /><span className="muted">· 11 घंटे 51 मिनट में</span></p>
+          <button className="btn btn-purple btn-live-cta" onClick={() => playTrack(live.slug)}>
+            <PlayGlyph size={16} /> आरती में शामिल हों
+          </button>
+          <p className="next-aarti">अगली आरती: <b>वैष्णो देवी अटका आरती · शाम 7:00 बजे</b> <span className="muted">(11 घंटे 51 मिनट में)</span></p>
         </article>
 
-        <div className="card bhajan-list">
+        <div className="bhajan-list bhajan-cards">
           {bhajans.map((t) => (
-            <button key={t.slug} className="bhajan-row" onClick={() => playTrack(t.slug)} aria-label={`${t.title} चलाएँ`}>
+            <button key={t.slug} className="card bhajan-row" onClick={() => playTrack(t.slug)} aria-label={`${t.title} चलाएँ`}>
               <span className="thumb" style={{ background: t.tint }} aria-hidden>{t.emoji}</span>
               <span>
                 <span className="t" style={{ display: "block" }}>{t.title}</span>
                 <span className="s">{t.subtitle} · {Math.floor(t.durationSec / 60)}:{String(t.durationSec % 60).padStart(2, "0")}</span>
               </span>
-              <span className="play-btn" aria-hidden>▶</span>
+              <span className="bhajan-wave" aria-hidden><i /><i /><i /><i /></span>
+              <span className="play-btn play-btn-solid" aria-hidden><PlayGlyph size={15} /></span>
             </button>
           ))}
         </div>
