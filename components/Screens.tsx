@@ -492,11 +492,10 @@ export function ProfileScreen({
 
       <section className="profile-section" aria-label="मेरी भक्ति यात्रा">
         <div className="section"><div className="section-head"><h2>मेरी भक्ति यात्रा</h2></div></div>
-        <div className="profile-stats">
+        <div className="profile-stats profile-stats-3">
           <div className="card profile-stat"><span aria-hidden>🔔</span><b>{bellCount}</b><span className="muted small">बजाई घंटी</span></div>
           <div className="card profile-stat"><span aria-hidden>📿</span><b>{jaapRounds}</b><span className="muted small">पूर्ण माला{jaap ? ` · ${jaap}/108` : ""}</span></div>
           <div className="card profile-stat"><span aria-hidden>🪔</span><b>{bookings.length}</b><span className="muted small">पूजा बुकिंग</span></div>
-          <Link href="/vrat-tyohar" className="card profile-stat"><span aria-hidden>📅</span><b>व्रत</b><span className="muted small">कैलेंडर देखें</span></Link>
         </div>
       </section>
 
@@ -537,8 +536,6 @@ export function ProfileScreen({
           </div>
           <button className="list-row" onClick={() => setCityPickerOpen(true)}>📍 मेरा शहर<span className="end">{city.nameHi} ›</span></button>
           <button className="list-row" onClick={() => showToast("भाषा: हिंदी (English जल्द आएगी)")}>🌐 भाषा<span className="end">हिंदी ›</span></button>
-          <Link href="/panchang/aaj" className="list-row">📅 आज का पंचांग<span className="end">›</span></Link>
-          <Link href="/rashifal" className="list-row">✨ आज का राशिफल<span className="end">›</span></Link>
           <Link href="/privacy" className="list-row">🔒 गोपनीयता नीति<span className="end">›</span></Link>
         </div>
       </section>
